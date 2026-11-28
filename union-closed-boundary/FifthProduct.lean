@@ -156,11 +156,12 @@ theorem asymmetric_five_weighted
 
 /-- The exact structural alternative: either the previous pointwise or
 symmetric arguments apply, or a genuine prerequisite pair remains. -/
-theorem fifth_of_pair_mass [Fintype V] [Nonempty V]
+theorem fifth_of_some_asymmetric_pair_mass [Fintype V] [Nonempty V]
     (C : Finset (Finset V)) (bot : ∅ ∈ C) (cl : InterClosed C)
     (W : Finset (Finset V)) (sz : ∀ T ∈ W, T.card ≤ 5)
     (w : Finset V → ℝ) (nn : ∀ T ∈ W, 0 ≤ w T)
-    (mass : ∀ k l : V, k ≠ l →
+    (mass : (∃ k l : V, k ≠ l ∧ IsCore C k {k,l} ∧ IsCore C l {l}) →
+      ∃ k l : V, k ≠ l ∧ IsCore C k {k,l} ∧ IsCore C l {l} ∧
       3 * (∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∈ T), w T)
       ≤ ∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∉ T), w T) :
     ∃ k : V, 0 ≤ ∑ T ∈ W, w T * (if k ∈ T then balance C k T else 0) := by
@@ -213,26 +214,59 @@ theorem fifth_of_pair_mass [Fintype V] [Nonempty V]
     have single : K l = {l} :=
       (eq_of_subset_of_card_le (singleton_subset_iff.mpr (core l).2.1)
         (by simpa using one.le)).symm
-    have out (i : V) (ik : i ≠ k) (il : i ≠ l) : k ∉ K i := by
+    have coreEq (v : V) (S : Finset V) (hS : IsCore C v S) : K v = S :=
+      Subset.antisymm ((core v).2.2 _ hS.1 hS.2.1) (hS.2.2 _ (core v).1 (core v).2.1)
+    obtain ⟨k',l',ne',hk',hl',good⟩ := mass ⟨k,l,ne,pair ▸ core k,single ▸ core l⟩
+    clear pair single
+    have pair' := coreEq k' {k',l'} hk'
+    have single' := coreEq l' {l'} hl'
+    have two' : (K k').card = 2 := by rw [pair',card_pair ne']
+    have out (i : V) (ik : i ≠ k') (il : i ≠ l') : k' ∉ K i := by
       intro h
-      have inc := (core k).2.2 _ (core i).1 h
-      have ni : i ∉ K k := by simp [pair,ik,il]
-      have inc' : insert i (K k) ⊆ K i :=
+      have inc := (core k').2.2 _ (core i).1 h
+      have ni : i ∉ K k' := by simp [pair',ik,il]
+      have inc' : insert i (K k') ⊆ K i :=
         insert_subset_iff.mpr ⟨(core i).2.1,inc⟩
       have bound := card_le_card inc'
-      rw [card_insert_of_not_mem ni,two] at bound
+      rw [card_insert_of_not_mem ni,two'] at bound
       have three : (K i).card = 3 := by have h := up i; omega
-      exact branch ⟨i,k,three,h,fun e => ni (e.symm ▸ (core i).2.1)⟩
-    exact ⟨k,asymmetric_five_weighted C bot K core k l ne pair single out W sz w nn (mass k l ne)⟩
+      exact branch ⟨i,k',three,h,fun e => ni (e.symm ▸ (core i).2.1)⟩
+    exact ⟨k',asymmetric_five_weighted C bot K core k' l' ne' pair' single' out W sz w nn good⟩
   · obtain ⟨k,nk⟩ := not_forall.mp occ
     refine ⟨k,point k fun T _ => ?_⟩
     have eq : omits C k T = ∅ := eq_empty_iff_forall_not_mem.mpr fun S hS =>
       nk ⟨S,(mem_filter.mp hS).1,(mem_filter.mp hS).2.2⟩
     simp [eq]
 
+#print axioms fifth_of_some_asymmetric_pair_mass
+
+theorem fifth_of_asymmetric_pair_mass [Fintype V] [Nonempty V]
+    (C : Finset (Finset V)) (bot : ∅ ∈ C) (cl : InterClosed C)
+    (W : Finset (Finset V)) (sz : ∀ T ∈ W, T.card ≤ 5)
+    (w : Finset V → ℝ) (nn : ∀ T ∈ W, 0 ≤ w T)
+    (mass : ∀ k l : V, k ≠ l → IsCore C k {k,l} → IsCore C l {l} →
+      3 * (∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∈ T), w T)
+      ≤ ∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∉ T), w T) :
+    ∃ k : V, 0 ≤ ∑ T ∈ W, w T * (if k ∈ T then balance C k T else 0) := by
+  apply fifth_of_some_asymmetric_pair_mass C bot cl W sz w nn
+  rintro ⟨k,l,ne,hk,hl⟩
+  exact ⟨k,l,ne,hk,hl,mass k l ne hk hl⟩
+
+#print axioms fifth_of_asymmetric_pair_mass
+
+theorem fifth_of_pair_mass [Fintype V] [Nonempty V]
+    (C : Finset (Finset V)) (bot : ∅ ∈ C) (cl : InterClosed C)
+    (W : Finset (Finset V)) (sz : ∀ T ∈ W, T.card ≤ 5)
+    (w : Finset V → ℝ) (nn : ∀ T ∈ W, 0 ≤ w T)
+    (mass : ∀ k l : V, k ≠ l →
+      3 * (∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∈ T), w T)
+      ≤ ∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∉ T), w T) :
+    ∃ k : V, 0 ≤ ∑ T ∈ W, w T * (if k ∈ T then balance C k T else 0) :=
+  fifth_of_asymmetric_pair_mass C bot cl W sz w nn (fun k l ne _ _ => mass k l ne)
+
 #print axioms fifth_of_pair_mass
 
-private theorem window_not_mem (U : Finset V) (l : V) (r : ℕ) :
+theorem window_not_mem (U : Finset V) (l : V) (r : ℕ) :
     (U.powersetCard r).filter (fun T => l ∉ T) = (U.erase l).powersetCard r := by
   ext T
   simp only [mem_filter,mem_powersetCard]
@@ -242,7 +276,7 @@ private theorem window_not_mem (U : Finset V) (l : V) (r : ℕ) :
   · rintro ⟨sub,hc⟩
     exact ⟨⟨sub.trans (erase_subset _ _),hc⟩,fun h => not_mem_erase _ _ (sub h)⟩
 
-private theorem window_mem (U : Finset V) (k : V) (hk : k ∈ U) (r : ℕ) :
+theorem window_mem (U : Finset V) (k : V) (hk : k ∈ U) (r : ℕ) :
     (U.powersetCard (r+1)).filter (fun T => k ∈ T) =
       ((U.erase k).powersetCard r).image (insert k) := by
   ext T

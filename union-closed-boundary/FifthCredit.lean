@@ -7,7 +7,7 @@ open scoped BigOperators
 variable {V : Type*} [DecidableEq V]
 
 /-- Count each enlarged set once for each of its elements. -/
-private theorem weighted_three_four_double_count (R : Finset V) (g : Finset V → ℝ) :
+theorem weighted_three_four_double_count (R : Finset V) (g : Finset V → ℝ) :
     (∑ P ∈ R.powersetCard 3, ∑ j ∈ R \ P, g (insert j P)) =
       4 * ∑ Q ∈ R.powersetCard 4, g Q := by
   classical
@@ -81,7 +81,7 @@ theorem product_three_four_credit
 
 #print axioms product_three_four_credit
 
-private theorem weighted_swap_insert_injective (A : Finset (Finset V)) (k : V)
+theorem weighted_swap_insert_injective (A : Finset (Finset V)) (k : V)
     (no : ∀ T ∈ A, k ∉ T) : Set.InjOn (insert k) (↑A : Set (Finset V)) := by
   intro S hs T ht e
   have er (U : Finset V) (hu : k ∉ U) : (insert k U).erase k = U := erase_insert hu

@@ -37,6 +37,10 @@ This proves the fifth degree when all least cores are symmetric: for any (j) in 
 
 `phan_fifth_many_roots` consequently proves the fifth degree for every nonnegative weight vector if there are at least sixteen distinct singleton prerequisites of asymmetric pairs: choose the largest-weight prerequisite. The unrestricted fifth degree remains open.
 
+### Aggregate swap credit
+
+`FifthAggregate.lean` sums the replacement budget against the actual monomial weights, rather than requiring every triple to leave twelve credits. At positive weights, taking replacement credit equal to the prerequisite weight divided by the replacement weight gives exactly the three-to-one mass comparison (`aggregate_ratio_iff`). For example, a unit-weight prerequisite works with thirteen unit-weight replacements and one of weight 1/4: the comparison is 3 × (598/4) ≤ 1859/4. A triple using the light replacement and two unit replacements leaves only eleven unit credits, so the previous pointwise test fails. The unrestricted fifth degree remains open.
+
 ## Every degree for families closed under both operations
 
 `phan_lattice` proves the exact inequality at every degree when the family is also closed under intersections. In the complement family choose a coordinate k of maximum core size. Every coordinate whose core contains k has the same core as k, so these coordinates form a block that is present in every pattern containing k. Delete precisely this block. The remaining pattern is the union of the cores of its remaining elements, none of which contains k. That union stays in the complement family and reconstructing the input just requires adding back the fixed block. The same injection works in every window, with no size or weight restriction.

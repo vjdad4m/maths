@@ -10,10 +10,10 @@ search="$obj:$PWD/.lake/build/lib/lean"
 for dep in "$PWD"/.lake/packages/*/.lake/build/lib/lean; do search="$search:$dep"; done
 export LEAN_PATH="$search"
 {
-  for f in Boundary ThirdDegree FourthDegree FifthDegree CycleObstruction Lattice; do
+  for f in Boundary ThirdDegree FourthDegree FifthDegree FifthProduct CycleObstruction Lattice; do
     lean -j1 -DElab.async=false --root="$src" -DwarningAsError=true -o "$obj/$f.olean" "$src/$f.lean"
   done
 } | tee "$obj/axioms.log"
-for thm in weighted_coefficients weighted_coefficients_third phan_third weighted_fourth phan_fourth fifth_mass_of_singletons fifth_of_symmetric_cores phan_fifth_of_symmetric_complements fifth_of_large_core fifth_of_asymmetric_max_core c6_intersection_closed c6_no_common_coordinate lattice_core_injection lattice_pointwise phan_lattice; do
+for thm in weighted_coefficients weighted_coefficients_third phan_third weighted_fourth phan_fourth fifth_mass_of_singletons fifth_of_symmetric_cores phan_fifth_of_symmetric_complements fifth_of_large_core fifth_of_asymmetric_max_core c6_intersection_closed c6_no_common_coordinate lattice_core_injection lattice_pointwise phan_lattice asymmetric_five_counts asymmetric_no_prerequisite_counts asymmetric_five_weighted fifth_of_pair_mass fifth_uniform_windows phan_fifth_uniform; do
   grep -Fxq "'UnionClosedBoundary.$thm' depends on axioms: [propext, Classical.choice, Quot.sound]" "$obj/axioms.log"
 done

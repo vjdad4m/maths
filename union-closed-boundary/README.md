@@ -69,6 +69,12 @@ The exact nested-sum theorem `phan_fifth_refined_deficit` therefore charges two 
 
 In particular, the new bound applies at `n = 13` with at most two eligible outsiders, at `n = 14` with at most seven, at `n = 15` with at most ten, and at `n = 16` with at most twelve. The exact nested-sum theorems are `phan_fifth_uniform_eligible` and its order-13 corollary `phan_fifth_uniform_eligible_small`. The older order-17 theorem remains unconditional for equal weights.
 
+### Compatibility graph and weighted triangles
+
+`FifthCompatible.lean` refines the outsider count using a graph. Its vertices are the eligible outsiders for the dependent/prerequisite pair `k,l`. A pair of outsiders `i,j` is adjacent when neither `{i,j}` nor `{i,j,l}` occurs in the complement family. In a maximally deficient window, every pattern avoiding `k` contains at most one outsider, so the three remaining coordinates must form a triangle.
+
+For arbitrary nonnegative weights, `phan_fifth_compatible_budget` proves the exact nested-sum inequality if the mass of the windows containing `k` but not `l` pays for twice the mass of windows containing both, plus the mass of the five-windows obtained by appending `k,l` to compatible triangles. At equal weights the criterion is `2 * choose(n-2, 3) + triangle_count <= choose(n-2, 4)`. Thus a triangle-free compatibility graph at a suitable pair suffices for `n >= 13`, regardless of how many eligible outsiders there are. This is a sufficient test, not a proof of the unrestricted fifth degree.
+
 ## Every degree for families closed under both operations
 
 `phan_lattice` proves the exact inequality at every degree when the family is also closed under intersections. In the complement family choose a coordinate k of maximum core size. Every coordinate whose core contains k has the same core as k, so these coordinates form a block that is present in every pattern containing k. Delete precisely this block. The remaining pattern is the union of the cores of its remaining elements, none of which contains k. That union stays in the complement family and reconstructing the input just requires adding back the fixed block. The same injection works in every window, with no size or weight restriction.

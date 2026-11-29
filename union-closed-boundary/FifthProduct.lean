@@ -7,16 +7,17 @@ open Finset
 open scoped BigOperators
 variable {V : Type*} [DecidableEq V]
 
-/-- For an asymmetric pair, the five-element windows have deficit at most
-three when they contain both members of the pair. If they miss the
-prerequisite, no pattern in the window can contain the chosen coordinate. -/
-theorem asymmetric_five_counts
+/-- The number of distinct available outside cores controls both sides
+of the five-window count. -/
+theorem asymmetric_five_count_bounds
     (C : Finset (Finset V)) (bot : ∅ ∈ C)
     (K : V → Finset V) (core : ∀ u, IsCore C u (K u))
     (k l : V) (ne : k ≠ l) (pair : K k = {k,l}) (single : K l = {l})
     (out : ∀ i, i ≠ k → i ≠ l → k ∉ K i)
     (T : Finset V) (sz : T.card ≤ 5) (kt : k ∈ T) (lt : l ∈ T) :
-    (omits C k T).card ≤ (contains C k T).card + 3 := by
+    let I := ((T.erase k).erase l).filter fun i => K i ⊆ T
+    let R := I.image K
+    R.card ≤ 3 ∧ (omits C k T).card ≤ 2 ^ R.card ∧ R.card + 2 ≤ (contains C k T).card := by
   classical
   let I := ((T.erase k).erase l).filter fun i => K i ⊆ T
   let R := I.image K
@@ -81,6 +82,23 @@ theorem asymmetric_five_counts
     have h := card_le_card sub
     rw [card_insert_of_not_mem notze,card_insert_of_not_mem notsl] at h
     omega
+  exact ⟨rle,upper,lower⟩
+
+/-- A five-window containing both members of an asymmetric pair
+has deficit at most three. -/
+theorem asymmetric_five_counts
+    (C : Finset (Finset V)) (bot : ∅ ∈ C)
+    (K : V → Finset V) (core : ∀ u, IsCore C u (K u))
+    (k l : V) (ne : k ≠ l) (pair : K k = {k,l}) (single : K l = {l})
+    (out : ∀ i, i ≠ k → i ≠ l → k ∉ K i)
+    (T : Finset V) (sz : T.card ≤ 5) (kt : k ∈ T) (lt : l ∈ T) :
+    (omits C k T).card ≤ (contains C k T).card + 3 := by
+  obtain ⟨rle, upper, lower⟩ :=
+    asymmetric_five_count_bounds C bot K core k l ne pair single out T sz kt lt
+  let R := (((T.erase k).erase l).filter (fun i => K i ⊆ T)).image K
+  change R.card ≤ 3 at rle
+  change (omits C k T).card ≤ 2 ^ R.card at upper
+  change R.card + 2 ≤ (contains C k T).card at lower
   have pow_le : 2 ^ R.card ≤ R.card + 5 := by
     interval_cases h : R.card <;> decide
   omega
@@ -102,6 +120,7 @@ theorem asymmetric_no_prerequisite_counts
   rw [hzero,card_empty,zero_add]
   exact card_pos.mpr ⟨_,hz⟩
 
+#print axioms asymmetric_five_count_bounds
 #print axioms asymmetric_five_counts
 #print axioms asymmetric_no_prerequisite_counts
 /-- A positive contribution from windows without the prerequisite pays
@@ -156,14 +175,15 @@ theorem asymmetric_five_weighted
 
 /-- The exact structural alternative: either the previous pointwise or
 symmetric arguments apply, or a genuine prerequisite pair remains. -/
-theorem fifth_of_some_asymmetric_pair_mass [Fintype V] [Nonempty V]
+theorem fifth_of_asymmetric_handler [Fintype V] [Nonempty V]
     (C : Finset (Finset V)) (bot : ∅ ∈ C) (cl : InterClosed C)
     (W : Finset (Finset V)) (sz : ∀ T ∈ W, T.card ≤ 5)
     (w : Finset V → ℝ) (nn : ∀ T ∈ W, 0 ≤ w T)
-    (mass : (∃ k l : V, k ≠ l ∧ IsCore C k {k,l} ∧ IsCore C l {l}) →
+    (select : (∃ k l : V, k ≠ l ∧ IsCore C k {k,l} ∧ IsCore C l {l}) →
       ∃ k l : V, k ≠ l ∧ IsCore C k {k,l} ∧ IsCore C l {l} ∧
-      3 * (∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∈ T), w T)
-      ≤ ∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∉ T), w T) :
+      ∀ K : V → Finset V, (∀ i, IsCore C i (K i)) →
+        K k = {k,l} → K l = {l} → (∀ i, i ≠ k → i ≠ l → k ∉ K i) →
+        0 ≤ ∑ T ∈ W, w T * (if k ∈ T then balance C k T else 0)) :
     ∃ k : V, 0 ≤ ∑ T ∈ W, w T * (if k ∈ T then balance C k T else 0) := by
   classical
   have point (k : V) (good : ∀ T ∈ W, (omits C k T).card ≤ (contains C k T).card) :
@@ -216,7 +236,7 @@ theorem fifth_of_some_asymmetric_pair_mass [Fintype V] [Nonempty V]
         (by simpa using one.le)).symm
     have coreEq (v : V) (S : Finset V) (hS : IsCore C v S) : K v = S :=
       Subset.antisymm ((core v).2.2 _ hS.1 hS.2.1) (hS.2.2 _ (core v).1 (core v).2.1)
-    obtain ⟨k',l',ne',hk',hl',good⟩ := mass ⟨k,l,ne,pair ▸ core k,single ▸ core l⟩
+    obtain ⟨k',l',ne',hk',hl',good⟩ := select ⟨k,l,ne,pair ▸ core k,single ▸ core l⟩
     clear pair single
     have pair' := coreEq k' {k',l'} hk'
     have single' := coreEq l' {l'} hl'
@@ -231,13 +251,30 @@ theorem fifth_of_some_asymmetric_pair_mass [Fintype V] [Nonempty V]
       rw [card_insert_of_not_mem ni,two'] at bound
       have three : (K i).card = 3 := by have h := up i; omega
       exact branch ⟨i,k',three,h,fun e => ni (e.symm ▸ (core i).2.1)⟩
-    exact ⟨k',asymmetric_five_weighted C bot K core k' l' ne' pair' single' out W sz w nn good⟩
+    exact ⟨k',good K core pair' single' out⟩
   · obtain ⟨k,nk⟩ := not_forall.mp occ
     refine ⟨k,point k fun T _ => ?_⟩
     have eq : omits C k T = ∅ := eq_empty_iff_forall_not_mem.mpr fun S hS =>
       nk ⟨S,(mem_filter.mp hS).1,(mem_filter.mp hS).2.2⟩
     simp [eq]
 
+/-- A three-to-one mass test handles a chosen asymmetric pair. -/
+theorem fifth_of_some_asymmetric_pair_mass [Fintype V] [Nonempty V]
+    (C : Finset (Finset V)) (bot : ∅ ∈ C) (cl : InterClosed C)
+    (W : Finset (Finset V)) (sz : ∀ T ∈ W, T.card ≤ 5)
+    (w : Finset V → ℝ) (nn : ∀ T ∈ W, 0 ≤ w T)
+    (mass : (∃ k l : V, k ≠ l ∧ IsCore C k {k,l} ∧ IsCore C l {l}) →
+      ∃ k l : V, k ≠ l ∧ IsCore C k {k,l} ∧ IsCore C l {l} ∧
+      3 * (∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∈ T), w T)
+      ≤ ∑ T ∈ (W.filter (fun T => k ∈ T)).filter (fun T => l ∉ T), w T) :
+    ∃ k : V, 0 ≤ ∑ T ∈ W, w T * (if k ∈ T then balance C k T else 0) := by
+  apply fifth_of_asymmetric_handler C bot cl W sz w nn
+  intro h
+  obtain ⟨k,l,ne,hk,hl,hm⟩ := mass h
+  exact ⟨k,l,ne,hk,hl,fun K core pair single out =>
+    asymmetric_five_weighted C bot K core k l ne pair single out W sz w nn hm⟩
+
+#print axioms fifth_of_asymmetric_handler
 #print axioms fifth_of_some_asymmetric_pair_mass
 
 theorem fifth_of_asymmetric_pair_mass [Fintype V] [Nonempty V]

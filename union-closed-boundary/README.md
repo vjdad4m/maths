@@ -57,6 +57,12 @@ This proves the fifth degree when all least cores are symmetric: for any (j) in 
 
 For a unit-weight prerequisite this gives two concrete certificates: thirteen replacements bounded by one and a distinct replacement bounded by 4/11; or twelve bounded by one and a distinct replacement bounded by 2/15. The thresholds come from the exact two binomial terms for a single exceptional weight. The nested-sum connector is `phan_fifth_positive_subprofile`.
 
+### Where the maximal deficit can occur
+
+`FifthDeficit.lean` isolates the three-unit loss in the asymmetric-pair branch. If a window reaches that loss, it has exactly five elements, all eight possible patterns containing the pair occur, and the only five patterns avoiding the dependent coordinate are the empty set, the prerequisite singleton, and the three outside least cores. Each outside core is contained in the pair consisting of its own coordinate and the prerequisite.
+
+The exact nested-sum theorem `phan_fifth_refined_deficit` therefore charges two units only to pair-containing windows with at least six omissions, and the third unit only to saturated windows with exactly five avoiding patterns. This replaces the earlier blanket charge of three for every pair-containing window. Bounding the mass of the bad windows for an arbitrary family is still open.
+
 ## Every degree for families closed under both operations
 
 `phan_lattice` proves the exact inequality at every degree when the family is also closed under intersections. In the complement family choose a coordinate k of maximum core size. Every coordinate whose core contains k has the same core as k, so these coordinates form a block that is present in every pattern containing k. Delete precisely this block. The remaining pattern is the union of the cores of its remaining elements, none of which contains k. That union stays in the complement family and reconstructing the input just requires adding back the fixed block. The same injection works in every window, with no size or weight restriction.

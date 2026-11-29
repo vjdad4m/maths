@@ -1,0 +1,224 @@
+import CardinalityEightOutsideSixTwins
+import CardinalityEightTwinShadowRanks
+
+namespace UnionClosedBoundary
+open Finset
+variable {V : Type*} [DecidableEq V]
+
+private theorem score_on_subset (W A : Finset V) :
+    (∑ k ∈ W, contribution k A) =
+      ((W ∩ A).card : ℤ) * A.card -
+        ((W.card : ℤ) - (W ∩ A).card) * ((A.card : ℤ) + 1) := by
+  classical
+  rw [← sum_filter_add_sum_filter_not W (fun k => k ∈ A)]
+  have hp : ∀ k ∈ W.filter (fun k => k ∈ A), contribution k A = (A.card : ℤ) := by
+    intro k hk
+    simp [contribution,(mem_filter.mp hk).2]
+  have hn : ∀ k ∈ W.filter (fun k => k ∉ A), contribution k A = -(A.card : ℤ) - 1 := by
+    intro k hk
+    simp [contribution,(mem_filter.mp hk).2]
+  have hpos : W.filter (fun k => k ∈ A) = W ∩ A := by ext k; simp
+  have hneg : W.filter (fun k => k ∉ A) = W \ A := by ext k; simp
+  have hj := card_sdiff_add_card_inter W A
+  rw [sum_congr rfl hp,sum_congr rfl hn,hpos,hneg,sum_const,sum_const,nsmul_eq_mul,nsmul_eq_mul]
+  have hci : ((W \ A).card : ℤ) = W.card - (W ∩ A).card := by omega
+  rw [hci]
+  ring
+
+/-- With one seven-set, one six-set through the outside point, and at
+most eight triples, averaging scores on the six-set succeeds. -/
+theorem cardinalityWeighted_eight_outside_six_at_most_eight_triples
+    (F : Finset (Finset V)) (U C D : Finset V) (x : V)
+    (htop : U ∈ F) (hU : U.card = 8) (hcF : C ∈ F) (hc : C.card = 7)
+    (hdF : D ∈ F) (hd : D.card = 6) (hxC : x ∉ C) (hxD : x ∈ D)
+    (hsub : ∀ A ∈ F, A ⊆ U) (hu : ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F)
+    (hmin : ∀ A ∈ F, A.Nonempty → 3 ≤ A.card)
+    (h7 : ∀ A ∈ F, A.card = 7 → A = C) (h6 : ∀ A ∈ F, A.card = 6 → A = D)
+    (ht : (F.filter (fun A => A.card = 3)).card ≤ 8) :
+    ∃ k : V, (∑ A ∈ F.filter (fun A => k ∉ A), (A.card + 1)) ≤
+      ∑ A ∈ F.filter (fun A => k ∈ A), A.card := by
+  classical
+  let K := U \ D
+  obtain ⟨hK,htwin,_⟩ := eight_outside_six_twins F U C D x hU hcF hc hdF hd hxC hxD hsub hu h7
+  change K.card = 2 at hK
+  have Kdis : Disjoint D K := disjoint_left.mpr (fun y hy hyK => (mem_sdiff.mp hyK).2 hy)
+  have Kn : K.Nonempty := card_pos.mp (by omega : 0 < K.card)
+  have hKout (A : Finset V) (ha : K ⊆ A) : ¬ A ⊆ D := by
+    intro hs
+    obtain ⟨v,hv⟩ := Kn
+    exact disjoint_left.mp Kdis (hs (ha hv)) hv
+  have hKiff (A : Finset V) (ha : A ∈ F) : ¬ A ⊆ D ↔ K ⊆ A := by
+    exact ⟨fun h => (htwin A ha).resolve_left h,hKout A⟩
+  have hSdiff (A : Finset V) (ha : A ∈ F) : A \ K = A ∩ D := by
+    ext v
+    simp only [mem_sdiff,mem_inter,K]
+    exact ⟨fun h => ⟨h.1,by by_contra hn; exact h.2 ⟨hsub A ha h.1,hn⟩⟩,
+      fun h => ⟨h.1,fun h' => h'.2 h.2⟩⟩
+  let E (r : Nat) := F.filter (fun A => K ⊆ A ∧ A.card = r)
+  let Q := (F.filter (fun A => K ⊆ A)).image (fun A => A \ K)
+  have qsub : ∀ A ∈ Q, A ⊆ D := by
+    intro A hA
+    obtain ⟨B,hB,rfl⟩ := mem_image.mp hA
+    rw [hSdiff B (mem_filter.mp hB).1]
+    exact inter_subset_right
+  have qu : ∀ A ∈ Q, ∀ B ∈ Q, A ∪ B ∈ Q := by
+    intro A hA B hB
+    obtain ⟨AA,hAA,rfl⟩ := mem_image.mp hA
+    obtain ⟨BB,hBB,rfl⟩ := mem_image.mp hB
+    obtain ⟨fa,ka⟩ := mem_filter.mp hAA
+    obtain ⟨fb,_⟩ := mem_filter.mp hBB
+    refine mem_image.mpr ⟨AA ∪ BB,mem_filter.mpr ⟨hu AA fa BB fb,ka.trans subset_union_left⟩,?_⟩
+    ext v
+    simp only [mem_sdiff,mem_union]
+    tauto
+  have qno4 : ∀ A ∈ Q, A.card ≠ 4 := by
+    intro A hA ha
+    obtain ⟨B,hB,rfl⟩ := mem_image.mp hA
+    obtain ⟨bf,bK⟩ := mem_filter.mp hB
+    rw [card_sdiff_of_subset bK] at ha
+    have b6 : B.card = 6 := by omega
+    exact hKout B bK (h6 B bf b6 ▸ Subset.rfl)
+  have qno5 : ∀ A ∈ Q, x ∈ A → A.card ≠ 5 := by
+    intro A hA hax ha
+    obtain ⟨B,hB,rfl⟩ := mem_image.mp hA
+    obtain ⟨bf,bK⟩ := mem_filter.mp hB
+    rw [card_sdiff_of_subset bK] at ha
+    have b7 : B.card = 7 := by omega
+    exact hxC (h7 B bf b7 ▸ (mem_sdiff.mp hax).1)
+  have shadowEq (j : Nat) :
+      (E (j+2)).image (fun A => A \ K) = Q.filter (fun A => A.card = j) := by
+    ext A
+    constructor
+    · intro h
+      obtain ⟨B,hB,rfl⟩ := mem_image.mp h
+      obtain ⟨bf,bK,br⟩ := mem_filter.mp hB
+      exact mem_filter.mpr ⟨mem_image.mpr ⟨B,mem_filter.mpr ⟨bf,bK⟩,rfl⟩,
+        by rw [card_sdiff_of_subset bK,br,hK]; omega⟩
+    · intro h
+      obtain ⟨hQ,hj⟩ := mem_filter.mp h
+      obtain ⟨B,hB,rfl⟩ := mem_image.mp hQ
+      obtain ⟨bf,bK⟩ := mem_filter.mp hB
+      have c := card_le_card bK
+      rw [card_sdiff_of_subset bK,hK] at hj
+      refine mem_image.mpr ⟨B,mem_filter.mpr ⟨bf,bK,?_⟩,rfl⟩
+      omega
+  have shadowCard (j : Nat) : (Q.filter (fun A => A.card = j)).card = (E (j+2)).card := by
+    rw [← shadowEq]
+    apply card_image_of_injOn
+    intro A ha B hb he
+    have h := congrArg (fun Z => Z ∪ K) he
+    change (A \ K) ∪ K = (B \ K) ∪ K at h
+    rwa [sdiff_union_of_subset (mem_filter.mp ha).2.1,sdiff_union_of_subset (mem_filter.mp hb).2.1] at h
+  obtain ⟨hE3,hE4,hE5,hJ⟩ := twin_shadow_rank_caps Q D x hd hxD qsub qu qno4 qno5
+  rw [shadowCard 1] at hE3
+  rw [shadowCard 2] at hE4
+  rw [shadowCard 3] at hE5
+  rw [shadowCard 1,shadowCard 3] at hJ
+  have hE3' : (E 3).card ≤ 3 := hE3
+  have hE4' : (E 4).card ≤ 3 := hE4
+  have hE5' : (E 5).card ≤ 3 := hE5
+  have hJ' : (E 3).card = 3 → (E 5).card ≤ 1 := hJ
+  have hEcredit : 3 * (F.filter (fun A => A.card = 3)).card + 14 * (E 3).card +
+      12 * (E 4).card + 3 * (E 5).card ≤ 105 := by
+    by_cases he : (E 3).card = 3
+    · have := hJ' he
+      omega
+    · omega
+  let charge (A : Finset V) : ℤ :=
+    (if A = ∅ then 6 else 0) + (if A.card = 3 then 3 else 0) +
+    (if K ⊆ A ∧ A.card = 3 then 14 else 0) +
+    (if K ⊆ A ∧ A.card = 4 then 12 else 0) +
+    (if K ⊆ A ∧ A.card = 5 then 3 else 0)
+  let value (A : Finset V) : ℤ := ∑ k ∈ D, contribution k A
+  have wint (A : Finset V) (hA : A ∈ F) (hNot : ¬ A ⊆ D) : (D ∩ A).card + 2 = A.card := by
+    have hkA := (hKiff A hA).mp hNot
+    have hca := card_sdiff_of_subset hkA
+    rw [hSdiff A hA,hK,inter_comm A D] at hca
+    have hka := card_le_card hkA
+    omega
+  have hgood : ∀ A ∈ F, 0 ≤ value A + charge A := by
+    intro A ha
+    dsimp only [value]
+    rw [score_on_subset,hd]
+    by_cases e0 : A = ∅
+    · simp [e0,charge]
+    have h3 := hmin A ha (nonempty_iff_ne_empty.mpr e0)
+    by_cases hA : A ⊆ D
+    · have hN : ¬ K ⊆ A := fun h => hKout A h hA
+      have hi : D ∩ A = A := inter_eq_right.mpr hA
+      rw [hi]
+      by_cases hr : A.card = 3
+      · simp [charge,e0,hN,hr]
+      · have hA4 : (A.card : ℤ) ≥ 4 := by omega
+        have hh : 0 ≤ ((A.card : ℤ)-4) * (2*(A.card : ℤ)+3) := mul_nonneg (by omega) (by omega)
+        simp [charge,e0,hN,hr]
+        nlinarith
+    · have hKsub := (hKiff A ha).1 hA
+      have hi := wint A ha hA
+      rcases (show A.card = 3 ∨ A.card = 4 ∨ A.card = 5 ∨ 6 ≤ A.card by omega) with hr|hr|hr|hr
+      · have hh : (D ∩ A).card = 1 := by omega
+        simp [charge,e0,hKsub,hr,hh]
+      · have hh : (D ∩ A).card = 2 := by omega
+        simp [charge,e0,hKsub,hr,hh]
+      · have hh : (D ∩ A).card = 3 := by omega
+        simp [charge,e0,hKsub,hr,hh]
+      · have hx : (A.card : ℤ) ≥ 6 := by omega
+        have he : ((D ∩ A).card : ℤ) = (A.card : ℤ) - 2 := by omega
+        have hN3 : A.card ≠ 3 := by omega
+        have hN4 : A.card ≠ 4 := by omega
+        have hN5 : A.card ≠ 5 := by omega
+        have hh : 0 ≤ ((A.card : ℤ)-6) * (2*(A.card : ℤ)+3) := mul_nonneg (by omega) (by omega)
+        simp [charge,e0,hN3,hN4,hN5,he]
+        nlinarith
+  let H : Finset (Finset V) := {U,C,D}
+  have hHF : H ⊆ F := by simp [H,insert_subset_iff,htop,hcF,hdF]
+  have hUC : U ≠ C := fun e => by rw [e,hc] at hU; omega
+  have hUD : U ≠ D := fun e => by rw [e,hd] at hU; omega
+  have hCD : C ≠ D := fun e => by rw [e,hd] at hc; omega
+  have hUCout : ¬ U ⊆ D := fun h => hUD (eq_of_subset_of_card_le h (by omega))
+  have hCCout : ¬ C ⊆ D := fun h => by have h' := card_le_card h; omega
+  have hvalU : value U + charge U = 48 := by
+    have he : (D ∩ U).card = 6 := by rw [inter_eq_left.mpr (hsub D hdF),hd]
+    have hne : U ≠ ∅ := by intro e; simp [e] at hU
+    simp [value,score_on_subset,charge,hU,hd,he,hne]
+  have hvalC : value C + charge C = 27 := by
+    have he : (D ∩ C).card = 5 := by have hh := wint C hcF hCCout; omega
+    have hne : C ≠ ∅ := by intro e; simp [e] at hc
+    simp [value,score_on_subset,charge,hc,hd,he,hne]
+  have hvalD : value D + charge D = 36 := by
+    have hne : D ≠ ∅ := by intro e; simp [e] at hd
+    simp [value,score_on_subset,charge,hd,hne]
+  have paid : (111 : ℤ) ≤ ∑ A ∈ F, (value A + charge A) := by
+    calc
+      _ = ∑ A ∈ H, (value A + charge A) := by simp [H,hUC,hUD,hCD,hvalU,hvalC,hvalD]
+      _ ≤ _ := sum_le_sum_of_subset_of_nonneg hHF (fun A hA _ => hgood A hA)
+  have taxTerm (p : Finset V → Prop) [DecidablePred p] (n : ℤ) :
+      (∑ A ∈ F, (if p A then n else 0)) = (F.filter p).card * n := by
+    rw [← sum_filter]
+    simp only [sum_const,nsmul_eq_mul]
+  have hEmpty : (F.filter (fun A => A = ∅)).card ≤ 1 := by
+    apply card_le_one.mpr
+    intro A ha B hb
+    exact (mem_filter.mp ha).2.trans (mem_filter.mp hb).2.symm
+  have taxes : ∑ A ∈ F, charge A ≤ 111 := by
+    simp only [charge,sum_add_distrib,taxTerm]
+    change ((F.filter (fun A => A = ∅)).card : ℤ) * 6 +
+      ((F.filter (fun A => A.card = 3)).card : ℤ) * 3 +
+      ((E 3).card : ℤ) * 14 + ((E 4).card : ℤ) * 12 + ((E 5).card : ℤ) * 3 ≤ 111
+    have hp : 3 * ((F.filter (fun A => A.card = 3)).card : ℤ) + 14 * (E 3).card +
+        12 * (E 4).card + 3 * (E 5).card ≤ 105 := by exact_mod_cast hEcredit
+    have e1 : ((F.filter (fun A => A = ∅)).card : ℤ) ≤ 1 := by exact_mod_cast hEmpty
+    omega
+  rw [sum_add_distrib] at paid
+  have hsum : 0 ≤ ∑ k ∈ D, score F k := by
+    unfold score
+    rw [sum_comm]
+    change 0 ≤ ∑ A ∈ F, value A
+    omega
+  by_contra hh
+  have hneg : ∀ k ∈ D, score F k < 0 := fun k _ =>
+    lt_of_not_ge (fun hk => hh ⟨k,(score_nonneg_iff F k).1 hk⟩)
+  exact (not_lt_of_ge hsum) (sum_neg hneg ⟨x,hxD⟩)
+
+#print axioms cardinalityWeighted_eight_outside_six_at_most_eight_triples
+end UnionClosedBoundary

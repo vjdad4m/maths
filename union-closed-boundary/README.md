@@ -45,6 +45,12 @@ This proves the fifth degree when all least cores are symmetric: for any (j) in 
 
 `FifthZeros.lean` handles vanishing weights by counting only windows that can contribute. If p chosen replacement coordinates have weight zero, a contributing window contains all p. A contributing four-subset has at most 4−p preimages from three-subsets, not four. For an eligible asymmetric pair, the previous requirement of fifteen coordinates at most as heavy as its prerequisite becomes eleven other such coordinates with one chosen zero, seven with two, and three with three. The exact nested-sum statement is `phan_fifth_zero_domination`.
 
+### Positive weight envelopes
+
+`SymmetricWeights.lean` proves in Lean that the elementary symmetric ratio e₄/e₃ is coordinatewise nondecreasing in nonnegative inputs when the denominator is positive. The proof is division-free until transport to the original complement monomials. Consequently the three-to-one swap test gets no harder when any positive replacement weight decreases, at fixed prerequisite weight. It suffices to check a simple coordinatewise upper envelope rather than the exact replacement weights.
+
+`FifthEnvelopes.lean` transports this to Phan’s exact nested sums. For example, the earlier thirteen-unit/one-quarter profile now certifies all positive profiles with thirteen replacement weights at most the prerequisite weight and one at most a quarter of it (in the unit-prerequisite normalization checked by `one_quarter_envelope`). This does not settle the unrestricted fifth degree.
+
 ## Every degree for families closed under both operations
 
 `phan_lattice` proves the exact inequality at every degree when the family is also closed under intersections. In the complement family choose a coordinate k of maximum core size. Every coordinate whose core contains k has the same core as k, so these coordinates form a block that is present in every pattern containing k. Delete precisely this block. The remaining pattern is the union of the cores of its remaining elements, none of which contains k. That union stays in the complement family and reconstructing the input just requires adding back the fixed block. The same injection works in every window, with no size or weight restriction.

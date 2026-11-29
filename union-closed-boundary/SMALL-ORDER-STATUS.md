@@ -35,12 +35,17 @@ The semantic bridge is checked in Lean with standard axioms:
   It identifies the numerical score with the conjecture's actual window
   balance rather than postulating this equality.
 
-Still needed: show that arbitrary families in the remaining structural
-cases admit the required labeling; handle the other small-order core
-cases and combine the branches. The proved equal-weight result on all
+SmallOrderBlocks proves that the residual least cores do partition into the
+required rooted stars and mutual blocks, and SmallOrderResidual discharges
+all other core branches. Still needed: order and relabel the blocks into
+the exact mask profile and apply the checked theorem. The proved equal-weight result on all
 families is still `phan_fifth_uniform_eight` for n ≥ 8.
 
 After building the earlier finite-certificate modules, replay
 SmallOrderDirect, SmallOrderMaskFamily, SmallOrderBitsets,
 SmallOrderWindowTransport and SmallOrderNormalized in that order with
 Lean 4.19.0 and the same Mathlib version.
+
+The structural modules can be replayed after their dependencies: build
+SmallOrderBlocks (imports FourthDegree), then SmallOrderResidual (also
+imports FifthGroupUniform).

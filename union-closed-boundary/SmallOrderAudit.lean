@@ -1,0 +1,26 @@
+import SmallOrderCompact5
+import SmallOrderCompact7
+#print axioms UnionClosedBoundary.SmallOrder.p5_2_0_1_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p5_0_0_1_1_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p5_3_1_0_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p5_0_1_0_0_1Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p5_1_1_0_1_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p5_0_1_1_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p5_1_2_0_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_4_0_1_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_1_0_1_0_1Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_2_0_1_1_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_0_0_1_2_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_1_0_2_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_5_1_0_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_2_1_0_0_1Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_3_1_0_1_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_0_1_0_1_1Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_1_1_0_2_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_2_1_1_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_0_1_1_1_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_3_2_0_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_0_2_0_0_1Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_1_2_0_1_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_0_2_1_0_0Unsat
+#print axioms UnionClosedBoundary.SmallOrder.p7_1_3_0_0_0Unsat

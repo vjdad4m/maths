@@ -51,6 +51,12 @@ This proves the fifth degree when all least cores are symmetric: for any (j) in 
 
 `FifthEnvelopes.lean` transports this to Phan’s exact nested sums. For example, the earlier thirteen-unit/one-quarter profile now certifies all positive profiles with thirteen replacement weights at most the prerequisite weight and one at most a quarter of it (in the unit-prerequisite normalization checked by `one_quarter_envelope`). This does not settle the unrestricted fifth degree.
 
+### Subprofiles and sharper thresholds
+
+`FifthSubprofile.lean` shows that a successful positive weight envelope on a subset of replacements certifies the full swap test. In reciprocal coordinates, extend the subset by zeros; the elementary symmetric sums are unchanged. Raising those zero reciprocals to the true positive reciprocals can only improve the ratio. Thus there is no bound at all on the additional positive replacement weights.
+
+For a unit-weight prerequisite this gives two concrete certificates: thirteen replacements bounded by one and a distinct replacement bounded by 4/11; or twelve bounded by one and a distinct replacement bounded by 2/15. The thresholds come from the exact two binomial terms for a single exceptional weight. The nested-sum connector is `phan_fifth_positive_subprofile`.
+
 ## Every degree for families closed under both operations
 
 `phan_lattice` proves the exact inequality at every degree when the family is also closed under intersections. In the complement family choose a coordinate k of maximum core size. Every coordinate whose core contains k has the same core as k, so these coordinates form a block that is present in every pattern containing k. Delete precisely this block. The remaining pattern is the union of the cores of its remaining elements, none of which contains k. That union stays in the complement family and reconstructing the input just requires adding back the fixed block. The same injection works in every window, with no size or weight restriction.

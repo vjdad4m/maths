@@ -2,7 +2,8 @@
 
 All 36 explicit Boolean-and-integer residual profiles of orders five
 through seven are infeasible. This is a checked result for those finite
-models, not yet a statement about all union-closed families.
+models. The semantic bridge below also applies to actual finite-set
+families once their least cores are labeled by a certified profile.
 
 * SmallOrderChecker: a refutation tree uses binary splits, Horn
   contradictions, and lower bounds on integer rows required to be negative.
@@ -19,10 +20,27 @@ models, not yet a statement about all union-closed families.
 * SmallOrderComplete: verifies that all profiles are covered and combines
   their certificates into `residual_profile_unsat`.
 
-Still needed: semantic transport from least-core families to the finite
-models and proof that the normalization covers actual families. The
-proved equal-weight result on arbitrary families is still
-`phan_fifth_uniform_eight`.
+The semantic bridge is checked in Lean with standard axioms:
 
-After the main package has been built, replay the modules above in
-dependency order using its Lean 4.19.0 and Mathlib configuration.
+* SmallOrderDirect independently counts the five-element windows in
+  each of the 36 profiles and checks every row against that count.
+* SmallOrderMaskFamily transfers actual intersection closure and core
+  membership to the Horn constraints and forced marks.
+* SmallOrderBitsets and SmallOrderWindowTransport relate masks to subsets
+  of `Fin n`, preserving intersection, inclusion and cardinality and
+  counting each five-element subset exactly once.
+* SmallOrderNormalized proves `normalized_balance` for every actual
+  intersection-closed family of subsets of `Fin n`, for n = 5, 6 or 7,
+  whose least cores admit one of the explicit residual labelings.
+  It identifies the numerical score with the conjecture's actual window
+  balance rather than postulating this equality.
+
+Still needed: show that arbitrary families in the remaining structural
+cases admit the required labeling; handle the other small-order core
+cases and combine the branches. The proved equal-weight result on all
+families is still `phan_fifth_uniform_eight` for n ≥ 8.
+
+After building the earlier finite-certificate modules, replay
+SmallOrderDirect, SmallOrderMaskFamily, SmallOrderBitsets,
+SmallOrderWindowTransport and SmallOrderNormalized in that order with
+Lean 4.19.0 and the same Mathlib version.

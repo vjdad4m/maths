@@ -75,6 +75,12 @@ In particular, the new bound applies at `n = 13` with at most two eligible outsi
 
 For arbitrary nonnegative weights, `phan_fifth_compatible_budget` proves the exact nested-sum inequality if the mass of the windows containing `k` but not `l` pays for twice the mass of windows containing both, plus the mass of the five-windows obtained by appending `k,l` to compatible triangles. At equal weights the criterion is `2 * choose(n-2, 3) + triangle_count <= choose(n-2, 4)`. Thus a triangle-free compatibility graph at a suitable pair suffices for `n >= 13`, regardless of how many eligible outsiders there are. This is a sufficient test, not a proof of the unrestricted fifth degree.
 
+### Averaging dependents with a shared prerequisite
+
+`FifthGroup.lean` changes the averaging unit from one dependent to a nonempty group `P` whose members all have the same prerequisite `l`. No other least core may contain a member of the group. In a five-window containing `l` and at least two members of `P`, the total balance of those members is nonnegative. The proof groups the trace by how many dependents are present: a pattern with `j` out of `q` dependents contributes `q - 2*j`. For each positive layer, the chosen dependents and the present outside cores determine the pattern. The outside cores also supply distinct patterns in the zero layer.
+
+Thus the only windows charged a loss are those with the root and exactly one dependent; windows without the root contribute at least the number of dependents present. `phan_fifth_group_budget` transports this weighted sufficient condition to the original fifth-degree sums. It complements the compatibility-triangle test, which selects a single dependent. Neither criterion settles the unrestricted fifth degree.
+
 ## Every degree for families closed under both operations
 
 `phan_lattice` proves the exact inequality at every degree when the family is also closed under intersections. In the complement family choose a coordinate k of maximum core size. Every coordinate whose core contains k has the same core as k, so these coordinates form a block that is present in every pattern containing k. Delete precisely this block. The remaining pattern is the union of the cores of its remaining elements, none of which contains k. That union stays in the complement family and reconstructing the input just requires adding back the fixed block. The same injection works in every window, with no size or weight restriction.

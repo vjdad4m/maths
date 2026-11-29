@@ -63,6 +63,12 @@ For a unit-weight prerequisite this gives two concrete certificates: thirteen re
 
 The exact nested-sum theorem `phan_fifth_refined_deficit` therefore charges two units only to pair-containing windows with at least six omissions, and the third unit only to saturated windows with exactly five avoiding patterns. This replaces the earlier blanket charge of three for every pair-containing window. Bounding the mass of the bad windows for an arbitrary family is still open.
 
+### Counting the worst triples
+
+`FifthEligible.lean` shows that deleting the dependent coordinate and its prerequisite injects the windows with the maximal three-unit deficit into triples of eligible outsiders. An outsider is eligible if its least core is contained in its own coordinate together with the prerequisite. If the family has `n` coordinates and the selected pair has `e` eligible outsiders, the equal-weight test is therefore `2 * choose(n-2, 3) + choose(e, 3) <= choose(n-2, 4)`. It suffices to find one qualifying asymmetric pair when such pairs exist; the other structural cases were already covered.
+
+In particular, the new bound applies at `n = 13` with at most two eligible outsiders, at `n = 14` with at most seven, at `n = 15` with at most ten, and at `n = 16` with at most twelve. The exact nested-sum theorems are `phan_fifth_uniform_eligible` and its order-13 corollary `phan_fifth_uniform_eligible_small`. The older order-17 theorem remains unconditional for equal weights.
+
 ## Every degree for families closed under both operations
 
 `phan_lattice` proves the exact inequality at every degree when the family is also closed under intersections. In the complement family choose a coordinate k of maximum core size. Every coordinate whose core contains k has the same core as k, so these coordinates form a block that is present in every pattern containing k. Delete precisely this block. The remaining pattern is the union of the cores of its remaining elements, none of which contains k. That union stays in the complement family and reconstructing the input just requires adding back the fixed block. The same injection works in every window, with no size or weight restriction.

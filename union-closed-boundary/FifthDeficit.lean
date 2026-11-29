@@ -234,7 +234,7 @@ theorem asymmetric_five_weighted_refined
 #print axioms asymmetric_five_weighted_refined
 /-- The refined loss budget suffices for the exact conjectured nested
 sums at degree n−5. -/
-theorem phan_fifth_refined_deficit [Fintype V] [Nonempty V]
+theorem phan_fifth_refined_core_budget [Fintype V] [Nonempty V]
     (F : Finset (Finset V)) (top : (univ : Finset V) ∈ F)
     (cl : ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F)
     (m : ℕ) (degree : m + 5 = Fintype.card V)
@@ -242,6 +242,8 @@ theorem phan_fifth_refined_deficit [Fintype V] [Nonempty V]
     (light : (∃ k l : V, k ≠ l ∧ IsCore (F.image compl) k {k,l} ∧
         IsCore (F.image compl) l {l}) →
       ∃ k l : V, k ≠ l ∧ IsCore (F.image compl) k {k,l} ∧ IsCore (F.image compl) l {l} ∧
+        ∀ K : V → Finset V, (∀ i, IsCore (F.image compl) i (K i)) →
+        K k = {k,l} → K l = {l} → (∀ i, i ≠ k → i ≠ l → k ∉ K i) →
         RefinedPairBudget (F.image compl) k l ((univ : Finset V).powersetCard 5)
           (fun T => ∏ i ∈ Tᶜ, x i)) :
     ∃ k : V,
@@ -277,7 +279,7 @@ theorem phan_fifth_refined_deficit [Fintype V] [Nonempty V]
       exact ⟨k,l,ne,hk,hl,fun K core pair single out =>
         asymmetric_five_weighted_refined (F.image compl) bot K core k l ne pair single out
           _ (fun _ hT => (mem_powersetCard.mp hT).2.le)
-          (fun T => ∏ i ∈ Tᶜ, x i) (fun _ _ => prod_nonneg fun i _ => nx i) budget⟩)
+          (fun T => ∏ i ∈ Tᶜ, x i) (fun _ _ => prod_nonneg fun i _ => nx i) (budget K core pair single out)⟩)
   rw [← eq,Finset.sum_image (fun _ _ _ _ e => compl_injective e)] at hk
   refine ⟨k,sub_nonneg.mp ?_⟩
   rw [← sum_sub_distrib]
@@ -293,5 +295,27 @@ theorem phan_fifth_refined_deficit [Fintype V] [Nonempty V]
     simp [a0,p0,b]
   · simp [b,balance,count_present F k B b,count_absent]
 
+
+/-- The refined loss budget suffices for the exact conjectured nested
+sums at degree n−5. -/
+theorem phan_fifth_refined_deficit [Fintype V] [Nonempty V]
+    (F : Finset (Finset V)) (top : (univ : Finset V) ∈ F)
+    (cl : ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F)
+    (m : ℕ) (degree : m + 5 = Fintype.card V)
+    (x : V → ℝ) (nx : ∀ i, 0 ≤ x i)
+    (light : (∃ k l : V, k ≠ l ∧ IsCore (F.image compl) k {k,l} ∧
+        IsCore (F.image compl) l {l}) →
+      ∃ k l : V, k ≠ l ∧ IsCore (F.image compl) k {k,l} ∧ IsCore (F.image compl) l {l} ∧
+        RefinedPairBudget (F.image compl) k l ((univ : Finset V).powersetCard 5)
+          (fun T => ∏ i ∈ Tᶜ, x i)) :
+    ∃ k : V,
+      (∑ A ∈ F.filter (fun A => k ∉ A), ∑ B ∈ A.powersetCard m, ∏ i ∈ B, x i) ≤
+      ∑ A ∈ F.filter (fun A => k ∈ A), ∑ B ∈ (A.erase k).powersetCard m, ∏ i ∈ B, x i := by
+  apply phan_fifth_refined_core_budget F top cl m degree x nx
+  intro h
+  obtain ⟨k,l,ne,hk,hl,b⟩ := light h
+  exact ⟨k,l,ne,hk,hl,fun _ _ _ _ _ => b⟩
+
+#print axioms phan_fifth_refined_core_budget
 #print axioms phan_fifth_refined_deficit
 end UnionClosedBoundary

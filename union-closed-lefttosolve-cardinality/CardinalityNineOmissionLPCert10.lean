@@ -1,0 +1,90 @@
+import CardinalityNineOmissionProofTree
+
+namespace UnionClosedBoundary.NineMask
+set_option maxHeartbeats 0
+set_option maxRecDepth 55000
+
+def lpShape10 : OmissionShape := [(1,0), (1,0), (1,0), (1,0), (1,0), (2,2)]
+
+private def lpAssume10_1 : List (ℕ × Bool) := []
+private def lpCombo10_1 : ShapeLPCombo := [
+  (15, .unit 0),
+  (13, .union 7 140),
+  (8, .union 7 152),
+  (1, .union 7 480),
+  (2, .union 11 146),
+  (14, .union 11 268),
+  (3, .union 11 386),
+  (3, .union 11 388),
+  (2, .union 11 480),
+  (6, .union 13 134),
+  (5, .union 13 145),
+  (11, .union 13 274),
+  (2, .union 13 480),
+  (4, .union 14 25),
+  (1, .union 14 131),
+  (9, .union 14 145),
+  (7, .union 14 261),
+  (2, .union 14 480),
+  (2, .union 15 148),
+  (11, .union 15 276),
+  (13, .union 19 133),
+  (9, .union 19 138),
+  (1, .union 19 480),
+  (6, .union 21 131),
+  (2, .union 21 152),
+  (14, .union 21 265),
+  (1, .union 21 480),
+  (2, .union 22 131),
+  (10, .union 22 273),
+  (6, .union 22 280),
+  (3, .union 22 385),
+  (2, .union 22 480),
+  (3, .union 23 137),
+  (10, .union 23 259),
+  (1, .union 23 274),
+  (1, .union 25 133),
+  (13, .union 25 266),
+  (3, .union 25 392),
+  (1, .union 25 480),
+  (7, .union 26 134),
+  (7, .union 26 137),
+  (8, .union 26 262),
+  (2, .union 26 480),
+  (3, .union 27 131),
+  (2, .union 27 148),
+  (8, .union 27 280),
+  (4, .union 28 138),
+  (4, .union 28 261),
+  (6, .union 28 262),
+  (3, .union 28 273),
+  (2, .union 28 274),
+  (3, .union 28 400),
+  (2, .union 28 480),
+  (4, .union 29 137),
+  (9, .union 29 148),
+  (10, .union 30 146),
+  (3, .union 30 259),
+  (1, .union 146 261),
+  (2, .union 152 276),
+  (2, .score 0),
+  (2, .score 1),
+  (2, .score 2),
+  (2, .score 3),
+  (2, .score 4),
+  (3, .score 7),
+  (3, .score 8),
+  (135, .known 511),
+  (91, .known 510),
+  (91, .known 509),
+  (91, .known 507),
+  (91, .known 503),
+  (91, .known 495),
+  (23, .rank 6),
+  (52, .rank 7)
+]
+private def lpNode10_1 : ShapeUnsat lpShape10 1 lpAssume10_1 := .leaf lpCombo10_1 (by decide +kernel)
+
+def lpProof10 : ShapeUnsat lpShape10 1 [] := lpNode10_1
+
+end UnionClosedBoundary.NineMask

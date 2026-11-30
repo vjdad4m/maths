@@ -30,9 +30,32 @@ supports. A point with nonnegative weighted score and ordinary
 membership balance stays a witness after taking a disjoint product.
 In particular, a factor with a point common to all its nonempty
 members supplies such a witness. Separating the triple layer alone
-does not establish a product decomposition of the full family.
+does not establish a product decomposition of the full family. [Projection closure](CardinalityDisjointProductCriterion.lean)
+gives a sufficient condition: if both pieces of every member are
+also members, union closure gives the full product.
+
 
 This is a structural result for arbitrary finite size, not a proof
 of the full cardinality-weighted union-closed conjecture. In that
 application it constrains the entire triple layer only when no pair
 of member triples has one-point intersection.
+
+## Weighted inequality for the generated union-closed family
+
+The [arbitrary-order theorem](CardinalityGeneratedTriplesNoOne.lean)
+proves MO-490051's cardinality-weighted inequality for the family of
+all unions of any nonempty triple system avoiding one-point
+intersections. The empty union is included.
+
+[The generation lemma](CardinalityGeneratedFamilies.lean) shows that
+when every generator is contained in one of two disjoint supports,
+the generated family actually has the product form. It is not
+necessary to assume this for the conclusion. An isolated triple or
+book factor has an element in every nonempty member. In a four-point
+factor, a maximum-incidence point gives both ordinary and weighted
+balance; [the local proof](CardinalityGeneratedThreeLocal.lean) also
+accounts for the possible empty and full members. The product score
+identity transports the witness back to the entire family.
+
+The theorem does not cover additional generators of other ranks or
+triple generators with one-point intersections.

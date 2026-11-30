@@ -22,4 +22,12 @@ checks are split into sixteen tiles of 256 masks, independently of
 the LP search. Lean accepts the linked roots with only its standard
 axioms.
 
+In the separate case with all eleven-element members and two member
+triples meeting in one point, [a checked score bound](CardinalityOverlapCoatomWitness.lean)
+forces at least three nonempty proper members outside their union in
+any counterexample. If there are exactly three, all must have size six.
+At order thirteen the analogous minimum is four; at that minimum at
+least two must have size seven. These are necessary conditions, not
+closure of the full-coatom case.
+
 For the previous order, see [the eleven-point frontier](ElevenPointCoverage.md).

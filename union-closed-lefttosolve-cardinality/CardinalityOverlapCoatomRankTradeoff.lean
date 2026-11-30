@@ -4,19 +4,21 @@ namespace UnionClosedBoundary
 open Finset
 variable {V : Type*} [DecidableEq V]
 
-/-- Tradeoff between the total number of proper disjoint members and
-the number of those members of the largest allowable rank. -/
-theorem overlap_all_coatoms_disjoint_rank_tradeoff
-    (F : Finset (Finset V)) (U : Finset V) (p : Fin 5 ↪ V) (d : ℕ)
+/-- A lower bound on the rank-dependent score budget for any selection
+of outside coatoms, provided the five anchor coatoms are present. -/
+theorem overlap_selected_coatoms_disjoint_rank_tradeoff
+    (F : Finset (Finset V)) (U W : Finset V) (p : Fin 5 ↪ V) (d : ℕ)
     (hU : U.card=5+d) (hd : 2≤d) (sub : (univ : Finset (Fin 5)).map p⊆U)
+    (subW : W⊆U\((univ : Finset (Fin 5)).map p))
     (subF : ∀ A∈F,A⊆U)
     (left : overlapLeft.map p∈F) (right : overlapRight.map p∈F)
-    (hu : ∀ A∈F,∀ B∈F,A∪B∈F) (co : ∀ x∈U,U.erase x∈F)
+    (hu : ∀ A∈F,∀ B∈F,A∪B∈F)
+    (anchorCo : ∀ i, U.erase (p i)∈F) (outsideCo : ∀ x∈W,U.erase x∈F)
     (hmin : ∀ A∈F,A.Nonempty → 3≤A.card) (neg : ∀ i : Fin 5,score F (p i)<0) :
     let P := F.filter (fun A => Disjoint A ((univ:Finset (Fin 5)).map p) ∧
       A.Nonempty ∧ A≠U\((univ:Finset (Fin 5)).map p))
     let Q := P.filter (fun A => A.card=d-1)
-    (27:ℤ)+(d:ℤ)*((d:ℤ)+4)≤
+    (27:ℤ)+(W.card:ℤ)*((d:ℤ)+4)≤
       4*((d:ℤ)-2)*(P.card:ℤ)+((d:ℤ)+8)*(Q.card:ℤ) := by
   classical
   let K := (univ : Finset (Fin 5)).map p
@@ -24,7 +26,7 @@ theorem overlap_all_coatoms_disjoint_rank_tradeoff
   let G := F.filter (fun A => Disjoint A K)
   let P := F.filter (fun A => Disjoint A K ∧ A.Nonempty ∧ A≠O)
   let Q := P.filter (fun A => A.card=d-1)
-  change (27:ℤ)+(d:ℤ)*((d:ℤ)+4)≤
+  change (27:ℤ)+(W.card:ℤ)*((d:ℤ)+4)≤
     4*((d:ℤ)-2)*(P.card:ℤ)+((d:ℤ)+8)*(Q.card:ℤ)
   have od : O.card=d := by
     rw [show O=U\K from rfl,card_sdiff_of_subset sub,hU]
@@ -66,11 +68,38 @@ theorem overlap_all_coatoms_disjoint_rank_tradeoff
     have h : (∑ i : Fin 5,score F (p i))≤∑ _ : Fin 5,(-1:ℤ) :=
       sum_le_sum (fun i _ => by have q := neg i; omega)
     simpa using h
-  have main := score_overlap_all_coatom_bonus F U p d hU hd sub left right hu co hmin
-  change (22:ℤ)+(d:ℤ)*((d:ℤ)+4)≤(∑ i : Fin 5,score F (p i))+
+  have main := score_overlap_selected_coatom_bonus F U W p d hU hd sub subW left right hu anchorCo outsideCo hmin
+  change (22:ℤ)+(W.card:ℤ)*((d:ℤ)+4)≤(∑ i : Fin 5,score F (p i))+
     (∑ A∈G,overlapCoatomCost O A) at main
   rw [←z] at main
   omega
 
+/-- Tradeoff between the total number of proper disjoint members and
+the number of those members of the largest allowable rank. -/
+theorem overlap_all_coatoms_disjoint_rank_tradeoff
+    (F : Finset (Finset V)) (U : Finset V) (p : Fin 5 ↪ V) (d : ℕ)
+    (hU : U.card=5+d) (hd : 2≤d) (sub : (univ : Finset (Fin 5)).map p⊆U)
+    (subF : ∀ A∈F,A⊆U)
+    (left : overlapLeft.map p∈F) (right : overlapRight.map p∈F)
+    (hu : ∀ A∈F,∀ B∈F,A∪B∈F) (co : ∀ x∈U,U.erase x∈F)
+    (hmin : ∀ A∈F,A.Nonempty → 3≤A.card) (neg : ∀ i : Fin 5,score F (p i)<0) :
+    let P := F.filter (fun A => Disjoint A ((univ:Finset (Fin 5)).map p) ∧
+      A.Nonempty ∧ A≠U\((univ:Finset (Fin 5)).map p))
+    let Q := P.filter (fun A => A.card=d-1)
+    (27:ℤ)+(d:ℤ)*((d:ℤ)+4)≤
+      4*((d:ℤ)-2)*(P.card:ℤ)+((d:ℤ)+8)*(Q.card:ℤ) := by
+  have od : (U\((univ : Finset (Fin 5)).map p)).card=d := by
+    rw [card_sdiff_of_subset sub,hU]
+    simp
+  have h := overlap_selected_coatoms_disjoint_rank_tradeoff F U
+    (U\((univ : Finset (Fin 5)).map p)) p d
+    hU hd sub (subset_refl _) subF left right hu
+    (fun i => co _ (sub (mem_map.mpr ⟨i,mem_univ _,rfl⟩)))
+    (fun x xO => co x (mem_sdiff.mp xO).1) hmin neg
+  dsimp only at h ⊢
+  rw [od] at h
+  exact h
+
+#print axioms overlap_selected_coatoms_disjoint_rank_tradeoff
 #print axioms overlap_all_coatoms_disjoint_rank_tradeoff
 end UnionClosedBoundary

@@ -29,5 +29,8 @@ any counterexample. If there are exactly three, all must have size six.
 At order thirteen the analogous minimum is four; at that minimum at
 least two must have size seven. These are necessary conditions, not
 closure of the full-coatom case.
+If the full complement of the two triples is not a member,
+[union closure sharpens the minimum to five proper disjoint members](CardinalityOverlapMissingComplement.lean)
+at either order.
 
 For the previous order, see [the eleven-point frontier](ElevenPointCoverage.md).

@@ -83,6 +83,8 @@ individual score below −193.
   subsets of their six-point complement, and if there are exactly
   three, all must have size five. This does not close the entire
   overlap case.
+  [A checked six-point compatibility bound](CardinalityElevenOverlapForcesFive.lean)
+  additionally forces at least one of those disjoint members to have size five.
 
 The general conjecture is still open. The certificates used in these
 entries were checked by Lean with only its standard axioms. The audit [restored and checked the last missing nine-point source](CardinalityNineOneSeptOuterSixes.lean),

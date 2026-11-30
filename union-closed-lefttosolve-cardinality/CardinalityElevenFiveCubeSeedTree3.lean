@@ -1,0 +1,26 @@
+import CardinalityElevenFiveCubeSeedTree3Data
+import CardinalityElevenFiveCubeSeedTree3Orbit1
+import CardinalityElevenFiveCubeSeedTree3Orbit2
+import CardinalityElevenFiveCubeSeedTree3Orbit3
+import CardinalityElevenFiveCubeSeedTree3Orbit4
+import CardinalityElevenFiveCubeSeedTree3Orbit5
+import CardinalityElevenFiveCubeSeedTree3Leaf6
+import CardinalityElevenFiveCubeSeedTree3Leaf7
+import CardinalityElevenFiveCubeSeedTree3Leaf8
+import CardinalityElevenFiveCubeSeedTree3Leaf9
+import CardinalityElevenFiveCubeSeedTree3Leaf10
+import CardinalityElevenFiveCubeSeedTree3Leaf11
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenFiveCubeSeedNode3_5 : ShapeUnsat 11 elevenFiveCubeSeedShape3 elevenFiveCubeSeedFix3_5 := .orbit 97 elevenFiveCubeSeedWires3_5 elevenFiveCubeSeedOrbitOK3_5 elevenFiveCubeSeedNode3_6 elevenFiveCubeSeedNode3_7
+private def elevenFiveCubeSeedNode3_4 : ShapeUnsat 11 elevenFiveCubeSeedShape3 elevenFiveCubeSeedFix3_4 := .orbit 225 elevenFiveCubeSeedWires3_4 elevenFiveCubeSeedOrbitOK3_4 elevenFiveCubeSeedNode3_5 elevenFiveCubeSeedNode3_8
+private def elevenFiveCubeSeedNode3_3 : ShapeUnsat 11 elevenFiveCubeSeedShape3 elevenFiveCubeSeedFix3_3 := .orbit 98 elevenFiveCubeSeedWires3_3 elevenFiveCubeSeedOrbitOK3_3 elevenFiveCubeSeedNode3_4 elevenFiveCubeSeedNode3_9
+private def elevenFiveCubeSeedNode3_2 : ShapeUnsat 11 elevenFiveCubeSeedShape3 elevenFiveCubeSeedFix3_2 := .orbit 226 elevenFiveCubeSeedWires3_2 elevenFiveCubeSeedOrbitOK3_2 elevenFiveCubeSeedNode3_3 elevenFiveCubeSeedNode3_10
+private def elevenFiveCubeSeedNode3_1 : ShapeUnsat 11 elevenFiveCubeSeedShape3 elevenFiveCubeSeedFix3_1 := .orbit 224 elevenFiveCubeSeedWires3_1 elevenFiveCubeSeedOrbitOK3_1 elevenFiveCubeSeedNode3_2 elevenFiveCubeSeedNode3_11
+
+def elevenFiveCubeSeedProof3 : ShapeUnsat 11 elevenFiveCubeSeedShape3 [(2032,true), (2033,true), (2034,true), (2035,true), (2036,false), (2037,true), (2038,false), (2040,false), (2041,false), (2042,false), (2044,false)] := elevenFiveCubeSeedNode3_1
+
+end UnionClosedBoundary.FiniteMask

@@ -8,6 +8,7 @@ claims the full twelve-point case or the unrestricted conjecture.
 | Eight | [Eight singleton cores and a tied four-point core](CardinalityTwelveEightTiedFour.lean) |
 | Seven | [Seven singleton cores and a tied five-point core](CardinalityTwelveSevenTiedFive.lean) |
 | Seven | [Seven singleton cores and a tied four-point core with one attached point](CardinalityTwelveSevenTiedFourPlus.lean) |
+| Seven | [Six singleton cores, a tied four-point core and a separate singleton with one attached point](CardinalityTwelveSevenTiedFourSeparate.lean) |
 
 The [finite coatom atlas](CardinalityFiniteCoatomAtlas.lean) associates
 any eligible family to an omission profile. In each linked theorem,

@@ -34,3 +34,16 @@ The formal proof is in `CardinalityRankDensity.lean`,
 The five-coatom forcing theorem on five points is outside this general
 threshold and is checked separately in
 `CardinalityTwoAdditionalLocalForcings.lean`.
+
+## Unequal block sizes
+
+The theorem also holds if the local support is partitioned into
+nonempty blocks, each present all-or-nothing in every member, and
+the required sets are all unions of k different blocks. The cutoff
+counts blocks, but the conclusion uses the original cardinalities.
+An extra point in a block contributes only in traces containing
+that block; these conditioned traces have nonnegative ordinary
+aggregate by the same upper-closure argument. This is checked in
+`CardinalityDilatedRankScores.lean` and
+`CardinalityTiedRankLayers.lean`. The strict equality result above
+is stated for the original single-coordinate theorem.

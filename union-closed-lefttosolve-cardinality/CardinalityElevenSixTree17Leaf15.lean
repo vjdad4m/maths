@@ -1,0 +1,93 @@
+import CardinalityElevenSixTree17Data
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 24000000
+
+def sixTree17Combo15 : ShapeLPCombo 11 := [
+  (10, .score 0), (10, .score 1), (10, .score 2), (7, .score 3), (17, .score 5),
+  (12, .score 7), (13, .score 8), (10, .score 9), (11, .score 10), (79, .union 53 39),
+  (30, .union 53 51), (103, .union 54 46), (27, .union 58 43), (58, .union 135 53), (66, .union 135 57),
+  (8, .union 139 47), (17, .union 139 51), (7, .union 139 60), (13, .union 139 61), (27, .union 141 61),
+  (24, .union 142 57), (15, .union 142 58), (75, .union 142 61), (45, .union 177 51), (3, .union 177 54),
+  (107, .union 177 57), (82, .union 178 51), (61, .union 178 54), (12, .union 178 60), (148, .union 180 60),
+  (155, .union 184 58), (23, .union 184 60), (103, .union 270 45), (110, .union 305 139), (27, .union 306 15),
+  (34, .union 306 142), (36, .union 306 305), (139, .union 308 15), (120, .union 312 141), (49, .union 312 306),
+  (195, .union 391 55), (150, .union 391 59), (217, .union 391 62), (102, .union 391 267), (38, .union 433 391),
+  (38, .union 434 391), (66, .union 440 391), (86, .union 519 391), (47, .union 523 43), (55, .union 555 391),
+  (30, .union 561 263), (29, .union 561 398), (9, .union 561 526), (7, .union 562 269), (150, .union 562 525),
+  (10, .union 562 526), (78, .union 564 263), (29, .union 564 397), (44, .union 564 519), (10, .union 564 525),
+  (8, .union 568 263), (44, .union 568 267), (132, .union 568 269), (7, .union 568 519), (25, .union 647 432),
+  (62, .union 651 561), (54, .union 653 391), (54, .union 654 391), (148, .union 688 391), (43, .union 781 526),
+  (52, .union 818 143), (68, .union 897 526), (90, .union 900 391), (30, .union 903 526), (29, .union 906 897),
+  (19, .union 908 689), (33, .union 928 904), (29, .union 944 391), (102, .union 1031 432), (29, .union 1031 689),
+  (29, .union 1035 436), (15, .union 1035 689), (63, .union 1035 690), (39, .union 1035 692), (15, .union 1035 696),
+  (155, .union 1037 391), (15, .union 1038 692), (139, .union 1038 816), (71, .union 1039 391), (2, .union 1067 391),
+  (1, .union 1073 143), (37, .union 1074 395), (97, .union 1080 898), (87, .union 1080 904), (2, .union 1080 908),
+  (19, .union 1159 1074), (4, .union 1163 817), (18, .union 1163 824), (34, .union 1163 1074), (48, .union 1165 817),
+  (4, .union 1166 391), (44, .union 1166 820), (9, .union 1208 143), (8, .union 1287 1202), (46, .union 1291 1202),
+  (37, .union 1293 561), (37, .union 1294 696), (134, .union 1328 391), (46, .union 1329 779), (1, .union 1330 523),
+  (36, .union 1332 270), (2, .union 1332 527), (6, .union 1336 779), (29, .union 1336 905), (92, .union 1409 391),
+  (76, .union 1410 1208), (16, .union 1410 1336), (85, .union 1412 1200), (61, .union 1416 391), (54, .union 1416 1073),
+  (22, .union 1417 1330), (22, .union 1418 1330), (14, .union 1420 1074), (28, .union 1440 43), (11, .union 1543 1076),
+  (23, .union 1543 1456), (8, .union 1547 43), (63, .union 1547 1076), (62, .union 1550 824), (79, .union 1584 523),
+  (76, .union 1584 527), (54, .union 1585 1549), (39, .union 1586 523), (15, .union 1586 775), (8, .union 1586 1549),
+  (43, .union 1588 782), (48, .union 1592 1204), (25, .union 1592 1336), (17, .union 1592 1585), (10, .union 1592 1586),
+  (73, .union 1665 391), (39, .union 1665 696), (112, .union 1666 391), (16, .union 1667 1073), (3, .union 1667 1202),
+  (26, .union 1668 391), (22, .union 1668 1074), (57, .union 1668 1201), (11, .union 1669 1074), (11, .union 1670 1073),
+  (136, .union 1672 391), (48, .union 1673 391), (48, .union 1674 391), (39, .union 1676 391), (29, .union 1696 1076),
+  (20, .union 1696 1588), (48, .union 1712 391), (52, .union 1793 271), (52, .union 1793 1076), (45, .union 1794 391),
+  (58, .union 1794 1200), (8, .union 1795 1073), (72, .union 1796 1073), (25, .union 1796 1074), (127, .union 1800 391),
+  (37, .union 1801 391), (37, .union 1802 391), (29, .union 1804 391), (40, .union 1824 391), (38, .union 1840 391),
+  (85, .union 1920 391), (14, .union 1928 391), (92, .union 1984 391), (7, .union 1992 391), (1100, .known 2047),
+  (796, .known 2046), (796, .known 2045), (780, .known 2043), (851, .known 2039), (1000, .known 2031),
+  (1000, .known 1983), (181, .fixed 131 false), (176, .fixed 133 false), (176, .fixed 134 false), (199, .fixed 137 false),
+  (199, .fixed 138 false), (194, .fixed 140 false), (174, .fixed 259 false), (169, .fixed 261 false), (169, .fixed 262 false),
+  (193, .fixed 265 false), (193, .fixed 266 false), (187, .fixed 268 false), (190, .fixed 515 false), (185, .fixed 517 false),
+  (185, .fixed 518 false), (209, .fixed 521 false), (209, .fixed 522 false), (203, .fixed 524 false), (187, .fixed 1027 false),
+  (181, .fixed 1029 false), (181, .fixed 1030 false), (205, .fixed 1033 false), (205, .fixed 1034 false), (199, .fixed 1036 false),
+  (160, .fixed 385 false), (160, .fixed 386 false), (154, .fixed 388 false), (178, .fixed 392 false), (176, .fixed 641 false),
+  (176, .fixed 642 false), (170, .fixed 644 false), (194, .fixed 648 false), (169, .fixed 769 false), (169, .fixed 770 false),
+  (164, .fixed 772 false), (187, .fixed 776 false), (172, .fixed 1153 false), (172, .fixed 1154 false), (166, .fixed 1156 false),
+  (190, .fixed 1160 false), (165, .fixed 1281 false), (165, .fixed 1282 false), (160, .fixed 1284 false), (183, .fixed 1288 false),
+  (181, .fixed 1537 false), (181, .fixed 1538 false), (176, .fixed 1540 false), (199, .fixed 1544 false), (132, .fixed 161 false),
+  (132, .fixed 162 false), (126, .fixed 164 false), (150, .fixed 168 false), (125, .fixed 289 false), (125, .fixed 290 false),
+  (119, .fixed 292 false), (143, .fixed 296 false), (141, .fixed 545 false), (141, .fixed 546 false), (136, .fixed 548 false),
+  (159, .fixed 552 false), (137, .fixed 1057 false), (137, .fixed 1058 false), (132, .fixed 1060 false), (155, .fixed 1064 false),
+  (146, .fixed 35 false), (141, .fixed 37 false), (141, .fixed 38 false), (165, .fixed 41 false), (165, .fixed 42 false),
+  (159, .fixed 44 false), (110, .fixed 416 false), (126, .fixed 672 false), (119, .fixed 800 false), (122, .fixed 1184 false),
+  (116, .fixed 1312 false), (132, .fixed 1568 false), (190, .fixed 7 false), (214, .fixed 11 false), (209, .fixed 13 false),
+  (209, .fixed 14 false), (214, .fixed 49 false), (214, .fixed 50 false), (209, .fixed 52 false), (233, .fixed 56 false),
+  (154, .fixed 896 false), (150, .fixed 1408 false), (166, .fixed 1664 false), (160, .fixed 1792 false), (200, .fixed 176 false),
+  (193, .fixed 304 false), (209, .fixed 560 false), (205, .fixed 1072 false), (104, .fixed 387 false), (97, .fixed 389 false),
+  (97, .fixed 390 false), (127, .fixed 393 false), (127, .fixed 394 false), (120, .fixed 396 false), (124, .fixed 643 false),
+  (117, .fixed 645 false), (117, .fixed 646 false), (148, .fixed 649 false), (148, .fixed 650 false), (141, .fixed 652 false),
+  (115, .fixed 771 false), (109, .fixed 773 false), (109, .fixed 774 false), (139, .fixed 777 false), (139, .fixed 778 false),
+  (132, .fixed 780 false), (119, .fixed 1155 false), (112, .fixed 1157 false), (112, .fixed 1158 false), (143, .fixed 1161 false),
+  (143, .fixed 1162 false), (136, .fixed 1164 false), (110, .fixed 1283 false), (104, .fixed 1285 false), (104, .fixed 1286 false),
+  (134, .fixed 1289 false), (134, .fixed 1290 false), (127, .fixed 1292 false), (131, .fixed 1539 false), (124, .fixed 1541 false),
+  (124, .fixed 1542 false), (155, .fixed 1545 false), (155, .fixed 1546 false), (148, .fixed 1548 false), (67, .fixed 163 false),
+  (61, .fixed 165 false), (61, .fixed 166 false), (91, .fixed 169 false), (91, .fixed 170 false), (84, .fixed 172 false),
+  (59, .fixed 291 false), (52, .fixed 293 false), (52, .fixed 294 false), (82, .fixed 297 false), (82, .fixed 298 false),
+  (75, .fixed 300 false), (79, .fixed 547 false), (73, .fixed 549 false), (73, .fixed 550 false), (103, .fixed 553 false),
+  (103, .fixed 554 false), (96, .fixed 556 false), (74, .fixed 1059 false), (67, .fixed 1061 false), (67, .fixed 1062 false),
+  (98, .fixed 1065 false), (98, .fixed 1066 false), (91, .fixed 1068 false), (40, .fixed 417 false), (40, .fixed 418 false),
+  (33, .fixed 420 false), (63, .fixed 424 false), (61, .fixed 673 false), (61, .fixed 674 false), (54, .fixed 676 false),
+  (84, .fixed 680 false), (52, .fixed 801 false), (52, .fixed 802 false), (45, .fixed 804 false), (75, .fixed 808 false),
+  (56, .fixed 1185 false), (56, .fixed 1186 false), (49, .fixed 1188 false), (79, .fixed 1192 false), (47, .fixed 1313 false),
+  (47, .fixed 1314 false), (40, .fixed 1316 false), (70, .fixed 1320 false), (67, .fixed 1569 false), (67, .fixed 1570 false),
+  (61, .fixed 1572 false), (91, .fixed 1576 false), (198, .fixed 179 false), (63, .fixed 181 false), (124, .fixed 182 false),
+  (207, .fixed 185 false), (255, .fixed 186 false), (263, .fixed 188 false), (97, .fixed 307 false), (52, .fixed 309 false),
+  (52, .fixed 310 false), (89, .fixed 313 false), (139, .fixed 314 false), (81, .fixed 316 false), (86, .fixed 563 false),
+  (78, .fixed 565 false), (78, .fixed 566 false), (115, .fixed 569 false), (115, .fixed 570 false), (106, .fixed 572 false),
+  (80, .fixed 1075 false), (71, .fixed 1077 false), (71, .fixed 1078 false), (108, .fixed 1081 false), (108, .fixed 1082 false),
+  (100, .fixed 1084 false), (2920, .fixed 391 true)]
+
+def sixTree17Node15 : ShapeUnsat 11 sixTree17Shape sixTree17Fix15 :=
+  .leaf sixTree17Combo15 (lpPass_from_elevenFast sixTree17Shape (shapeKnown 11 sixTree17Shape) sixTree17Fix15
+    sixTree17Combo15 sixTree17Slots sixTree17Slots_ok (by decide +kernel) (by decide +kernel))
+
+#print axioms sixTree17Node15
+
+end UnionClosedBoundary.FiniteMask

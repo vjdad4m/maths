@@ -135,6 +135,80 @@ theorem overlap_fiber_coatoms
   change 0≤(r:ℤ)*overlapEval v overlapSlope+overlapEval v overlapOffset
   omega
 
+/-- An outside fiber not containing its bare footprint delivers at
+least its outside size plus five units of positive score on the overlapping triple anchor. -/
+theorem overlap_fiber_no_empty_gain
+    (r : ℕ) (H : Finset (Finset (Fin 5)))
+    (top : (univ : Finset (Fin 5))∈H)
+    (cl : ∀ A∈H,∀ B∈H,A∪B∈H)
+    (st : ∀ A∈H,A∪overlapLeft∈H ∧ A∪overlapRight∈H)
+    (noEmpty : (∅:Finset (Fin 5))∉H) :
+    (r:ℤ)+5≤∑ Q∈H,blockFiberWeight (fun _ => 1) r Q := by
+  classical
+  rw [overlap_sum]
+  let v := overlapVal H
+  have hb := val_binary H
+  have hc (a b : ℕ) (_ : a<32) (_ : b<32) := val_closed H cl a b
+  have hs (a : ℕ) (_ : a<32) := val_stable H st a
+  have ht := val_top H top
+  have no : v 0=0 := by simp [v,overlapVal,show decode 5 0=(∅:Finset (Fin 5)) by decide,noEmpty]
+  have slope := overlapSlope_no_empty_strict v hb hc hs ht no
+  have offset := overlapOffset_no_empty v hb hc hs ht no
+  have h := Int.mul_le_mul_of_nonneg_left slope (Int.natCast_nonneg r)
+  rw [Int.mul_one] at h
+  change (r:ℤ)+5≤(r:ℤ)*overlapEval v overlapSlope+overlapEval v overlapOffset
+  omega
+
+/-- The zero-footprint slice contains the two triples and the full
+five-point anchor. Every other nonempty trace has at least three points,
+so this single slice contributes at least 22 units. -/
+theorem overlap_fiber_zero_gain (H : Finset (Finset (Fin 5)))
+    (top : (univ : Finset (Fin 5))∈H) (lt : overlapLeft∈H) (rt : overlapRight∈H)
+    (hmin : ∀ A∈H,A.Nonempty → 3≤A.card) :
+    22≤∑ Q∈H,blockFiberWeight (fun _ => 1) 0 Q := by
+  classical
+  let P : Finset (Finset (Fin 5)) := {overlapLeft,overlapRight,univ}
+  let W := blockFiberWeight (fun _ : Fin 5 => 1) 0
+  have inc : P⊆insert ∅ H := by
+    intro A a
+    simp only [P,mem_insert,mem_singleton] at a
+    rcases a with rfl|rfl|rfl
+    · exact mem_insert_of_mem lt
+    · exact mem_insert_of_mem rt
+    · exact mem_insert_of_mem top
+  have sumP : (∑ A∈P,W A)=27 := by decide +kernel
+  have emptyW : W ∅ = -5 := by decide +kernel
+  have rest : (-5:ℤ)≤∑ Q∈(insert ∅ H)\P,W Q := by
+    have low : (∑ Q∈(insert ∅ H)\P, if Q=∅ then (-5:ℤ) else 0)≤
+        ∑ Q∈(insert ∅ H)\P,W Q := by
+      apply sum_le_sum
+      intro Q q
+      by_cases e : Q=∅
+      · subst Q; rw [if_pos rfl,emptyW]
+      have qH := (mem_insert.mp (mem_sdiff.mp q).1).resolve_left e
+      have ge := hmin Q qH (nonempty_iff_ne_empty.mpr e)
+      have le : Q.card≤5 := by simpa using card_le_univ Q
+      have w : W Q = ((2*(Q.card:ℤ))-5)*(Q.card:ℤ)-(5-(Q.card:ℤ)) := by
+        change blockFiberWeight (fun _ : Fin 5 => 1) 0 Q = _
+        rw [blockFiberWeight_rank]
+        rw [show (∑ _∈Q,(1:ℕ))=Q.card by simp]
+        simp
+      rw [if_neg e,w]
+      rcases (show Q.card=3 ∨ Q.card=4 ∨ Q.card=5 by omega) with h|h|h <;> simp [h]
+    have neg : (-5:ℤ)≤∑ Q∈(insert ∅ H)\P, if Q=∅ then (-5:ℤ) else 0 := by
+      rw [sum_ite_eq']
+      split <;> decide
+    exact neg.trans low
+  have t := sum_sdiff (f:=W) inc
+  have total : 22≤∑ Q∈insert ∅ H,W Q := by omega
+  by_cases empty : (∅:Finset (Fin 5))∈H
+  · rwa [insert_eq_of_mem empty] at total
+  · rw [sum_insert empty,emptyW] at total
+    change 22≤∑ Q∈H,W Q
+    omega
+
+#print axioms overlap_fiber_no_empty_gain
+#print axioms overlap_fiber_zero_gain
 #print axioms overlap_fiber_disjoint_credit
 #print axioms overlap_fiber_coatoms
 end UnionClosedBoundary

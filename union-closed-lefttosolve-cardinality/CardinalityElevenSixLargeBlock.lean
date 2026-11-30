@@ -1,3 +1,4 @@
+import CardinalitySixUpperTotal
 import CardinalitySixUpperSymmetry
 import CardinalityFiniteSingleCore
 
@@ -178,4 +179,66 @@ theorem cardinalityWeighted_eleven_six_large_safe_given_ten
       simp [contribution,ya]
 
 #print axioms cardinalityWeighted_eleven_six_large_safe_given_ten
+
+/-- The total optional upper score is nonnegative in the original
+eleven-point omission encoding, not just in the quotient cube. -/
+theorem eleven_six_large_total_nonnegative
+    {F : Finset (Finset V)} {U : Finset V}
+    (E : OmissionShapeEncoding 11 F U) (hu : ∀ A∈F, ∀ B∈F,A∪B∈F)
+    (sh : E.shape=sixLargeShape) :
+    0≤∑ i∈range 5, ∑ a∈(F.image E.f).filter (fun m => m.testBit 5=true),
+      singletonMaskScore (sixLargeSlot ⟨i%5,Nat.mod_lt _ (by decide)⟩) a := by
+  classical
+  let M := (F.image E.f).filter (fun m => m.testBit 5=true)
+  let q (a : ℕ) := a%32
+  let S := M.image q
+  have lift (a : ℕ) (am : a∈M) : a=2016+q a := by
+    obtain ⟨ai,m5⟩ := mem_filter.mp am
+    obtain ⟨A,aF,rfl⟩ := mem_image.mp ai
+    have h : allowsShape 11 sixLargeShape (E.f A)=true := sh ▸ E.allowed A aF
+    exact sixLargeMask_check ⟨E.f A,E.bound A⟩ h m5
+  have merged (a : ℕ) (am : a∈M) (b : ℕ) (bm : b∈M) : a|||b∈M := by
+    obtain ⟨aI,a5⟩ := mem_filter.mp am
+    obtain ⟨bI,_⟩ := mem_filter.mp bm
+    obtain ⟨A,aF,rfl⟩ := mem_image.mp aI
+    obtain ⟨B,bF,rfl⟩ := mem_image.mp bI
+    refine mem_filter.mpr ⟨E.join A B ▸ mem_image_of_mem _ (hu _ aF _ bF),?_⟩
+    simp [Nat.testBit_or,a5]
+  have small (a : ℕ) : q a<32 := Nat.mod_lt _ (by decide)
+  have closure (a : ℕ) (aS : a∈S) (b : ℕ) (bS : b∈S) : a|||b∈S := by
+    obtain ⟨u,um,rfl⟩ := mem_image.mp aS
+    obtain ⟨v,vm,rfl⟩ := mem_image.mp bS
+    refine mem_image.mpr ⟨u|||v,merged u um v vm,?_⟩
+    change (u|||v)%32=q u|||q v
+    calc
+      _ = ((2016+q u)|||(2016+q v))%32 :=
+        congrArg₂ (fun a b : ℕ => (a|||b)%32) (lift u um) (lift v vm)
+      _ = _ := sixLargeJoin ⟨q u,small u⟩ ⟨q v,small v⟩
+  have known (a : ℕ) (h : a∈sixUpperKnown) : a∈S := by
+    obtain ⟨m,b,c⟩ := sixLargeKnown a h
+    refine mem_image.mpr ⟨2016+a,mem_filter.mpr ⟨?_,b⟩,c⟩
+    exact E.known (List.mem_toFinset.mpr (sh.symm ▸ m))
+  have bound := sixUpper_total_nonnegative S (fun _ aS => by
+    obtain ⟨a,_,rfl⟩ := mem_image.mp aS
+    exact small a) closure known
+  have inj : Set.InjOn q M := by
+    intro a am b bm h
+    exact (lift a am).trans ((congrArg (fun x => 2016+x) h).trans (lift b bm).symm)
+  have e : (∑ i∈range 5, ∑ a∈S, sixUpperScore i a) =
+      ∑ i∈range 5, ∑ a∈M, singletonMaskScore (sixLargeSlot ⟨i%5,Nat.mod_lt _ (by decide)⟩) a := by
+    apply sum_congr rfl
+    intro i ix
+    have hi := mem_range.mp ix
+    rw [show S=M.image q by rfl,sum_image inj]
+    apply sum_congr rfl
+    intro a am
+    let j : Fin 5 := ⟨i,hi⟩
+    have qv := sixLargeScore j ⟨q a,small a⟩
+    change sixUpperScore i (q a)=singletonMaskScore (sixLargeSlot j) (2016+q a) at qv
+    have jj : (⟨i%5,Nat.mod_lt _ (by decide)⟩ : Fin 5)=j := Fin.ext (Nat.mod_eq_of_lt hi)
+    rw [jj]
+    exact qv.trans (congrArg (singletonMaskScore (sixLargeSlot j)) (lift a am).symm)
+  exact e ▸ bound
+
+#print axioms eleven_six_large_total_nonnegative
 end UnionClosedBoundary.FiniteMask

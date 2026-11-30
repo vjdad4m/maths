@@ -1,0 +1,13 @@
+import CardinalityNineOuterRepair141Data
+import CardinalityNineOuterRepair141C0
+import CardinalityNineOuterRepair141C1
+import CardinalityNineOuterRowReplay
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 65000
+set_option maxHeartbeats 22000000
+
+def nineOuterRepairCases141 : Array (NineOuterCase nineOuterRepairShape141) := #[nineOuterRepairCase141_0, nineOuterRepairCase141_1, nineOuterRepairCase141_2, nineOuterRepairCase141_3, nineOuterRepairCase141_4, nineOuterRepairCase141_5, nineOuterRepairCase141_6, nineOuterRepairCase141_7, nineOuterRepairCase141_8, nineOuterRepairCase141_9, nineOuterRepairCase141_10, nineOuterRepairCase141_11]
+
+end UnionClosedBoundary.FiniteMask

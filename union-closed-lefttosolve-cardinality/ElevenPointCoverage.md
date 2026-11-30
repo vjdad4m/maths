@@ -6,7 +6,7 @@ unrestricted arbitrary-weight inequality. The question is
 
 | Ground set | Lean-checked result |
 | --- | --- |
-| At most ten used points | [All families](CardinalityTenCompleteStrong.lean), previously checked; fresh-checkout replay is still being rebuilt |
+| At most ten used points | [All families](CardinalityTenCompleteStrong.lean), previously checked; missing source restored; full fresh-checkout replay pending |
 | Exactly eleven used points | [All families with zero through four ten-element members](CardinalityElevenFourCoatom.lean) |
 | Exactly eleven used points | [At least ten ten-element members and at most three five-element members](CardinalityElevenTenCoatomsThreeFives.lean) |
 | Exactly eleven used points | [No five-element members and at least five ten-element members](CardinalityElevenNoFiveFiveCoatoms.lean) |
@@ -41,20 +41,23 @@ certificate to control that witness above the cut.
 [Twenty-three of the 24 shapes](CardinalityElevenSixCompleteOutsideLarge.lean)
 are proved. In the remaining large shape, [the five optional upper scores
 sum to a nonnegative value](CardinalityElevenSixLargeBlock.lean), and at
-most three of them can be negative. If none is negative, the ten-point
-cut argument closes the case. The mixed-sign case remains open.
+most three of them can be negative. [The checked frontier](CardinalityElevenSixOneTwoFrontier.lean) leaves
+only one or two negative optional scores. Zero negative scores lift the
+ten-point theorem directly; the three-negative case is covered by 91
+labeled footprints, 16 up to relabeling.
 
 ## Seven ten-element members
 
-The [large-shape analysis](CardinalityElevenSevenLargeBlock.lean) proves
+[Twelve of the 13 shapes](CardinalityElevenSevenCompleteOutsideLarge.lean)
+are proved. The [large-shape analysis](CardinalityElevenSevenLargeBlock.lean) proves
 a lower bound of −11 for the total optional upper score and identifies
 the only upper pattern attaining a negative total, up to relabeling.
 [A separate Lean proof](CardinalitySevenExceptionClose.lean) rules out
-that pattern as a counterexample. Nonnegative totals do not by
-themselves settle the remaining cases.
+that pattern as a counterexample. [The remaining case](CardinalityElevenSevenFrontier.lean) has a
+nonnegative total and one to four negative optional upper scores.
 
 The general conjecture is still open. The certificates used in these
-entries were checked by Lean with only its standard axioms. The current
-fresh-checkout audit found a missing source dependency in the old
-nine-/ten-point development; the five-ten-set theorem is stated
-explicitly with the ten-point inequality as a premise.
+entries were checked by Lean with only its standard axioms. The audit [restored and checked the last missing nine-point source](CardinalityNineOneSeptOuterSixes.lean),
+covering 143 boards with 509 integer certificates. The full ten-point
+replay has not yet finished. The five-ten-set theorem explicitly takes
+the ten-point inequality as a premise.

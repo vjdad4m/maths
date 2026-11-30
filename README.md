@@ -39,7 +39,7 @@ Start with the structure of the new problem. The **check before reuse** column i
 ## Union-closed sets
 | Problem | Resolution status | References |
 |---|---|---|
-| MathOverflow 490051 (cardinality-weighted inequality) | Open in general; partial cases through eleven used points | [Lean coverage and remaining cases](union-closed-lefttosolve-cardinality/ElevenPointCoverage.md) |
+| MathOverflow 490051 (cardinality-weighted inequality) | Open in general; arbitrary-order structural cases proved | [Structural proof index](union-closed-lefttosolve-cardinality/StructuralResults.md) · [Eleven-point coverage](union-closed-lefttosolve-cardinality/ElevenPointCoverage.md) |
 
 ## Graffiti.pc
 

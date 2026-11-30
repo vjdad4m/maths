@@ -25,6 +25,8 @@ size. They are separate from [eleven-point coverage](ElevenPointCoverage.md).
 | [Rank-four private modules](RankFourModules.md) | Two paired petals sharing a private core, and four four-block generators arranged as a private complete graph. Both transfer to arbitrary tied sizes. |
 | [Eight four-sets on six coordinates](RankFourDense.md) | Eight members force a weighted witness, at arbitrary order and with an arbitrary tied-block version. |
 | [Private cliques at arbitrary rank](PrivateClique.md) | Any number of clique generators from four onwards, with one gate per generator and private shared edges, force a weighted witness. Arbitrary tied block sizes are allowed. |
+| [Private complete bipartite modules](PrivateBipartite.md) | Both parts may have arbitrary sizes of at least four. The private edge configuration forces a weighted witness and transfers to arbitrary tied blocks. |
+| [Binary affine planes](AffinePlanes.md) | All 14 planes of the three-dimensional binary affine space force a weighted witness at every ambient order, including arbitrary tied sizes. |
 
 Use `python replay.py <Lean module names>` from this directory with
 Lean 4.33.1 and the project's pinned Mathlib exposed on `LEAN_PATH`.

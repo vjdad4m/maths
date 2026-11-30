@@ -1,0 +1,18 @@
+import CardinalityElevenThreeTree75Data
+import CardinalityTenOrbitPackedCheck
+import CardinalityTenOrbitAppend
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private theorem elevenThreeOrbitOK75_31_0 : ∀ q∈elevenThreeWires75_31_0, orbitChoiceFast elevenThreeShape75 elevenThreeFix75_31 216 q := by decide +kernel
+private theorem elevenThreeOrbitOK75_31_1 : ∀ q∈elevenThreeWires75_31_1, orbitChoiceFast elevenThreeShape75 elevenThreeFix75_31 216 q := by decide +kernel
+private theorem elevenThreeOrbitOK75_31Suffix0 : ∀ q∈elevenThreeWires75_31Suffix0, orbitChoiceFast elevenThreeShape75 elevenThreeFix75_31 216 q :=
+  @orbitCoverage_append _ (fun q => orbitChoiceFast elevenThreeShape75 elevenThreeFix75_31 216 q) elevenThreeWires75_31_0 elevenThreeWires75_31_1 elevenThreeOrbitOK75_31_0 elevenThreeOrbitOK75_31_1
+
+theorem elevenThreeOrbitOK75_31 : ∀ q∈elevenThreeWires75_31, orbitChoiceValid elevenThreeShape75 elevenThreeFix75_31 216 q := by
+  intro q hq
+  exact orbitChoiceFast_sound elevenThreeShape75 elevenThreeFix75_31 216 q (by decide +kernel) (elevenThreeOrbitOK75_31Suffix0 q hq)
+
+end UnionClosedBoundary.FiniteMask

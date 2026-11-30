@@ -1,0 +1,26 @@
+import CardinalityElevenThreeTree111Data
+import CardinalityElevenThreeTree111Orbit1
+import CardinalityElevenThreeTree111Orbit2
+import CardinalityElevenThreeTree111Orbit3
+import CardinalityElevenThreeTree111Orbit4
+import CardinalityElevenThreeTree111Orbit5
+import CardinalityElevenThreeTree111Leaf6
+import CardinalityElevenThreeTree111Leaf7
+import CardinalityElevenThreeTree111Leaf8
+import CardinalityElevenThreeTree111Leaf9
+import CardinalityElevenThreeTree111Leaf10
+import CardinalityElevenThreeTree111Leaf11
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenThreeNode111_5 : ShapeUnsat 11 elevenThreeShape111 elevenThreeFix111_5 := .orbit 204 elevenThreeWires111_5 elevenThreeOrbitOK111_5 elevenThreeNode111_6 elevenThreeNode111_7
+private def elevenThreeNode111_4 : ShapeUnsat 11 elevenThreeShape111 elevenThreeFix111_4 := .orbit 1604 elevenThreeWires111_4 elevenThreeOrbitOK111_4 elevenThreeNode111_5 elevenThreeNode111_8
+private def elevenThreeNode111_3 : ShapeUnsat 11 elevenThreeShape111 elevenThreeFix111_3 := .orbit 69 elevenThreeWires111_3 elevenThreeOrbitOK111_3 elevenThreeNode111_4 elevenThreeNode111_9
+private def elevenThreeNode111_2 : ShapeUnsat 11 elevenThreeShape111 elevenThreeFix111_2 := .orbit 76 elevenThreeWires111_2 elevenThreeOrbitOK111_2 elevenThreeNode111_3 elevenThreeNode111_10
+private def elevenThreeNode111_1 : ShapeUnsat 11 elevenThreeShape111 elevenThreeFix111_1 := .orbit 196 elevenThreeWires111_1 elevenThreeOrbitOK111_1 elevenThreeNode111_2 elevenThreeNode111_11
+
+def elevenThreeProof111 : ShapeUnsat 11 elevenThreeShape111 [] := elevenThreeNode111_1
+
+end UnionClosedBoundary.FiniteMask

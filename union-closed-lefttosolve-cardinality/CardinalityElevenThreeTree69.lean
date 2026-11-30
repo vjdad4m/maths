@@ -1,0 +1,32 @@
+import CardinalityElevenThreeTree69Data
+import CardinalityElevenThreeTree69Orbit1
+import CardinalityElevenThreeTree69Orbit2
+import CardinalityElevenThreeTree69Orbit3
+import CardinalityElevenThreeTree69Orbit4
+import CardinalityElevenThreeTree69Orbit5
+import CardinalityElevenThreeTree69Orbit6
+import CardinalityElevenThreeTree69Orbit7
+import CardinalityElevenThreeTree69Leaf8
+import CardinalityElevenThreeTree69Leaf9
+import CardinalityElevenThreeTree69Leaf10
+import CardinalityElevenThreeTree69Leaf11
+import CardinalityElevenThreeTree69Leaf12
+import CardinalityElevenThreeTree69Leaf13
+import CardinalityElevenThreeTree69Leaf14
+import CardinalityElevenThreeTree69Leaf15
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenThreeNode69_7 : ShapeUnsat 11 elevenThreeShape69 elevenThreeFix69_7 := .orbit 1561 elevenThreeWires69_7 elevenThreeOrbitOK69_7 elevenThreeNode69_8 elevenThreeNode69_9
+private def elevenThreeNode69_6 : ShapeUnsat 11 elevenThreeShape69 elevenThreeFix69_6 := .orbit 1560 elevenThreeWires69_6 elevenThreeOrbitOK69_6 elevenThreeNode69_7 elevenThreeNode69_10
+private def elevenThreeNode69_5 : ShapeUnsat 11 elevenThreeShape69 elevenThreeFix69_5 := .orbit 57 elevenThreeWires69_5 elevenThreeOrbitOK69_5 elevenThreeNode69_6 elevenThreeNode69_11
+private def elevenThreeNode69_4 : ShapeUnsat 11 elevenThreeShape69 elevenThreeFix69_4 := .orbit 409 elevenThreeWires69_4 elevenThreeOrbitOK69_4 elevenThreeNode69_5 elevenThreeNode69_12
+private def elevenThreeNode69_3 : ShapeUnsat 11 elevenThreeShape69 elevenThreeFix69_3 := .orbit 393 elevenThreeWires69_3 elevenThreeOrbitOK69_3 elevenThreeNode69_4 elevenThreeNode69_13
+private def elevenThreeNode69_2 : ShapeUnsat 11 elevenThreeShape69 elevenThreeFix69_2 := .orbit 1545 elevenThreeWires69_2 elevenThreeOrbitOK69_2 elevenThreeNode69_3 elevenThreeNode69_14
+private def elevenThreeNode69_1 : ShapeUnsat 11 elevenThreeShape69 elevenThreeFix69_1 := .orbit 25 elevenThreeWires69_1 elevenThreeOrbitOK69_1 elevenThreeNode69_2 elevenThreeNode69_15
+
+def elevenThreeProof69 : ShapeUnsat 11 elevenThreeShape69 [] := elevenThreeNode69_1
+
+end UnionClosedBoundary.FiniteMask

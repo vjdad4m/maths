@@ -1,0 +1,20 @@
+import CardinalityElevenThreeTree43Data
+import CardinalityElevenThreeTree43Orbit1
+import CardinalityElevenThreeTree43Orbit2
+import CardinalityElevenThreeTree43Orbit3
+import CardinalityElevenThreeTree43Leaf4
+import CardinalityElevenThreeTree43Leaf5
+import CardinalityElevenThreeTree43Leaf6
+import CardinalityElevenThreeTree43Leaf7
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenThreeNode43_3 : ShapeUnsat 11 elevenThreeShape43 elevenThreeFix43_3 := .orbit 448 elevenThreeWires43_3 elevenThreeOrbitOK43_3 elevenThreeNode43_4 elevenThreeNode43_5
+private def elevenThreeNode43_2 : ShapeUnsat 11 elevenThreeShape43 elevenThreeFix43_2 := .orbit 449 elevenThreeWires43_2 elevenThreeOrbitOK43_2 elevenThreeNode43_3 elevenThreeNode43_6
+private def elevenThreeNode43_1 : ShapeUnsat 11 elevenThreeShape43 elevenThreeFix43_1 := .orbit 193 elevenThreeWires43_1 elevenThreeOrbitOK43_1 elevenThreeNode43_2 elevenThreeNode43_7
+
+def elevenThreeProof43 : ShapeUnsat 11 elevenThreeShape43 [] := elevenThreeNode43_1
+
+end UnionClosedBoundary.FiniteMask

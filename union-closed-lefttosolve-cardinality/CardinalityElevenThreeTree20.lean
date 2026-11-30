@@ -1,0 +1,38 @@
+import CardinalityElevenThreeTree20Data
+import CardinalityElevenThreeTree20Orbit1
+import CardinalityElevenThreeTree20Orbit2
+import CardinalityElevenThreeTree20Orbit3
+import CardinalityElevenThreeTree20Orbit4
+import CardinalityElevenThreeTree20Leaf5
+import CardinalityElevenThreeTree20Leaf6
+import CardinalityElevenThreeTree20Leaf7
+import CardinalityElevenThreeTree20Leaf8
+import CardinalityElevenThreeTree20Orbit9
+import CardinalityElevenThreeTree20Orbit10
+import CardinalityElevenThreeTree20Orbit11
+import CardinalityElevenThreeTree20Orbit12
+import CardinalityElevenThreeTree20Orbit13
+import CardinalityElevenThreeTree20Leaf14
+import CardinalityElevenThreeTree20Leaf15
+import CardinalityElevenThreeTree20Leaf16
+import CardinalityElevenThreeTree20Leaf17
+import CardinalityElevenThreeTree20Leaf18
+import CardinalityElevenThreeTree20Leaf19
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenThreeNode20_4 : ShapeUnsat 11 elevenThreeShape20 elevenThreeFix20_4 := .orbit 224 elevenThreeWires20_4 elevenThreeOrbitOK20_4 elevenThreeNode20_5 elevenThreeNode20_6
+private def elevenThreeNode20_3 : ShapeUnsat 11 elevenThreeShape20 elevenThreeFix20_3 := .orbit 99 elevenThreeWires20_3 elevenThreeOrbitOK20_3 elevenThreeNode20_4 elevenThreeNode20_7
+private def elevenThreeNode20_2 : ShapeUnsat 11 elevenThreeShape20 elevenThreeFix20_2 := .orbit 97 elevenThreeWires20_2 elevenThreeOrbitOK20_2 elevenThreeNode20_3 elevenThreeNode20_8
+private def elevenThreeNode20_13 : ShapeUnsat 11 elevenThreeShape20 elevenThreeFix20_13 := .orbit 291 elevenThreeWires20_13 elevenThreeOrbitOK20_13 elevenThreeNode20_14 elevenThreeNode20_15
+private def elevenThreeNode20_12 : ShapeUnsat 11 elevenThreeShape20 elevenThreeFix20_12 := .orbit 354 elevenThreeWires20_12 elevenThreeOrbitOK20_12 elevenThreeNode20_13 elevenThreeNode20_16
+private def elevenThreeNode20_11 : ShapeUnsat 11 elevenThreeShape20 elevenThreeFix20_11 := .orbit 800 elevenThreeWires20_11 elevenThreeOrbitOK20_11 elevenThreeNode20_12 elevenThreeNode20_17
+private def elevenThreeNode20_10 : ShapeUnsat 11 elevenThreeShape20 elevenThreeFix20_10 := .orbit 802 elevenThreeWires20_10 elevenThreeOrbitOK20_10 elevenThreeNode20_11 elevenThreeNode20_18
+private def elevenThreeNode20_9 : ShapeUnsat 11 elevenThreeShape20 elevenThreeFix20_9 := .orbit 290 elevenThreeWires20_9 elevenThreeOrbitOK20_9 elevenThreeNode20_10 elevenThreeNode20_19
+private def elevenThreeNode20_1 : ShapeUnsat 11 elevenThreeShape20 elevenThreeFix20_1 := .orbit 225 elevenThreeWires20_1 elevenThreeOrbitOK20_1 elevenThreeNode20_2 elevenThreeNode20_9
+
+def elevenThreeProof20 : ShapeUnsat 11 elevenThreeShape20 [] := elevenThreeNode20_1
+
+end UnionClosedBoundary.FiniteMask

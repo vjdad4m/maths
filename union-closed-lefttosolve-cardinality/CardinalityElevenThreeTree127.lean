@@ -1,0 +1,41 @@
+import CardinalityElevenThreeTree127Data
+import CardinalityElevenThreeTree127Orbit1
+import CardinalityElevenThreeTree127Orbit2
+import CardinalityElevenThreeTree127Orbit3
+import CardinalityElevenThreeTree127Orbit4
+import CardinalityElevenThreeTree127Orbit5
+import CardinalityElevenThreeTree127Orbit6
+import CardinalityElevenThreeTree127Orbit7
+import CardinalityElevenThreeTree127Leaf8
+import CardinalityElevenThreeTree127Leaf9
+import CardinalityElevenThreeTree127Leaf10
+import CardinalityElevenThreeTree127Leaf11
+import CardinalityElevenThreeTree127Leaf12
+import CardinalityElevenThreeTree127Leaf13
+import CardinalityElevenThreeTree127Leaf14
+import CardinalityElevenThreeTree127Orbit15
+import CardinalityElevenThreeTree127Orbit16
+import CardinalityElevenThreeTree127Orbit17
+import CardinalityElevenThreeTree127Leaf18
+import CardinalityElevenThreeTree127Leaf19
+import CardinalityElevenThreeTree127Leaf20
+import CardinalityElevenThreeTree127Leaf21
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenThreeNode127_7 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_7 := .orbit 236 elevenThreeWires127_7 elevenThreeOrbitOK127_7 elevenThreeNode127_8 elevenThreeNode127_9
+private def elevenThreeNode127_6 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_6 := .orbit 226 elevenThreeWires127_6 elevenThreeOrbitOK127_6 elevenThreeNode127_7 elevenThreeNode127_10
+private def elevenThreeNode127_5 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_5 := .orbit 232 elevenThreeWires127_5 elevenThreeOrbitOK127_5 elevenThreeNode127_6 elevenThreeNode127_11
+private def elevenThreeNode127_4 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_4 := .orbit 480 elevenThreeWires127_4 elevenThreeOrbitOK127_4 elevenThreeNode127_5 elevenThreeNode127_12
+private def elevenThreeNode127_3 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_3 := .orbit 98 elevenThreeWires127_3 elevenThreeOrbitOK127_3 elevenThreeNode127_4 elevenThreeNode127_13
+private def elevenThreeNode127_2 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_2 := .orbit 104 elevenThreeWires127_2 elevenThreeOrbitOK127_2 elevenThreeNode127_3 elevenThreeNode127_14
+private def elevenThreeNode127_17 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_17 := .orbit 352 elevenThreeWires127_17 elevenThreeOrbitOK127_17 elevenThreeNode127_18 elevenThreeNode127_19
+private def elevenThreeNode127_16 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_16 := .orbit 296 elevenThreeWires127_16 elevenThreeOrbitOK127_16 elevenThreeNode127_17 elevenThreeNode127_20
+private def elevenThreeNode127_15 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_15 := .orbit 800 elevenThreeWires127_15 elevenThreeOrbitOK127_15 elevenThreeNode127_16 elevenThreeNode127_21
+private def elevenThreeNode127_1 : ShapeUnsat 11 elevenThreeShape127 elevenThreeFix127_1 := .orbit 224 elevenThreeWires127_1 elevenThreeOrbitOK127_1 elevenThreeNode127_2 elevenThreeNode127_15
+
+def elevenThreeProof127 : ShapeUnsat 11 elevenThreeShape127 [] := elevenThreeNode127_1
+
+end UnionClosedBoundary.FiniteMask

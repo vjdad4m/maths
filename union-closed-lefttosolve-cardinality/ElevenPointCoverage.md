@@ -45,9 +45,9 @@ certificate to control that witness above the cut.
 [Twenty-three of the 24 shapes](CardinalityElevenSixCompleteOutsideLarge.lean)
 are proved. In the remaining large shape, [the five optional upper scores
 sum to a nonnegative value](CardinalityElevenSixLargeBlock.lean), and at
-most three of them can be negative. [The checked frontier](CardinalityElevenSixCurrentFrontier.lean) leaves
+most three of them can be negative. [The checked frontier](CardinalityElevenSixGapFrontier.lean) leaves
 only one or two negative optional scores. A single negative score must
-be at least −72; if two are negative, their sum must be at least −56.
+be at least −70; if two are negative, their sum must be at least −56.
 The three-negative case is covered by 91 labeled footprints, 16 up to
 relabeling.
 
@@ -58,9 +58,9 @@ are proved. The [large-shape analysis](CardinalityElevenSevenLargeBlock.lean) pr
 a lower bound of −11 for the total optional upper score and identifies
 the only upper pattern attaining a negative total, up to relabeling.
 [A separate Lean proof](CardinalitySevenExceptionClose.lean) rules out
-that pattern as a counterexample. [The remaining case](CardinalityElevenSevenScoreFrontier.lean) has a
+that pattern as a counterexample. [The remaining case](CardinalityElevenSevenBandFrontier.lean) has a
 nonnegative total, one to four negative optional upper scores, and no
-individual score below −199.
+individual score below −193.
 
 The general conjecture is still open. The certificates used in these
 entries were checked by Lean with only its standard axioms. The audit [restored and checked the last missing nine-point source](CardinalityNineOneSeptOuterSixes.lean),
@@ -75,7 +75,7 @@ Mathlib checkout, run (replace the path with your clone):
 
 ```sh
 lake env python3 /path/to/maths/union-closed-lefttosolve-cardinality/replay.py \
-  CardinalityElevenSixCurrentFrontier
+  CardinalityElevenSixGapFrontier
 ```
 
 The script starts with a fresh output directory, compiles local imports

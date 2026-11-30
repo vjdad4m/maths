@@ -1,0 +1,32 @@
+import CardinalityElevenOneTree209Data
+import CardinalityElevenOneTree209Orbit1
+import CardinalityElevenOneTree209Orbit2
+import CardinalityElevenOneTree209Orbit3
+import CardinalityElevenOneTree209Orbit4
+import CardinalityElevenOneTree209Leaf5
+import CardinalityElevenOneTree209Leaf6
+import CardinalityElevenOneTree209Leaf7
+import CardinalityElevenOneTree209Leaf8
+import CardinalityElevenOneTree209Orbit9
+import CardinalityElevenOneTree209Orbit10
+import CardinalityElevenOneTree209Orbit11
+import CardinalityElevenOneTree209Leaf12
+import CardinalityElevenOneTree209Leaf13
+import CardinalityElevenOneTree209Leaf14
+import CardinalityElevenOneTree209Leaf15
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenOneNode209_4 : ShapeUnsat 11 elevenOneShape209 elevenOneFix209_4 := .orbit 30 elevenOneWires209_4 elevenOneOrbitOK209_4 elevenOneNode209_5 elevenOneNode209_6
+private def elevenOneNode209_3 : ShapeUnsat 11 elevenOneShape209 elevenOneFix209_3 := .orbit 1550 elevenOneWires209_3 elevenOneOrbitOK209_3 elevenOneNode209_4 elevenOneNode209_7
+private def elevenOneNode209_2 : ShapeUnsat 11 elevenOneShape209 elevenOneFix209_2 := .orbit 1542 elevenOneWires209_2 elevenOneOrbitOK209_2 elevenOneNode209_3 elevenOneNode209_8
+private def elevenOneNode209_11 : ShapeUnsat 11 elevenOneShape209 elevenOneFix209_11 := .orbit 50 elevenOneWires209_11 elevenOneOrbitOK209_11 elevenOneNode209_12 elevenOneNode209_13
+private def elevenOneNode209_10 : ShapeUnsat 11 elevenOneShape209 elevenOneFix209_10 := .orbit 402 elevenOneWires209_10 elevenOneOrbitOK209_10 elevenOneNode209_11 elevenOneNode209_14
+private def elevenOneNode209_9 : ShapeUnsat 11 elevenOneShape209 elevenOneFix209_9 := .orbit 1554 elevenOneWires209_9 elevenOneOrbitOK209_9 elevenOneNode209_10 elevenOneNode209_15
+private def elevenOneNode209_1 : ShapeUnsat 11 elevenOneShape209 elevenOneFix209_1 := .orbit 14 elevenOneWires209_1 elevenOneOrbitOK209_1 elevenOneNode209_2 elevenOneNode209_9
+
+def elevenOneProof209 : ShapeUnsat 11 elevenOneShape209 [] := elevenOneNode209_1
+
+end UnionClosedBoundary.FiniteMask

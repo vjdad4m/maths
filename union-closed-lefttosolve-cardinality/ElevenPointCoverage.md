@@ -78,6 +78,9 @@ remain available as separate structural results.
   overlap case.
   [A checked six-point compatibility bound](CardinalityElevenOverlapForcesFive.lean)
   additionally forces at least one of those disjoint members to have size five.
+  [The transport theorem](CardinalityElevenOverlapTransport.lean) sends
+  the two triples and that disjoint five-set to masks 7, 25, and 992,
+  reducing the arbitrary-label case to one conditional certificate.
   The normalized [branch with a disjoint triple](CardinalityElevenOverlapDisjointTriple.lean)
   is checked. The [branch with neither a disjoint triple nor a disjoint
   quartet](CardinalityElevenOverlapOnlyFivesSound.lean) is also checked.
@@ -98,6 +101,13 @@ the ten-point inequality as a premise.
   deficit on a member triple is bounded by the sum of `|A|-1` over members
   disjoint from it. In particular, if the triple meets every member of size
   at least two, one of its points is a witness.
+
+- [Overlap across arbitrary ground sizes](CardinalityOverlapGeneralBonus.lean):
+  if all coatoms are present and two member triples share one point, let
+  `d ≥ 2` be the number of points outside their union. A counterexample
+  must have at least `⌈(27 + d(d+4))/(5d)⌉` nonempty proper members
+  entirely in the outside set. The bound assumes no nonempty member
+  has size below three, since those cases already have a witness.
 
 The [generic finite coatom atlas](CardinalityFiniteCoatomAtlas.lean) makes
 the profile reduction available at any finite order. The tables above still

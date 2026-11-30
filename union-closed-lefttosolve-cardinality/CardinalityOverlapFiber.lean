@@ -1,6 +1,6 @@
 import CardinalityOverlapAffineProof
 import CardinalityBlockFiberRank
-import CardinalityFiniteOmissionLP
+import CardinalityFiniteMask
 
 namespace UnionClosedBoundary
 open Finset FiniteMask

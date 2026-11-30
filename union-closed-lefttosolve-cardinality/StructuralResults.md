@@ -16,6 +16,7 @@ size. They are separate from [eleven-point coverage](ElevenPointCoverage.md).
 | [Exterior transport](ExteriorTransport.md) | Hall matching, rank-only trace transport, and pure lattice projections yield exterior witnesses without a gate-count bound. |
 | [Private core modules](PrivateCoreModules.md) | Private two-petal, triangle, square, and pentagon modules force witnesses; a general transfer lifts locally certified modules to arbitrary order. |
 | [Triple systems of point multiplicity at most two](TripleMultiplicityTwo.md) | Complete weighted witness theorem at arbitrary order, including generators of size at most three; private points, double intersections, triangles, and induced paths exhaust the triple case. |
+| [Rank and point multiplicity at most three](TripleMultiplicityThree.md) | Complete arbitrary-order theorem. Five common-point modules exhaust the multiplicity-three case. |
 
 Use `python replay.py <Lean module names>` from this directory with
 Lean 4.33.1 and the project's pinned Mathlib exposed on `LEAN_PATH`.

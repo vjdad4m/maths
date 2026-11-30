@@ -184,12 +184,13 @@ theorem generatedFamily_erase_empty (H : Finset (Finset V)) :
     have n : D≠∅ := nonempty_iff_ne_empty.mp ⟨x,xD⟩
     exact mem_biUnion.mpr ⟨D,mem_erase.mpr ⟨n,d⟩,xD⟩
 
-/-- The rank-at-most-three version allows empty, singleton, and pair
-generators as well. The system must use at least one point. -/
-theorem cardinalityWeighted_generated_rank_three_multiplicity_two
+/-- It suffices to handle the subfamily of three-element generators.
+Small generators are either harmless empty sets or yield a witness. -/
+theorem cardinalityWeighted_generated_rank_three_reduce
     (H : Finset (Finset V)) (hused : (H.biUnion id).Nonempty)
     (rank : ∀ A∈H,A.card≤3)
-    (freq : ∀ p : V,(H.filter (fun D => p∈D)).card≤2) :
+    (tripleLaw : ∀ J : Finset (Finset V),J⊆H → J.Nonempty →
+      (∀ A∈J,A.card=3) → ∃ z∈J.biUnion id,0≤score (generatedFamily J) z) :
     ∃ z∈H.biUnion id,0≤score (generatedFamily H) z := by
   classical
   by_cases singleton : ∃ A∈H,A.card=1
@@ -232,11 +233,21 @@ theorem cardinalityWeighted_generated_rank_three_multiplicity_two
     have one : A.card≠1 := fun x => singleton ⟨A,ah,x⟩
     have two : A.card≠2 := fun x => pair ⟨A,ah,x⟩
     omega
-  have jf (p : V) : (J.filter (fun D => p∈D)).card≤2 :=
-    (card_le_card (filter_subset_filter _ (erase_subset _ _))).trans (freq p)
-  obtain ⟨z,zm,good⟩ := cardinalityWeighted_generated_triples_multiplicity_two J jn jr jf
+  obtain ⟨z,zm,good⟩ := tripleLaw J (erase_subset _ _) jn jr
   obtain ⟨B,b,zb⟩ := mem_biUnion.mp zm
   exact ⟨z,mem_biUnion.mpr ⟨B,(mem_erase.mp b).2,zb⟩,generatedFamily_erase_empty H ▸ good⟩
+
+/-- The rank-at-most-three version allows empty, singleton, and pair
+generators as well. The system must use at least one point. -/
+theorem cardinalityWeighted_generated_rank_three_multiplicity_two
+    (H : Finset (Finset V)) (hused : (H.biUnion id).Nonempty)
+    (rank : ∀ A∈H,A.card≤3)
+    (freq : ∀ p : V,(H.filter (fun D => p∈D)).card≤2) :
+    ∃ z∈H.biUnion id,0≤score (generatedFamily H) z := by
+  apply cardinalityWeighted_generated_rank_three_reduce H hused rank
+  intro J sub jn jr
+  exact cardinalityWeighted_generated_triples_multiplicity_two J jn jr
+    (fun p => (card_le_card (filter_subset_filter _ sub)).trans (freq p))
 
 #print axioms cardinalityWeighted_generated_triples_multiplicity_two
 #print axioms cardinalityWeighted_generated_rank_three_multiplicity_two

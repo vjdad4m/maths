@@ -127,6 +127,44 @@ theorem local_module_balance_relabel
   · simpa only [setMapEmbedding,Function.Embedding.coeFn_mk,block_score_mapped] using w
   · simpa only [setMapEmbedding,Function.Embedding.coeFn_mk,imbalance_mapped] using o
 
+/-- Relabeling preserves union closure of the local input family. -/
+theorem local_module_closed_balance_relabel
+    (f : V ↪ W) (M : Finset (Finset V)) (G K : Finset V)
+    (loc : ∀ J : Finset (Finset V), (∀ P∈J,P⊆G) →
+      (∀ P∈J,∀ Q∈J,P∪Q∈J) →
+      (0≤∑ A∈disjointFamilyProduct J M,memberBlockScore K A) ∧
+      (0≤∑ A∈disjointFamilyProduct J M,gateImbalance K A))
+    (J : Finset (Finset W)) (sub : ∀ P∈J,P⊆G.map f)
+    (cl : ∀ P∈J,∀ Q∈J,P∪Q∈J) :
+      (0≤∑ A∈disjointFamilyProduct J (familyMap f M),memberBlockScore (K.map f) A) ∧
+      (0≤∑ A∈disjointFamilyProduct J (familyMap f M),gateImbalance (K.map f) A) := by
+  classical
+  let J' := G.powerset.filter (fun P => P.map f∈J)
+  have eq : familyMap f J'=J := by
+    ext A
+    constructor
+    · intro a
+      obtain ⟨P,p,rfl⟩ := mem_familyMap.mp a
+      exact (mem_filter.mp p).2
+    · intro a
+      obtain ⟨P,pg,pa⟩ := preimage_subset_of_map f G A (sub A a)
+      exact mem_familyMap.mpr ⟨P,mem_filter.mpr ⟨mem_powerset.mpr pg,pa.symm ▸ a⟩,pa⟩
+  have join : ∀ A∈J',∀ B∈J',A∪B∈J' := by
+    intro A a B b
+    obtain ⟨ap,am⟩ := mem_filter.mp a
+    obtain ⟨bp,bm⟩ := mem_filter.mp b
+    refine mem_filter.mpr ⟨mem_powerset.mpr (union_subset (mem_powerset.mp ap) (mem_powerset.mp bp)),?_⟩
+    rw [map_union]
+    exact cl _ am _ bm
+  obtain ⟨w,o⟩ := loc J' (fun P p => mem_powerset.mp (mem_filter.mp p).1) join
+  rw [←eq,←familyMap_union_product]
+  unfold familyMap
+  rw [sum_map,sum_map]
+  constructor
+  · simpa only [setMapEmbedding,Function.Embedding.coeFn_mk,block_score_mapped] using w
+  · simpa only [setMapEmbedding,Function.Embedding.coeFn_mk,imbalance_mapped] using o
+
 #print axioms local_module_balance_relabel
+#print axioms local_module_closed_balance_relabel
 #print axioms familyMap_generated
 end UnionClosedBoundary

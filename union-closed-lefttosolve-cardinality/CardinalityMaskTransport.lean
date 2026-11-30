@@ -30,7 +30,7 @@ theorem decodeSubset_inj_below (n : ℕ) :
 def maskUnionProduct (G M : Finset ℕ) : Finset ℕ :=
   (G ×ˢ M).image (fun p => p.1|||p.2)
 
-private theorem mem_maskUnionProduct {G M : Finset ℕ} {x : ℕ} :
+theorem mem_maskUnionProduct {G M : Finset ℕ} {x : ℕ} :
     x∈maskUnionProduct G M ↔ ∃ a∈G,∃ b∈M,a|||b=x := by
   constructor
   · intro h

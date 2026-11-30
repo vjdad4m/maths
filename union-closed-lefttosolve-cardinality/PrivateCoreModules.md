@@ -82,3 +82,18 @@ module layers, not families on the ambient ground set.
 See `CardinalitySquareModule.lean`,
 `CardinalitySquareModuleData.lean`, and the reusable
 `CardinalitySignedImageBudget.lean`.
+
+**Five-generator private pentagon.** The same conclusion holds
+for a pentagon with five private edge points and five distinct
+gates, one per generator. Each generator uses its gate and its
+two neighboring private points. The exterior can reuse the
+gates arbitrarily and has no size limit.
+
+Here the local ordinary and weighted budgets are certified by
+sparse credit transfers (92 and 142 nonzero credits). Each
+credit moves to an output obtained by adding an internal union,
+so its destination is present whenever its source is present.
+Lean checks the credit capacities and the permitted moves.
+See `CardinalityPentagonModule.lean` and the three files it imports
+with names beginning `CardinalityPentagonMask`. This does not
+claim a uniform result for all cycle lengths.

@@ -65,9 +65,8 @@ individual score below −193.
 
 ## Eight or nine ten-element members
 
-Exactly eight ten-element members give six omission shapes. [Five
-are proved](CardinalityElevenEightCompleteOutsideLarge.lean); the
-large shape is the only one left in this entry.
+[All eleven-point families with exactly eight ten-element members](CardinalityElevenEightComplete.lean)
+are proved. Lean verified all six omission shapes, including the large block.
 
 For exactly nine ten-element members, [the shape with two singleton
 cores that each have one attached point](CardinalityElevenNineTree2.lean)

@@ -31,3 +31,24 @@ inequality in MO-490051, not a proof for every union-closed family.
 
 For separated triple generators, see
 [the full arbitrary-order proof for that class](TripleIntersectionStructure.md).
+
+
+[Completion budgets](CardinalityCompletionBudget.lean) allow multiple
+negative members in one outside fiber: their combined deficit may be
+paid by the full completion. The sum of the fiber totals is exactly
+the aggregate score on the anchor. Consequently, any counterexample
+has a genuinely negative fiber at every nonempty member anchor.
+
+[Even half-layers](CardinalityHalfLayerBudget.lean) give a separate exact
+sufficient condition. On a ground set of size 2k containing its full
+member, each half-size member costs k, each larger proper member earns
+at least k+3, and the full member after paying for an optional empty
+member earns 2k(2k-1).
+
+[Private generator markers](CardinalityPrivateGeneratorWitness.lean)
+give a witness at a selected point when the generators omitting it can
+each be recognized by a private marker outside an adjoined generator.
+If every generator has a private point, every used point is a weighted
+witness. [A sufficient overlap bound](CardinalitySparseGeneratorOverlap.lean)
+requires the sum of a generator’s pairwise overlap sizes to be smaller
+than the size of that generator. This allows one-point intersections.

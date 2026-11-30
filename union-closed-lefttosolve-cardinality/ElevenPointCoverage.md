@@ -78,6 +78,14 @@ covering 143 boards with 509 integer certificates. The complete nine-point theor
 ten-point replay has not yet finished. The five-ten-set theorem explicitly takes
 the ten-point inequality as a premise.
 
+## Structural results without a ground-set bound
+
+- [Dominated triples and escape credit](CardinalityDominatedTriple.lean): if the third point never occurs without either of the designated pair, one of the pair is a witness. When such escapes do occur, their weights bound the pair's total deficit.
+- [All seven nonempty traces](CardinalityTripleTraces.lean): any counterexample must realize every nonempty trace on each triple it contains.
+- [Pair trace capacity](CardinalityPairFiberCapacity.lean) and its [dominated tied-block corollary](CardinalityDominatedBlockPair.lean): the same fiber argument extends to larger anchors with few traces meeting exactly one of the chosen pair.
+
+These are partial criteria, not a proof of the general conjecture. See [CertificateSearch.md](CertificateSearch.md) for the reproducible candidate search and the separate Lean replay.
+
 ## Replaying
 
 Use Lean 4.33.1 and a built Mathlib checkout for that toolchain. From that

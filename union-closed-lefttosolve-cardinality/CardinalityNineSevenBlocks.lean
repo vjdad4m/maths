@@ -95,15 +95,16 @@ private theorem slot_omits {k : ℕ} (hk : k ≤ 4) (i : Fin k) :
 
 /-- Encode a nine-point family with chosen seven-sets, labeling their
 disjoint complementary pairs canonically. -/
-theorem encode_nine_choose_sevens
+theorem encode_nine_choose_sevens_full
     (F : Finset (Finset V)) (U : Finset V) (K : Finset (Finset V)) (k : ℕ)
     (hU : U.card = 9) (hsub : ∀ A ∈ F, A ⊆ U)
     (hu : ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F)
     (hn8 : ∀ A ∈ F, A.card ≠ 8) (hK : K.card = k) (hk : k ≤ 4)
     (hKF : ∀ A ∈ K, A ∈ F ∧ A.card = 7) :
     ∃ enc : Finset V → ℕ,
-      (∀ A ∈ F, enc A < 512) ∧
-      (∀ A ∈ F, width (enc A) = A.card) ∧
+      (∀ A, enc A < 512) ∧
+      (∀ A ⊆ U, width (enc A) = A.card) ∧
+      (∀ x < 512, ∃ A ⊆ U, enc A = x) ∧
       (∀ A B, enc (A ∪ B) = enc A ||| enc B) ∧
       (∀ A ⊆ U, ∀ B ⊆ U, enc A = enc B → A = B) ∧
       K.image enc = (range k).image nineSeven := by
@@ -164,7 +165,19 @@ theorem encode_nine_choose_sevens
       simp [memf,x.property]
     change bits (f (A i).val) = _
     rw [eq,slot_omits]
-  refine ⟨enc,fun _ _ => bits_lt _,fun S hs => rank _ (hsub _ hs),join,inj,?_⟩
+  have surj (x : ℕ) (hx : x < 512) : ∃ S ⊆ U, enc S = x := by
+    let S := U.filter (fun a => ∀ (ha : a ∈ U), σ (p ⟨a,ha⟩) ∈ bitset x)
+    have es : f S = bitset x := by
+      ext t
+      obtain ⟨y,rfl⟩ := σ.surjective t
+      obtain ⟨a,rfl⟩ := p.surjective y
+      rw [memf,mem_filter]
+      exact ⟨fun h => h.2 a.property,fun h => ⟨a.property,fun _ => h⟩⟩
+    refine ⟨S,filter_subset _ _,?_⟩
+    change bits (f S) = x
+    rw [es]
+    exact invBits ⟨x,hx⟩
+  refine ⟨enc,fun _ => bits_lt _,rank,surj,join,inj,?_⟩
   ext y
   constructor
   · intro hy
@@ -178,5 +191,22 @@ theorem encode_nine_choose_sevens
     let i : Fin k := ⟨a,mem_range.mp ha⟩
     exact mem_image.mpr ⟨(A i).val,(A i).property,mark i⟩
 
+theorem encode_nine_choose_sevens
+    (F : Finset (Finset V)) (U : Finset V) (K : Finset (Finset V)) (k : ℕ)
+    (hU : U.card = 9) (hsub : ∀ A ∈ F, A ⊆ U)
+    (hu : ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F)
+    (hn8 : ∀ A ∈ F, A.card ≠ 8) (hK : K.card = k) (hk : k ≤ 4)
+    (hKF : ∀ A ∈ K, A ∈ F ∧ A.card = 7) :
+    ∃ enc : Finset V → ℕ,
+      (∀ A ∈ F, enc A < 512) ∧
+      (∀ A ∈ F, width (enc A) = A.card) ∧
+      (∀ A B, enc (A ∪ B) = enc A ||| enc B) ∧
+      (∀ A ⊆ U, ∀ B ⊆ U, enc A = enc B → A = B) ∧
+      K.image enc = (range k).image nineSeven := by
+  obtain ⟨enc,lim,rank,_,join,inj,image⟩ :=
+    encode_nine_choose_sevens_full F U K k hU hsub hu hn8 hK hk hKF
+  exact ⟨enc,fun A _ => lim A,fun A ha => rank A (hsub A ha),join,inj,image⟩
+
+#print axioms encode_nine_choose_sevens_full
 #print axioms encode_nine_choose_sevens
 end UnionClosedBoundary

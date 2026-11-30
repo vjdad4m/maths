@@ -24,6 +24,14 @@ case each triple belongs to a complete four-point block, with all
 four of its triples present and every other member disjoint from it.
 Disjoint complete four-point blocks attain equality.
 
+[A separate product identity](CardinalityDisjointFamilyProduct.lean)
+handles the score when a family actually factors across disjoint
+supports. A point with nonnegative weighted score and ordinary
+membership balance stays a witness after taking a disjoint product.
+In particular, a factor with a point common to all its nonempty
+members supplies such a witness. Separating the triple layer alone
+does not establish a product decomposition of the full family.
+
 This is a structural result for arbitrary finite size, not a proof
 of the full cardinality-weighted union-closed conjecture. In that
 application it constrains the entire triple layer only when no pair

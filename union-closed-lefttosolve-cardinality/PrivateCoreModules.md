@@ -97,3 +97,24 @@ Lean checks the credit capacities and the permitted moves.
 See `CardinalityPentagonModule.lean` and the three files it imports
 with names beginning `CardinalityPentagonMask`. This does not
 claim a uniform result for all cycle lengths.
+
+**Any number of single-point petals.** Let \(K\) be a nonempty
+private core and let \(G\) be a nonempty, disjoint set of petals.
+The generators \(K\cup\{x\}\) for all \(x\in G\) force a weighted
+witness among the petals and any fixed representative of \(K\), even
+if other generators use arbitrary subsets of the petals. In fact the
+proof works for any union-closed family containing the petal members,
+as long as members meeting the core contain all of it and hit a petal.
+
+Fix an exterior of size \(r\), write \(h=|K|\), \(m=|G|\), and weight
+the core representative by \(m\) and each petal by one. A trace
+\(A\subseteq G\) of size \(s\) without the core costs
+\(2(m-s)(r+s+1)+s\). Charge \(2(r+s+1)\) to each of its one-petal
+extensions and \(s\) to its identical petal trace if it is nonempty.
+An output of size \(t\) receives at most \(2t(r+t)+t\), leaving
+\(2ht-m\) after its own score pays the charges. The core-present
+traces are upward closed on the petals, so these residuals sum to
+a nonnegative number. The proof allows arbitrary size of both the
+core and the petal set.
+
+See `CardinalitySunflowerCore.lean` and `CardinalitySunflowerPayment.lean`.

@@ -217,7 +217,7 @@ theorem three_gate_negative_framed_score_iff
       simp
       omega
 
-private theorem sum_signed_hits (G P : Finset V) :
+theorem sum_signed_hits (G P : Finset V) :
     (∑ x∈G, if x∈P then (1:ℤ) else -1)=gateImbalance G P := by
   classical
   have e : G.filter (fun x => x∈P)=P∩G := by

@@ -42,7 +42,13 @@ when the anchor is already fixed present. `--mode overlap` currently
 requires eleven points and all coatoms. Once masks 7 and 25 are known
 present, it adds the verified five-point overlap inequalities, including
 the 82-unit outside-fiber credit. The exact verifier and Lean legality
-checks reject rows without their declared prerequisites. The optional `--present` and `--absent` flags start from a fixed-mask
+checks reject rows without their declared prerequisites.
+For large dense leaves, [a checked tiling theorem](CardinalityElevenDenseTile.lean)
+decomposes the exact lower sum into sixteen 128-mask calculations.
+[The canonical mask bridge](CardinalityElevenCoatomMaskBridge.lean)
+then connects verified conditional leaves and checked fixed masks
+back to the ordinary family when all eleven ten-element members are present.
+ The optional `--present` and `--absent` flags start from a fixed-mask
 subproblem: its emitted root is a conditional tree, not a complete profile proof.
 
 The root generated for one profile proves only that profile. Combining

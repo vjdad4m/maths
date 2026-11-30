@@ -114,6 +114,9 @@ the ten-point inequality as a premise.
   A [rank-sensitive bound](CardinalityOverlapCoatomRankTradeoff.lean)
   separates the contribution of proper disjoint members of size `d−1`
   from the smaller ones.
+  The score bound also works with missing outside coatoms: if the
+  five anchor coatoms are present, each selected outside coatom still
+  contributes `d+4` to the same 22-unit baseline.
 
 The [generic finite coatom atlas](CardinalityFiniteCoatomAtlas.lean) makes
 the profile reduction available at any finite order. The tables above still

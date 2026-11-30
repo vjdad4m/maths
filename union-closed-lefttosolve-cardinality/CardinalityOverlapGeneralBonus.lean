@@ -12,17 +12,17 @@ def overlapCoatomCost (O R : Finset V) : ℤ :=
 private def overlapCoatomBonus (O R : Finset V) : ℤ :=
   if R=∅ then 22 else if R.card=O.card-1 then (R.card:ℤ)+5 else 0
 
-/-- Two one-point-overlapping triples and all coatoms force a score bonus
-on their five anchors. If the outside set has size `d ≥ 2`, its `d`
-coatom footprints each supply `d+4`, and its empty footprint supplies 22,
-before charging proper disjoint members. -/
-theorem score_overlap_all_coatom_bonus
-    (F : Finset (Finset V)) (U : Finset V) (p : Fin 5 ↪ V) (d : ℕ)
+/-- Five anchor coatoms and a chosen subfamily of outside coatoms give
+a score bonus of 22 plus d+4 per selected outside point. -/
+theorem score_overlap_selected_coatom_bonus
+    (F : Finset (Finset V)) (U W : Finset V) (p : Fin 5 ↪ V) (d : ℕ)
     (hU : U.card=5+d) (hd : 2≤d) (sub : (univ : Finset (Fin 5)).map p⊆U)
+    (subW : W⊆U\((univ : Finset (Fin 5)).map p))
     (left : overlapLeft.map p∈F) (right : overlapRight.map p∈F)
-    (hu : ∀ A∈F,∀ B∈F,A∪B∈F) (co : ∀ x∈U,U.erase x∈F)
+    (hu : ∀ A∈F,∀ B∈F,A∪B∈F)
+    (anchorCo : ∀ i, U.erase (p i)∈F) (outsideCo : ∀ x∈W,U.erase x∈F)
     (hmin : ∀ A∈F,A.Nonempty → 3≤A.card) :
-    (22:ℤ)+(d:ℤ)*((d:ℤ)+4)≤(∑ i : Fin 5,score F (p i))+
+    (22:ℤ)+(W.card:ℤ)*((d:ℤ)+4)≤(∑ i : Fin 5,score F (p i))+
       ∑ A∈F.filter (fun A => Disjoint A ((univ:Finset (Fin 5)).map p)),
         overlapCoatomCost (U\((univ:Finset (Fin 5)).map p)) A := by
   classical
@@ -58,41 +58,38 @@ theorem score_overlap_all_coatom_bonus
         (∑ i : Fin 5,score F (p i))+
           ∑ A∈F.filter (fun A => Disjoint A K),overlapCoatomCost O A := by
       simpa only [lift] using good
-    have inc : insert ∅ (O.powersetCard (d-1))⊆Fout := by
+    let C := W.image O.erase
+    have cCard (R : Finset V) (r : R∈C) : R.card=d-1 := by
+      obtain ⟨w,wW,rfl⟩ := mem_image.mp r
+      rw [card_erase_of_mem (subW wW),od]
+    have sizeC : C.card=W.card := by
+      apply card_image_of_injOn
+      intro w wW v _ ev
+      by_contra! ne
+      have a : w∈O.erase v := mem_erase.mpr ⟨ne,subW wW⟩
+      have b : w∈O.erase w := ev.symm ▸ a
+      exact (mem_erase.mp b).1 rfl
+    have inc : insert ∅ C⊆Fout := by
       intro R r
       rcases mem_insert.mp r with rfl|r
       · exact mem_image.mpr ⟨K,top,by simp⟩
-      have rO := (mem_powersetCard.mp r).1
-      have rPred := (mem_powersetCard.mp r).2
-      have witness : ∃ w∈O,w∉R := by
-        by_contra! no
-        have eq := rO.antisymm no
-        rw [eq,od] at rPred
-        omega
-      obtain ⟨w,wo,wR⟩ := witness
-      have rE : R⊆O.erase w := fun x xR => mem_erase.mpr
-        ⟨fun h => wR (h ▸ xR),rO xR⟩
-      have eq : R=O.erase w := eq_of_subset_of_card_le rE (by simp [card_erase_of_mem wo,od,rPred])
-      refine mem_image.mpr ⟨U.erase w,co w (mem_sdiff.mp wo).1,?_⟩
-      rw [eq]
+      obtain ⟨w,wW,rfl⟩ := mem_image.mp r
+      refine mem_image.mpr ⟨U.erase w,outsideCo w wW,?_⟩
       ext q
       simp [O,and_assoc]
-    have cardSets : (O.powersetCard (d-1)).card=d := by
-      rw [card_powersetCard,od]
-      conv_lhs => congr; rw [show d=(d-1)+1 by omega]
-      rw [Nat.choose_succ_self_right]
-      omega
+    have noEmptyC : (∅ : Finset V)∉C := by
+      intro h
+      exact zeroPred (by simpa using cCard ∅ h)
     have predCast : ((d-1 : ℕ):ℤ)=(d:ℤ)-1 := by omega
-    have calc0 : (∑ R∈insert ∅ (O.powersetCard (d-1)),overlapCoatomBonus O R)=
-        (22:ℤ)+(d:ℤ)*((d:ℤ)+4) := by
-      rw [sum_insert (by simp [mem_powersetCard,zeroPred])]
-      have val (R : Finset V) (r : R∈O.powersetCard (d-1)) :
-          overlapCoatomBonus O R=(d:ℤ)+4 := by
-        have rPred := (mem_powersetCard.mp r).2
-        have h : R≠∅ := by intro e; subst R; simp at rPred; omega
+    have calc0 : (∑ R∈insert ∅ C,overlapCoatomBonus O R)=
+        (22:ℤ)+(W.card:ℤ)*((d:ℤ)+4) := by
+      rw [sum_insert noEmptyC]
+      have val (R : Finset V) (r : R∈C) : overlapCoatomBonus O R=(d:ℤ)+4 := by
+        have rPred := cCard R r
+        have h : R≠∅ := by intro e; exact noEmptyC (e ▸ r)
         simp [overlapCoatomBonus,h,rPred,od,predCast]
         omega
-      rw [sum_congr rfl val, sum_const,cardSets,nsmul_eq_mul]
+      rw [sum_congr rfl val, sum_const,sizeC,nsmul_eq_mul]
       simp [overlapCoatomBonus]
     have le := sum_le_sum_of_subset_of_nonneg inc (fun R _ _ => show (0:ℤ)≤overlapCoatomBonus O R from by
       by_cases e : R=∅ <;> by_cases f : R.card=O.card-1 <;> simp [overlapCoatomBonus,e,f]; omega
@@ -147,7 +144,7 @@ theorem score_overlap_all_coatom_bonus
             exact Or.inr ⟨j,⟨fun e => ne (congrArg p e),trivial⟩,rfl⟩
           · exact Or.inl ⟨wU,k⟩
       rw [identities]
-      exact co _ (sub (mem_map.mpr ⟨i,mem_univ _,rfl⟩))
+      exact anchorCo i
     have e := overlap_fiber_coatoms R.card H t cl stable localCoatom
     by_cases eh : (∅:Finset (Fin 5))∈H <;>
       simpa [overlapCoatomBonus,overlapCoatomCost,large,oN,od,dPred,eh,blocks] using e
@@ -160,6 +157,28 @@ theorem score_overlap_all_coatom_bonus
   have e := overlap_fiber_disjoint_credit R.card H t cl stable
   by_cases eh : (∅:Finset (Fin 5))∈H <;>
     simpa [overlapCoatomBonus,overlapCoatomCost,zero,rPred,large,eh,blocks] using e
+
+/-- Two one-point-overlapping triples and all coatoms force a score bonus
+on their five anchors. If the outside set has size `d ≥ 2`, its `d`
+coatom footprints each supply `d+4`, and its empty footprint supplies 22,
+before charging proper disjoint members. -/
+theorem score_overlap_all_coatom_bonus
+    (F : Finset (Finset V)) (U : Finset V) (p : Fin 5 ↪ V) (d : ℕ)
+    (hU : U.card=5+d) (hd : 2≤d) (sub : (univ : Finset (Fin 5)).map p⊆U)
+    (left : overlapLeft.map p∈F) (right : overlapRight.map p∈F)
+    (hu : ∀ A∈F,∀ B∈F,A∪B∈F) (co : ∀ x∈U,U.erase x∈F)
+    (hmin : ∀ A∈F,A.Nonempty → 3≤A.card) :
+    (22:ℤ)+(d:ℤ)*((d:ℤ)+4)≤(∑ i : Fin 5,score F (p i))+
+      ∑ A∈F.filter (fun A => Disjoint A ((univ:Finset (Fin 5)).map p)),
+        overlapCoatomCost (U\((univ:Finset (Fin 5)).map p)) A := by
+  have od : (U\((univ : Finset (Fin 5)).map p)).card=d := by
+    rw [card_sdiff_of_subset sub,hU]
+    simp
+  have h := score_overlap_selected_coatom_bonus F U (U\((univ : Finset (Fin 5)).map p)) p d
+    hU hd sub (subset_refl _) left right hu
+    (fun i => co _ (sub (mem_map.mpr ⟨i,mem_univ _,rfl⟩)))
+    (fun x xO => co x (mem_sdiff.mp xO).1) hmin
+  rwa [od] at h
 
 /-- For (d) points outside the overlapping triples, a counterexample
 with all coatoms needs proper disjoint members numbering at least
@@ -220,6 +239,7 @@ theorem overlap_all_coatoms_disjoint_count
   rw [←z] at main
   omega
 
+#print axioms score_overlap_selected_coatom_bonus
 #print axioms score_overlap_all_coatom_bonus
 #print axioms overlap_all_coatoms_disjoint_count
 end UnionClosedBoundary

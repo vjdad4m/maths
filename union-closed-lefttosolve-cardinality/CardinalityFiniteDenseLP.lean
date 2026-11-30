@@ -1,6 +1,6 @@
 import CardinalityFiniteLPEKR
 import CardinalityFiniteLPStrong
-import CardinalityFiniteLPTripleGuard
+import CardinalityFiniteLPTripleCredit
 
 namespace UnionClosedBoundary.FiniteMask
 open Finset
@@ -14,13 +14,14 @@ inductive DenseLPRow (n : ℕ)
   | core (r : StrongLPRow n)
   | ekr (u r : ℕ) (C : List ℕ)
   | guard (i j k : Fin n)
+  | credit (i j k : Fin n)
   deriving Repr
 
 def denseLegal {n : ℕ} (H : List ℕ) (S : List (ℕ×Bool)) : DenseLPRow n → Prop
   | .core r => strongLegal H S r
   | .ekr u r C => u<2^n ∧ r≤rank n u/2 ∧
       (∀ a∈C, a<2^n ∧ a|||u=u ∧ rank n a+r=rank n u)
-  | .guard i j k => i≠j ∧ i≠k ∧ j≠k
+  | .guard i j k | .credit i j k => i≠j ∧ i≠k ∧ j≠k
 
 instance {n : ℕ} (H : List ℕ) (S : List (ℕ×Bool)) (r : DenseLPRow n) :
     Decidable (denseLegal H S r) := by
@@ -30,11 +31,12 @@ def denseCoeff {n : ℕ} : DenseLPRow n → ℕ → ℤ
   | .core r => strongCoeff r
   | .ekr u r C => commonEKRCoeff C.toFinset u ((rank n u-1).choose (r-1))
   | .guard i j k => tripleGuardCoeff i j k
+  | .credit i j k => tripleCreditCoeff i j k
 
 def denseRhs {n : ℕ} : DenseLPRow n → ℤ
   | .core r => strongRhs r
   | .ekr u r _ => ((rank n u-1).choose (r-1):ℤ)
-  | .guard .. => 0
+  | .guard .. | .credit .. => 0
 
 theorem denseLPRow_valid {n s H S} (M : ShapeLPModel n s H S)
     (r : DenseLPRow n) (h : denseLegal H S r) :
@@ -46,6 +48,7 @@ theorem denseLPRow_valid {n s H S} (M : ShapeLPModel n s H S)
     refine lpCommonEKR_rowValid M C.toFinset u r upper small ?_
     simpa using rest
   | guard i j k => exact lpTripleGuard_rowValid M i j k h.1 h.2.1 h.2.2
+  | credit i j k => exact lpTripleCredit_rowValid M i j k h.1 h.2.1 h.2.2
 
 abbrev DenseLPCombo (n : ℕ) := List (ℕ × DenseLPRow n)
 

@@ -17,6 +17,10 @@ private def tripleGuardTerms {n : ℕ} (i j k : Fin n) (w : ℤ) : List (ℕ×�
   ((List.range (2^n)).filter (tripleEscape i j k)).map (fun a => (a,-w)) ++
     [(tripleAnchorMask i j k,w)]
 
+private def tripleCreditTerms {n : ℕ} (i j k : Fin n) (w : ℤ) : List (ℕ×ℤ) :=
+  ((List.range (2^n)).filter (tripleDisjoint i j k)).map (fun a => (a,-w*((rank n a-1:ℕ):ℤ))) ++
+    [(tripleAnchorMask i j k,3*w)]
+
 private def elevenDenseCutTerms {n : ℕ} (p : ℕ × DenseLPRow n) : List (ℕ×ℤ) :=
   match p.2 with
   | .core (.base _) => []
@@ -26,6 +30,7 @@ private def elevenDenseCutTerms {n : ℕ} (p : ℕ × DenseLPRow n) : List (ℕ�
       (C.map fun a => (a,(p.1:ℤ))) ++
       [(u,(p.1:ℤ) * ((((rank n u-1).choose (r-1)):ℤ)-(C.length:ℤ)))]
   | .guard i j k => tripleGuardTerms i j k p.1
+  | .credit i j k => tripleCreditTerms i j k p.1
 
 private def elevenDenseCuts {n : ℕ} (L : DenseLPCombo n) : List (ℕ×ℤ) :=
   L.flatMap elevenDenseCutTerms
@@ -33,7 +38,7 @@ private def elevenDenseCuts {n : ℕ} (L : DenseLPCombo n) : List (ℕ×ℤ) :=
 def fastDenseNodup {n : ℕ} : DenseLPRow n → Prop
   | .core r => fastStrongNodup r
   | .ekr _ _ C => C.Nodup
-  | .guard .. => True
+  | .guard .. | .credit .. => True
 
 instance {n : ℕ} (r : DenseLPRow n) : Decidable (fastDenseNodup r) := by
   cases r <;> unfold fastDenseNodup <;> infer_instance
@@ -75,6 +80,26 @@ private theorem guard_term_eval {n : ℕ} (i j k : Fin n) (w : ℤ) (a : ℕ) (b
   by_cases z : tripleAnchorMask i j k=a <;> cases tripleEscape i j k a
   all_goals simp [lpTerm,indicator,z]
 
+private theorem credit_term_eval {n : ℕ} (i j k : Fin n) (w : ℤ) (a : ℕ) (bound : a<2^n) :
+    ((tripleCreditTerms i j k w).map (lpTerm a)).sum = w*tripleCreditCoeff i j k a := by
+  let C := (List.range (2^n)).filter (tripleDisjoint i j k)
+  have nd : C.Nodup := List.nodup_range.filter _
+  have listed : (C.map (fun b => lpTerm a (b,-w*((rank n b-1:ℕ):ℤ)))).sum = if a∈C then -w*((rank n a-1:ℕ):ℤ) else 0 := by
+    rw [←List.sum_toFinset _ nd]
+    change (∑ b∈C.toFinset, if b=a then -w*((rank n b-1:ℕ):ℤ) else 0) = _
+    rw [sum_ite_eq']
+    simp only [List.mem_toFinset]
+  unfold tripleCreditTerms
+  rw [List.map_append,List.sum_append,List.map_map]
+  change (C.map (fun b => lpTerm a (b,-w*((rank n b-1:ℕ):ℤ)))).sum + _ = _
+  rw [listed]
+  have same : a∈C ↔ tripleDisjoint i j k a=true := by
+    simp [C,bound]
+  simp only [same]
+  unfold tripleCreditCoeff tripleDisjointWeight
+  by_cases z : tripleAnchorMask i j k=a <;> cases tripleDisjoint i j k a
+  all_goals simp [lpTerm,indicator,z] <;> ring_nf
+
 private theorem dense_sparse_decomp {n : ℕ} (L : DenseLPCombo n)
     (distinct : ∀ p∈L, fastDenseNodup p.2) (a : ℕ) (bound : a<2^n) :
     denseComboCoeff L a = lpComboCoeff (L.filterMap elevenDenseBase) a +
@@ -109,6 +134,10 @@ private theorem dense_sparse_decomp {n : ℕ} (L : DenseLPCombo n)
     | guard i j k =>
       simp only [denseCoeff,elevenDenseBase,elevenDenseCutTerms]
       rw [guard_term_eval i j k (w:ℤ) a bound]
+      ring
+    | credit i j k =>
+      simp only [denseCoeff,elevenDenseBase,elevenDenseCutTerms]
+      rw [credit_term_eval i j k (w:ℤ) a bound]
       ring
 
 /-- Fast arithmetic replay of ordinary rows, common-union clique rows,

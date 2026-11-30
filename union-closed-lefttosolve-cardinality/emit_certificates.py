@@ -1,4 +1,4 @@
-"""Emit Lean modules for search_certificates.py candidates on eleven points."""
+"""Emit Lean modules for exact certificate replay on eleven or twelve points."""
 import argparse
 import json
 from pathlib import Path
@@ -7,15 +7,21 @@ import re
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('candidate',type=Path)
 p.add_argument('prefix')
-p.add_argument('--mode',choices=['pair','clique','dense','guarded'],default='pair')
+p.add_argument('--points',type=int,choices=[11,12],default=11)
+p.add_argument('--mode',choices=['pair','clique','dense','guarded','credit'],default='pair')
 a=p.parse_args()
 if not re.fullmatch('[A-Z][A-Za-z0-9]*',a.prefix):
     p.error('prefix must be a Lean identifier starting with an uppercase letter')
+n=a.points
+if n==12 and a.mode!="pair":
+    p.error("at twelve points only the basic pairwise checker is currently supported")
 q=a.prefix
 v=q[0].lower()+q[1:]
-dense=a.mode in ('dense','guarded')
+dense=a.mode in ('dense','guarded','credit')
 strong=a.mode=='clique' or dense
 obj=json.loads(a.candidate.read_text())
+if sum(c+l for c,l in obj['shape'])!=n:
+    p.error('the chosen width does not match the candidate shape')
 parts=[]
 def visit(node,parent=None,one=None):
     i=len(parts); parts.append((node,parent,one))
@@ -44,7 +50,7 @@ def write(name,im,body):
     if not f.exists() or f.read_text()!=s:f.write_text(s)
 d=f'def {shape} : OmissionShape := {repr(obj["shape"]).replace("[[","[(").replace("], [","), (").replace("]]",")]")}\n'
 d+=f'def {slots} : ℕ := {obj["mask"]}\n'
-d+=f'theorem {slots}_ok : binaryLPSlots 11 {shape} {slots} := by decide +kernel\n'
+d+=f'theorem {slots}_ok : binaryLPSlots {n} {shape} {slots} := by decide +kernel\n'
 for i,(t,parent,one) in enumerate(parts):
     if parent is None:
         data='['+', '.join(f'({k},{fmt(bool(w))})' for k,w in t['fixed'].items())+']'
@@ -57,30 +63,30 @@ for i,(t,parent,one) in enumerate(parts):
         t['chunks']=len(chunks)
         for j,g in enumerate(chunks):
             seq=',\n  '.join(f'({b},{permutation})' for b,permutation in g)
-            d+=f'def {wire(i)}_{j} : List (ℕ×MaskRewire 11) := [\n  {seq}]\n'
+            d+=f'def {wire(i)}_{j} : List (ℕ×MaskRewire {n}) := [\n  {seq}]\n'
         names=' ++ '.join(f'{wire(i)}_{j}' for j in range(t['chunks']))
-        d+=f'def {wire(i)} : List (ℕ×MaskRewire 11) := {names}\n'
+        d+=f'def {wire(i)} : List (ℕ×MaskRewire {n}) := {names}\n'
 write(q+'Data',['CardinalityOrbitSortedCheck',
  'CardinalityFiniteDenseProofTree' if dense else 'CardinalityFiniteStrongProofTree' if strong else 'CardinalityFiniteOmissionProofTree',
- 'CardinalityElevenDenseFast' if dense else 'CardinalityElevenStrongFast' if strong else 'CardinalityElevenLPFast'],d)
+ 'CardinalityElevenDenseFast' if dense else 'CardinalityElevenStrongFast' if strong else ('CardinalityElevenLPFast' if n==11 else 'CardinalityTwelveLPFast')],d)
 im=[q+'Data']
 for i,(t,_,_) in enumerate(parts):
     if 'rows' in t:
         def render(row):
             c,k,*r=row
             body=f'.{k} '+' '.join(fmt(z) for z in r)
-            if k not in ('ekr','guard'):
+            if k not in ('ekr','guard','credit'):
                 if strong and k!='clique':body=f'.base ({body})'
                 if dense:body=f'.core ({body})'
             return f'({c}, {body})'
         seq=',\n  '.join(', '.join(g) for g in groups(list(map(render,t['rows'])),5))
-        theorem='densePass_from_elevenDense' if dense else 'strongPass_from_elevenStrong' if strong else 'lpPass_from_elevenFast'
+        theorem='densePass_from_elevenDense' if dense else 'strongPass_from_elevenStrong' if strong else ('lpPass_from_elevenFast' if n==11 else 'lpPass_from_twelveFast')
         passes='(by decide +kernel) '* (3 if strong else 2)
-        body=f'''def {rows(i)} : {L} 11 := [
+        body=f'''def {rows(i)} : {L} {n} := [
   {seq}]
 
-def {node(i)} : {T} 11 {shape} {fix(i)} :=
-  .leaf {rows(i)} ({theorem} {shape} (shapeKnown 11 {shape}) {fix(i)}
+def {node(i)} : {T} {n} {shape} {fix(i)} :=
+  .leaf {rows(i)} ({theorem} {shape} (shapeKnown {n} {shape}) {fix(i)}
     {rows(i)} {slots} {slots}_ok {passes.strip()})
 
 #print axioms {node(i)}'''
@@ -99,14 +105,16 @@ theorem {thm} : ∀ b∈{g}, orbitChoiceValid {shape} {fix(i)} {t["branch"]} b :
   intro b h
   exact orbitChoiceValid_of_sorted _ _ _ _ (fast b h)'''
             write(name,[q+'Data'],body); group_names.append(name)
-        dis='h'
-        for _ in range(1,t['chunks']):dis=f'({dis}|h)'
         body=f'theorem {check(i)} : ∀ b∈{wire(i)}, orbitChoiceValid {shape} {fix(i)} {t["branch"]} b := by\n'
         if t['chunks']==1:
             body+=f'  exact {check(i)}Part0\n'
         else:
-            body+=f'  intro b h\n  simp only [{wire(i)},List.mem_append] at h\n  rcases h with {dis}\n'
-            body+=''.join(f'  · exact {check(i)}Part{j} b h\n' for j in range(t['chunks']))
+            partsName=' ++ '.join(f'{wire(i)}_{j}' for j in range(t['chunks']))
+            body+=f'  intro b h\n  change b ∈ ({partsName}) at h\n'
+            for j in range(t['chunks']-1,0,-1):
+                body+='  apply (List.mem_append.mp h).elim\n  rotate_left\n'
+                body+=f'  · exact {check(i)}Part{j} b\n  intro h\n'
+            body+=f'  exact {check(i)}Part0 b h\n'
         name=q+f'Orbit{i}'
         write(name,group_names,body); im.append(name)
 b=''
@@ -114,13 +122,13 @@ for i in reversed(range(len(parts))):
     t=parts[i][0]
     if 'branch' not in t:continue
     qualifier='private ' if i else ''
-    b+=f'{qualifier}def {node(i)} : {T} 11 {shape} {fix(i)} :=\n'
+    b+=f'{qualifier}def {node(i)} : {T} {n} {shape} {fix(i)} :=\n'
     b+=f'  .orbit {t["branch"]} {wire(i)} {check(i)} {node(t["z"])} {node(t["o"])}\n\n'
 if not obj['tree']['fixed']:
     sound='cardinalityWeighted_dense_shape_proof' if dense else 'cardinalityWeighted_strong_shape_proof' if strong else 'cardinalityWeighted_shape_proof'
     b+=f'''theorem {v}Sound
     {{V : Type*}} [DecidableEq V] {{F : Finset (Finset V)}} {{U : Finset V}}
-    (E : OmissionShapeEncoding 11 F U) (hsub : ∀ A∈F,A⊆U) (hu : ∀ A∈F,∀ B∈F,A∪B∈F)
+    (E : OmissionShapeEncoding {n} F U) (hsub : ∀ A∈F,A⊆U) (hu : ∀ A∈F,∀ B∈F,A∪B∈F)
     (hmin : ∀ A∈F,A.Nonempty → 3≤A.card) (sh : E.shape={shape}) :
     ∃ x : V, (∑ A∈F.filter (fun A => x∉A), (A.card+1))≤
       ∑ A∈F.filter (fun A => x∈A), A.card :=

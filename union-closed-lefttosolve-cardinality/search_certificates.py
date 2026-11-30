@@ -88,7 +88,7 @@ class Board:
         self.cliques=[]
         self.clique_ids={}
         self.proper=[]
-        if self.mode in ("clique","dense","guarded"):
+        if self.mode in ("clique","dense","guarded","credit"):
             for a in self.B:
                 p=(a-1)&a if a else 0
                 layer=[]
@@ -98,7 +98,7 @@ class Board:
                     p=(p-1)&a
                 self.proper.append(layer)
         self.ekr=[]
-        if mode in ('dense','guarded'):
+        if mode in ('dense','guarded','credit'):
             for u,layer in enumerate(self.proper):
                 size=self.rank[u]
                 for r in range(2,size//2+1):
@@ -106,7 +106,7 @@ class Board:
                     cap=comb(size-1,r-1)
                     if len(C)>cap:self.ekr.append((u,r,cap,C))
         self.guards=[]
-        if mode=='guarded':
+        if mode in ('guarded','credit'):
             for k,t in enumerate(self.B):
                 if self.rank[k]!=3:continue
                 pts=[i for i in range(n) if t>>i&1]
@@ -115,6 +115,13 @@ class Board:
                     others=(1<<i)|(1<<j)
                     C=[a for a,u in enumerate(self.B) if u>>z&1 and not u&others]
                     self.guards.append((k,i,j,z,C))
+        self.credits=[]
+        if mode=='credit':
+            for k,t in enumerate(self.B):
+                if self.rank[k]!=3:continue
+                pts=[i for i in range(n) if t>>i&1]
+                C=[(a,1-self.rank[a]) for a,u in enumerate(self.B) if not u&t and self.rank[a]>1]
+                self.credits.append((k,*pts,C))
         row,col,val=[],[],[]
         for i,(u,r,cap,C) in enumerate(self.ekr):
             row.extend([i]*(len(C)+1))
@@ -124,9 +131,13 @@ class Board:
             row.extend([d]*(len(C)+1))
             col.extend([t,*C])
             val.extend([1,*[-1]*len(C)])
+        for d,(t,i,j,k,C) in enumerate(self.credits,len(self.ekr)+len(self.guards)):
+            row.extend([d]*(len(C)+1))
+            col.extend([t,*(a for a,_ in C)])
+            val.extend([3,*(w for _,w in C)])
         self.ekr_matrix=coo_matrix((np.array(val,dtype=np.int64),(row,col)),
-            shape=(len(self.ekr)+len(self.guards),self.V+1)).tocsr()
-        self.ekr_rhs=np.asarray([r for _,_,r,_ in self.ekr]+[0]*len(self.guards),dtype=np.int64)
+            shape=(len(self.ekr)+len(self.guards)+len(self.credits),self.V+1)).tocsr()
+        self.ekr_rhs=np.asarray([r for _,_,r,_ in self.ekr]+[0]*(len(self.guards)+len(self.credits)),dtype=np.int64)
 
     def separate_cliques(self, x, active):
         candidates={}
@@ -208,6 +219,13 @@ class Board:
                 others=(1<<i)|(1<<j)
                 for a in self.B:
                     if a>>z&1 and not a&others:co[a]-=w
+            elif kind=='credit':
+                i,j,k=p
+                assert len({i,j,k})==3 and all(0<=q<self.n for q in (i,j,k))
+                T=(1<<i)|(1<<j)|(1<<k)
+                co[T]+=3*w
+                for b in self.B:
+                    if not b&T:co[b]-=w*max(0,b.bit_count()-1)
             elif kind=='known':
                 a,=p
                 assert a in self.known
@@ -273,7 +291,7 @@ class Board:
         no=np.array([a in absent for a in self.B])
         union_cut|=(yes[self.i]&yes[self.j])|((yes[self.i]|yes[self.j])&no[self.k])
         cliques=set(clq0)
-        dense=np.zeros(len(self.ekr)+len(self.guards),dtype=bool)
+        dense=np.zeros(len(self.ekr)+len(self.guards)+len(self.credits),dtype=bool)
         dense[dense0]=True
         last=None
         for _ in range(rounds):
@@ -309,9 +327,12 @@ class Board:
                             if q<len(self.ekr):
                                 u,r,_,C=self.ekr[q]
                                 rows.append((w,'ekr',self.B[u],r,sorted(self.B[a] for a in C)))
-                            else:
+                            elif q<len(self.ekr)+len(self.guards):
                                 _,i,j,z,_=self.guards[q-len(self.ekr)]
                                 rows.append((w,'guard',i,j,z))
+                            else:
+                                _,i,j,k,_=self.credits[q-len(self.ekr)-len(self.guards)]
+                                rows.append((w,'credit',i,j,k))
                     for a in sorted(present|absent):
                         q=self.ids[a];v=a in present
                         w=round(scale*(lp.lower.marginals[q] if v else -lp.upper.marginals[q]))
@@ -326,7 +347,7 @@ class Board:
                 add=add[np.argpartition(violation[add],-5500)[-5500:]]
             union_cut[add]=True
             prev=len(cliques)
-            if self.mode in ('clique','dense','guarded'):
+            if self.mode in ('clique','dense','guarded','credit'):
                 self.separate_cliques(x,cliques)
             extra=(self.ekr_matrix[:,:-1]@x-self.ekr_rhs)>1.e-7
             new=extra & ~dense
@@ -409,8 +430,10 @@ def run(args):
     if not found:
         print('OPEN')
         return 1
-    (args.directory/'complete.json').write_text(json.dumps(dict(shape=shape,tree=found,
-        mask=sum(1<<a for a in board.B))))
+    complete=args.directory/'complete.json'
+    tmp=complete.with_suffix('.tmp')
+    tmp.write_text(json.dumps(dict(shape=shape,tree=found,mask=sum(1<<a for a in board.B))))
+    tmp.replace(complete)
     print('CANDIDATE COMPLETE (Lean replay still required)')
     return 0
 
@@ -421,7 +444,7 @@ if __name__=='__main__':
     p.add_argument('coatoms',type=int)
     p.add_argument('shape',type=int)
     p.add_argument('directory',type=Path)
-    p.add_argument('--mode',choices=['pair','clique','dense','guarded'],default='pair')
+    p.add_argument('--mode',choices=['pair','clique','dense','guarded','credit'],default='pair')
     p.add_argument('--lp',type=int,default=100)
     p.add_argument('--ipm',type=int,default=130)
     p.add_argument('--nodes',type=int,default=2000)

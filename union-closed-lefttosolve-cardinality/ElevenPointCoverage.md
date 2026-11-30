@@ -6,7 +6,7 @@ unrestricted arbitrary-weight inequality. The question is
 
 | Ground set | Lean-checked result |
 | --- | --- |
-| At most ten used points | [All families](CardinalityTenCompleteStrong.lean) |
+| At most ten used points | [All families](CardinalityTenCompleteStrong.lean), previously checked; fresh-checkout replay is still being rebuilt |
 | Exactly eleven used points | [All families with zero through four ten-element members](CardinalityElevenFourCoatom.lean) |
 | Exactly eleven used points | [At least ten ten-element members and at most three five-element members](CardinalityElevenTenCoatomsThreeFives.lean) |
 | Exactly eleven used points | [No five-element members and at least five ten-element members](CardinalityElevenNoFiveFiveCoatoms.lean) |
@@ -27,18 +27,34 @@ three quintics the seven Venn regions normalize the remaining
 profiles, where checked integer inequalities pay for the inner
 sets. The higher rank members provide the required credit.
 
-These results do not settle the remaining eleven-point cases or the
-general problem.
-
 ## Five ten-element members
 
-The [large-block reduction](CardinalityElevenFiveCubeAtlas.lean) leaves
-28 upper-membership patterns up to permutation. Six are [excluded by
-checked certificates](CardinalityElevenFiveCubeCheckedPatterns.lean).
-These do not yet give a theorem for every family with five ten-element
-members.
+The [complete Lean reduction](CardinalityElevenFiveDoneIfTen.lean) proves
+all eleven-point families with exactly five ten-element members from the
+ten-point inequality. Lean verified all 46 ordinary shapes and all 28
+exceptional upper-membership patterns. Three of the latter use the
+ten-point theorem to locate a witness below a cut and an exact integer
+certificate to control that witness above the cut.
 
-The [lower-witness lemma](CardinalityElevenLowerWitness.lean) adds a
-constraint for future work: any counterexample must have an element
-whose score is negative among members meeting the chosen point but
-nonnegative among the members avoiding it.
+## Six ten-element members
+
+[Twenty-three of the 24 shapes](CardinalityElevenSixCompleteOutsideLarge.lean)
+are proved. In the remaining large shape, [the five optional upper scores
+sum to a nonnegative value](CardinalityElevenSixLargeBlock.lean), and at
+most three of them can be negative. If none is negative, the ten-point
+cut argument closes the case. The mixed-sign case remains open.
+
+## Seven ten-element members
+
+The [large-shape analysis](CardinalityElevenSevenLargeBlock.lean) proves
+a lower bound of −11 for the total optional upper score and identifies
+the only upper pattern attaining a negative total, up to relabeling.
+[A separate Lean proof](CardinalitySevenExceptionClose.lean) rules out
+that pattern as a counterexample. Nonnegative totals do not by
+themselves settle the remaining cases.
+
+The general conjecture is still open. The certificates used in these
+entries were checked by Lean with only its standard axioms. The current
+fresh-checkout audit found a missing source dependency in the old
+nine-/ten-point development; the five-ten-set theorem is stated
+explicitly with the ten-point inequality as a premise.

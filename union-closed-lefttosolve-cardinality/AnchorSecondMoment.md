@@ -34,3 +34,25 @@ empty trace costs \(3(r+1)\), and the full anchor earns
 The tests hold at arbitrary ambient order. They do not settle general
 three-gate joins without a restriction on empty fibers, nor do they
 solve the full weighted union-closed conjecture.
+
+## Exact three-gate obstruction
+
+`CardinalityThreeGateFiberObstructions.lean` classifies the negative
+fibers exactly. Write \(e\) for the presence of the empty trace and
+\(s,p,q\) for the counts of proper singleton, pair, and three-point
+traces. The full trace \(T\) is excluded from these counts. The score is
+\[
+3(r+|T|)-3(r+1)e-(r+3)s+(r+1)p+3(r+3)q.
+\]
+Closure forces all pairs of available singleton traces, so
+\(p\ge\binom{s}{2}\). The only negative possibilities have \(e=1\),
+\(q=0\), and either:
+
+- \((s,p)=(1,0)\) and \(r+6>3|T|\), or
+- \((s,p)=(2,1)\) and \(r+8>3|T|\).
+
+If all three gates fail globally, at least one of these two fiber types
+must occur. In particular, if every exterior has size at most
+\(3|T|-8\), one of the gates is a weighted witness. The classification
+does not yet show how those two exceptional fibers interact across
+different exteriors.

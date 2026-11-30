@@ -1,0 +1,90 @@
+import CardinalityElevenFiveTree24Data
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 24000000
+
+def fiveTree24Combo32 : ShapeLPCombo 11 := [
+  (24, .score 0), (21, .score 1), (2, .score 2), (1, .score 3), (20, .score 5),
+  (9, .score 6), (12, .score 7), (3, .score 8), (7, .score 9), (150, .union 35 13),
+  (101, .union 38 35), (96, .union 42 35), (19, .union 67 35), (308, .union 76 35), (3, .union 76 45),
+  (36, .union 77 15), (8, .union 77 45), (182, .union 100 35), (3, .union 101 35), (32, .union 102 35),
+  (187, .union 104 35), (260, .union 140 35), (31, .union 140 106), (38, .union 141 14), (85, .union 141 35),
+  (29, .union 142 15), (10, .union 142 42), (98, .union 164 35), (6, .union 166 35), (123, .union 168 35),
+  (12, .union 170 35), (51, .union 172 13), (122, .union 172 78), (8, .union 172 142), (71, .union 193 7),
+  (148, .union 193 11), (192, .union 193 14), (664, .union 193 35), (79, .union 193 37), (83, .union 193 41),
+  (63, .union 193 44), (23, .union 193 46), (125, .union 193 77), (8, .union 193 105), (6, .union 193 106),
+  (132, .union 193 108), (19, .union 193 141), (18, .union 193 142), (64, .union 193 164), (44, .union 193 168),
+  (235, .union 196 35), (6, .union 197 35), (99, .union 198 35), (239, .union 200 35), (105, .union 202 35),
+  (212, .union 204 35), (204, .union 205 35), (110, .union 228 35), (91, .union 232 35), (108, .union 236 35),
+  (61, .union 259 35), (46, .union 263 35), (52, .union 267 35), (43, .union 268 197), (106, .union 268 224),
+  (78, .union 269 44), (5, .union 269 224), (190, .union 270 35), (224, .union 292 35), (57, .union 293 35),
+  (86, .union 294 35), (215, .union 295 193), (160, .union 296 35), (63, .union 297 35), (92, .union 298 35),
+  (202, .union 299 193), (40, .union 300 35), (76, .union 300 201), (122, .union 301 193), (79, .union 302 206),
+  (18, .union 321 300), (80, .union 322 35), (59, .union 322 269), (290, .union 324 35), (44, .union 325 35),
+  (49, .union 325 204), (58, .union 326 325), (287, .union 328 35), (15, .union 328 204), (39, .union 329 35),
+  (36, .union 329 326), (38, .union 330 44), (11, .union 330 232), (51, .union 330 321), (159, .union 332 35),
+  (175, .union 334 35), (173, .union 352 35), (45, .union 356 321), (82, .union 360 329), (2, .union 360 330),
+  (44, .union 361 193), (79, .union 364 35), (122, .union 385 35), (144, .union 386 35), (277, .union 388 35),
+  (3, .union 389 322), (66, .union 389 330), (112, .union 390 360), (42, .union 390 389), (281, .union 392 35),
+  (69, .union 393 296), (22, .union 393 322), (81, .union 394 35), (22, .union 394 268), (22, .union 394 393),
+  (269, .union 396 35), (13, .union 396 110), (29, .union 396 321), (19, .union 396 354), (33, .union 397 35),
+  (183, .union 398 193), (19, .union 416 35), (13, .union 416 270), (94, .union 420 35), (12, .union 424 206),
+  (154, .union 428 35), (225, .union 448 35), (58, .union 449 35), (87, .union 450 35), (257, .union 452 35),
+  (38, .union 453 35), (7, .union 454 13), (67, .union 454 35), (203, .union 456 35), (60, .union 456 45),
+  (45, .union 457 78), (69, .union 458 35), (11, .union 458 424), (303, .union 460 35), (139, .union 461 35),
+  (60, .union 462 35), (97, .union 480 35), (86, .union 484 193), (93, .union 488 35), (181, .union 492 35),
+  (108, .union 496 35), (93, .union 500 35), (101, .union 504 35), (79, .union 508 35), (183, .union 1537 35),
+  (53, .union 1538 35), (121, .union 1538 416), (31, .union 1538 424), (32, .union 1539 356), (258, .union 1540 35),
+  (80, .union 1540 300), (14, .union 1541 232), (49, .union 1541 270), (86, .union 1541 326), (34, .union 1541 394),
+  (21, .union 1541 428), (53, .union 1542 332), (158, .union 1542 333), (7, .union 1543 324), (250, .union 1544 35),
+  (93, .union 1544 397), (3, .union 1545 45), (31, .union 1545 271), (15, .union 1545 300), (18, .union 1545 334),
+  (127, .union 1545 364), (14, .union 1545 389), (238, .union 1546 193), (14, .union 1547 193), (55, .union 1548 35),
+  (353, .union 1548 193), (222, .union 1549 193), (258, .union 1550 193), (111, .union 1568 35), (102, .union 1568 194),
+  (65, .union 1569 193), (72, .union 1570 193), (159, .union 1571 193), (242, .union 1572 193), (20, .union 1573 193),
+  (55, .union 1574 193), (248, .union 1576 193), (62, .union 1578 193), (271, .union 1580 35), (286, .union 1600 35),
+  (68, .union 1601 35), (69, .union 1601 108), (139, .union 1602 193), (27, .union 1602 295), (317, .union 1604 35),
+  (18, .union 1604 193), (134, .union 1605 193), (169, .union 1606 193), (161, .union 1608 35), (181, .union 1608 193),
+  (141, .union 1609 193), (144, .union 1610 35), (32, .union 1610 193), (385, .union 1612 35), (132, .union 1613 35),
+  (19, .union 1614 35), (150, .union 1614 193), (5, .union 1614 227), (176, .union 1632 193), (129, .union 1636 35),
+  (54, .union 1636 193), (131, .union 1640 35), (58, .union 1640 193), (189, .union 1644 193), (266, .union 1664 35),
+  (104, .union 1665 35), (7, .union 1665 108), (22, .union 1666 35), (118, .union 1666 193), (99, .union 1668 35),
+  (212, .union 1668 193), (102, .union 1669 35), (138, .union 1670 35), (316, .union 1672 35), (6, .union 1673 35),
+  (104, .union 1673 424), (145, .union 1674 268), (353, .union 1676 35), (94, .union 1677 35), (136, .union 1678 35),
+  (38, .union 1696 268), (81, .union 1696 269), (4, .union 1696 356), (27, .union 1696 1577), (151, .union 1700 35),
+  (158, .union 1704 35), (151, .union 1708 193), (244, .union 1728 35), (21, .union 1729 1542), (56, .union 1730 35),
+  (265, .union 1732 35), (354, .union 1733 35), (32, .union 1734 193), (272, .union 1736 35), (320, .union 1737 35),
+  (40, .union 1738 193), (286, .union 1740 35), (536, .union 1741 35), (9, .union 1742 35), (69, .union 1760 35),
+  (47, .union 1764 35), (55, .union 1768 35), (26, .union 1772 193), (328, .union 1792 193), (191, .union 1793 35),
+  (42, .union 1794 35), (177, .union 1794 193), (390, .union 1796 193), (153, .union 1797 35), (47, .union 1797 44),
+  (202, .union 1798 35), (13, .union 1798 44), (4, .union 1798 206), (111, .union 1800 35), (285, .union 1800 193),
+  (207, .union 1801 193), (213, .union 1802 35), (30, .union 1802 193), (331, .union 1804 35), (30, .union 1804 78),
+  (90, .union 1804 142), (101, .union 1805 35), (109, .union 1805 356), (21, .union 1806 197), (143, .union 1806 332),
+  (18, .union 1806 393), (70, .union 1806 420), (230, .union 1824 193), (3, .union 1825 35), (2, .union 1825 193),
+  (40, .union 1826 35), (248, .union 1828 193), (12, .union 1830 424), (22, .union 1832 35), (234, .union 1832 193),
+  (21, .union 1834 193), (347, .union 1836 193), (324, .union 1856 35), (119, .union 1857 35), (24, .union 1858 35),
+  (130, .union 1858 193), (363, .union 1860 35), (106, .union 1861 193), (147, .union 1862 35), (289, .union 1864 35),
+  (81, .union 1864 227), (114, .union 1865 35), (156, .union 1866 35), (414, .union 1868 35), (94, .union 1869 35),
+  (369, .union 1870 193), (104, .union 1888 193), (63, .union 1888 227), (163, .union 1892 193), (171, .union 1896 193),
+  (160, .union 1900 35), (298, .union 1920 35), (87, .union 1921 227), (76, .union 1922 35), (46, .union 1922 193),
+  (314, .union 1924 35), (17, .union 1924 227), (68, .union 1925 35), (110, .union 1926 35), (278, .union 1928 35),
+  (60, .union 1928 227), (77, .union 1929 35), (118, .union 1930 35), (365, .union 1932 35), (158, .union 1933 35),
+  (199, .union 1934 35), (135, .union 1934 193), (136, .union 1952 35), (125, .union 1956 35), (134, .union 1960 35),
+  (155, .union 1964 193), (250, .union 1984 35), (301, .union 1985 35), (14, .union 1986 35), (260, .union 1988 35),
+  (426, .union 1989 35), (269, .union 1992 35), (432, .union 1993 35), (81, .union 1996 46), (16, .union 1996 142),
+  (108, .union 1996 193), (34, .union 1996 300), (18, .union 1996 330), (15, .union 1996 1798), (29, .union 2016 35),
+  (6, .union 2024 193), (26, .union 2032 35), (1100, .known 2047), (493, .known 2046), (560, .known 2045),
+  (958, .known 2043), (972, .known 2039), (1000, .known 2031), (25398, .fixed 35 true), (151, .fixed 69 false),
+  (174, .fixed 70 false), (156, .fixed 73 false), (178, .fixed 74 false), (131, .fixed 133 false), (154, .fixed 134 false),
+  (136, .fixed 137 false), (158, .fixed 138 false), (194, .fixed 261 false), (216, .fixed 262 false), (198, .fixed 265 false),
+  (221, .fixed 266 false), (27, .fixed 97 false), (50, .fixed 98 false), (7, .fixed 161 false), (29, .fixed 162 false),
+  (69, .fixed 289 false), (92, .fixed 290 false), (10530, .fixed 193 true)]
+
+def fiveTree24Node32 : ShapeUnsat 11 fiveTree24Shape fiveTree24Fix32 :=
+  .leaf fiveTree24Combo32 (lpPass_from_binaryGeneric fiveTree24Shape (shapeKnown 11 fiveTree24Shape) fiveTree24Fix32
+    fiveTree24Combo32 fiveTree24Slots fiveTree24Slots_ok (by decide +kernel) (by decide +kernel))
+
+#print axioms fiveTree24Node32
+
+end UnionClosedBoundary.FiniteMask

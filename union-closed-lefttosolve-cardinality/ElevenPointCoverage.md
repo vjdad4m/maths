@@ -6,6 +6,7 @@ unrestricted arbitrary-weight inequality. The question is
 
 | Ground set | Lean-checked result |
 | --- | --- |
+| At most nine used points | [All families](CardinalityNineComplete.lean), complete replay checked with standard axioms |
 | At most ten used points | [All families](CardinalityTenCompleteStrong.lean), previously checked; missing source restored; full fresh-checkout replay pending |
 | Exactly eleven used points | [All families with zero through four ten-element members](CardinalityElevenFourCoatom.lean) |
 | Exactly eleven used points | [At least ten ten-element members and at most three five-element members](CardinalityElevenTenCoatomsThreeFives.lean) |
@@ -62,10 +63,20 @@ that pattern as a counterexample. [The remaining case](CardinalityElevenSevenBan
 nonnegative total, one to four negative optional upper scores, and no
 individual score below −193.
 
+## Eight or nine ten-element members
+
+Exactly eight ten-element members give six omission shapes. [Five
+are proved](CardinalityElevenEightCompleteOutsideLarge.lean); the
+large shape is the only one left in this entry.
+
+For exactly nine ten-element members, [the shape with two singleton
+cores that each have one attached point](CardinalityElevenNineTree2.lean)
+is proved. The other two shapes remain open in this entry.
+
 The general conjecture is still open. The certificates used in these
 entries were checked by Lean with only its standard axioms. The audit [restored and checked the last missing nine-point source](CardinalityNineOneSeptOuterSixes.lean),
-covering 143 boards with 509 integer certificates. The full ten-point
-replay has not yet finished. The five-ten-set theorem explicitly takes
+covering 143 boards with 509 integer certificates. The complete nine-point theorem now replays through its root. The full
+ten-point replay has not yet finished. The five-ten-set theorem explicitly takes
 the ten-point inequality as a premise.
 
 ## Replaying

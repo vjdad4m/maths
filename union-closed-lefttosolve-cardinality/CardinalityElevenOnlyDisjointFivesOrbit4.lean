@@ -1,0 +1,12 @@
+import CardinalityElevenOnlyDisjointFivesOrbit4Part0
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 55000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 3500000
+
+theorem cardinalityElevenOnlyDisjointFivesOrbitOK4 : ∀ b∈cardinalityElevenOnlyDisjointFivesWires4, orbitChoiceValid cardinalityElevenOnlyDisjointFivesShape cardinalityElevenOnlyDisjointFivesFix4 1760 b := by
+  exact cardinalityElevenOnlyDisjointFivesOrbitOK4Part0
+
+end UnionClosedBoundary.FiniteMask

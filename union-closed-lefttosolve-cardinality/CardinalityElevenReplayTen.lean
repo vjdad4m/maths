@@ -1,0 +1,107 @@
+import CardinalityElevenReplayTenData
+import CardinalityElevenReplayTenOrbit0
+import CardinalityElevenReplayTenOrbit1
+import CardinalityElevenReplayTenOrbit2
+import CardinalityElevenReplayTenOrbit3
+import CardinalityElevenReplayTenOrbit4
+import CardinalityElevenReplayTenLeaf5
+import CardinalityElevenReplayTenLeaf6
+import CardinalityElevenReplayTenOrbit7
+import CardinalityElevenReplayTenLeaf8
+import CardinalityElevenReplayTenLeaf9
+import CardinalityElevenReplayTenLeaf10
+import CardinalityElevenReplayTenLeaf11
+import CardinalityElevenReplayTenOrbit12
+import CardinalityElevenReplayTenOrbit13
+import CardinalityElevenReplayTenOrbit14
+import CardinalityElevenReplayTenOrbit15
+import CardinalityElevenReplayTenOrbit16
+import CardinalityElevenReplayTenOrbit17
+import CardinalityElevenReplayTenOrbit18
+import CardinalityElevenReplayTenOrbit19
+import CardinalityElevenReplayTenOrbit20
+import CardinalityElevenReplayTenLeaf21
+import CardinalityElevenReplayTenLeaf22
+import CardinalityElevenReplayTenLeaf23
+import CardinalityElevenReplayTenLeaf24
+import CardinalityElevenReplayTenLeaf25
+import CardinalityElevenReplayTenLeaf26
+import CardinalityElevenReplayTenLeaf27
+import CardinalityElevenReplayTenLeaf28
+import CardinalityElevenReplayTenOrbit29
+import CardinalityElevenReplayTenOrbit30
+import CardinalityElevenReplayTenLeaf31
+import CardinalityElevenReplayTenLeaf32
+import CardinalityElevenReplayTenLeaf33
+import CardinalityElevenReplayTenLeaf34
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 55000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 3500000
+
+private def cardinalityElevenReplayTenNode30 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix30 :=
+  .orbit 1033 cardinalityElevenReplayTenWires30 cardinalityElevenReplayTenOrbitOK30 cardinalityElevenReplayTenNode31 cardinalityElevenReplayTenNode32
+
+private def cardinalityElevenReplayTenNode29 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix29 :=
+  .orbit 200 cardinalityElevenReplayTenWires29 cardinalityElevenReplayTenOrbitOK29 cardinalityElevenReplayTenNode30 cardinalityElevenReplayTenNode33
+
+private def cardinalityElevenReplayTenNode20 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix20 :=
+  .orbit 57 cardinalityElevenReplayTenWires20 cardinalityElevenReplayTenOrbitOK20 cardinalityElevenReplayTenNode21 cardinalityElevenReplayTenNode22
+
+private def cardinalityElevenReplayTenNode19 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix19 :=
+  .orbit 1027 cardinalityElevenReplayTenWires19 cardinalityElevenReplayTenOrbitOK19 cardinalityElevenReplayTenNode20 cardinalityElevenReplayTenNode23
+
+private def cardinalityElevenReplayTenNode18 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix18 :=
+  .orbit 1537 cardinalityElevenReplayTenWires18 cardinalityElevenReplayTenOrbitOK18 cardinalityElevenReplayTenNode19 cardinalityElevenReplayTenNode24
+
+private def cardinalityElevenReplayTenNode17 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix17 :=
+  .orbit 1544 cardinalityElevenReplayTenWires17 cardinalityElevenReplayTenOrbitOK17 cardinalityElevenReplayTenNode18 cardinalityElevenReplayTenNode25
+
+private def cardinalityElevenReplayTenNode16 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix16 :=
+  .orbit 1048 cardinalityElevenReplayTenWires16 cardinalityElevenReplayTenOrbitOK16 cardinalityElevenReplayTenNode17 cardinalityElevenReplayTenNode26
+
+private def cardinalityElevenReplayTenNode15 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix15 :=
+  .orbit 11 cardinalityElevenReplayTenWires15 cardinalityElevenReplayTenOrbitOK15 cardinalityElevenReplayTenNode16 cardinalityElevenReplayTenNode27
+
+private def cardinalityElevenReplayTenNode14 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix14 :=
+  .orbit 1033 cardinalityElevenReplayTenWires14 cardinalityElevenReplayTenOrbitOK14 cardinalityElevenReplayTenNode15 cardinalityElevenReplayTenNode28
+
+private def cardinalityElevenReplayTenNode13 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix13 :=
+  .orbit 56 cardinalityElevenReplayTenWires13 cardinalityElevenReplayTenOrbitOK13 cardinalityElevenReplayTenNode14 cardinalityElevenReplayTenNode29
+
+private def cardinalityElevenReplayTenNode12 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix12 :=
+  .orbit 25 cardinalityElevenReplayTenWires12 cardinalityElevenReplayTenOrbitOK12 cardinalityElevenReplayTenNode13 cardinalityElevenReplayTenNode34
+
+private def cardinalityElevenReplayTenNode7 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix7 :=
+  .orbit 51 cardinalityElevenReplayTenWires7 cardinalityElevenReplayTenOrbitOK7 cardinalityElevenReplayTenNode8 cardinalityElevenReplayTenNode9
+
+private def cardinalityElevenReplayTenNode4 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix4 :=
+  .orbit 31 cardinalityElevenReplayTenWires4 cardinalityElevenReplayTenOrbitOK4 cardinalityElevenReplayTenNode5 cardinalityElevenReplayTenNode6
+
+private def cardinalityElevenReplayTenNode3 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix3 :=
+  .orbit 15 cardinalityElevenReplayTenWires3 cardinalityElevenReplayTenOrbitOK3 cardinalityElevenReplayTenNode4 cardinalityElevenReplayTenNode7
+
+private def cardinalityElevenReplayTenNode2 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix2 :=
+  .orbit 1537 cardinalityElevenReplayTenWires2 cardinalityElevenReplayTenOrbitOK2 cardinalityElevenReplayTenNode3 cardinalityElevenReplayTenNode10
+
+private def cardinalityElevenReplayTenNode1 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix1 :=
+  .orbit 1027 cardinalityElevenReplayTenWires1 cardinalityElevenReplayTenOrbitOK1 cardinalityElevenReplayTenNode2 cardinalityElevenReplayTenNode11
+
+def cardinalityElevenReplayTenNode0 : StrongShapeUnsat 11 cardinalityElevenReplayTenShape cardinalityElevenReplayTenFix0 :=
+  .orbit 7 cardinalityElevenReplayTenWires0 cardinalityElevenReplayTenOrbitOK0 cardinalityElevenReplayTenNode1 cardinalityElevenReplayTenNode12
+
+theorem cardinalityElevenReplayTenSound
+    {V : Type*} [DecidableEq V] {F : Finset (Finset V)} {U : Finset V}
+    (E : OmissionShapeEncoding 11 F U) (hsub : ∀ A∈F,A⊆U) (hu : ∀ A∈F,∀ B∈F,A∪B∈F)
+    (hmin : ∀ A∈F,A.Nonempty → 3≤A.card) (sh : E.shape=cardinalityElevenReplayTenShape) :
+    ∃ x : V, (∑ A∈F.filter (fun A => x∉A), (A.card+1))≤
+      ∑ A∈F.filter (fun A => x∈A), A.card :=
+  cardinalityWeighted_strong_shape_proof F U E hsub hu hmin (sh.symm ▸ cardinalityElevenReplayTenNode0)
+
+#print axioms cardinalityElevenReplayTenSound
+
+#print axioms cardinalityElevenReplayTenNode0
+
+end UnionClosedBoundary.FiniteMask

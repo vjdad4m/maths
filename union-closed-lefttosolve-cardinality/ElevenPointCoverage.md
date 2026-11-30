@@ -43,25 +43,18 @@ certificate to control that witness above the cut.
 
 ## Six ten-element members
 
-[Twenty-three of the 24 shapes](CardinalityElevenSixCompleteOutsideLarge.lean)
-are proved. In the remaining large shape, [the five optional upper scores
-sum to a nonnegative value](CardinalityElevenSixLargeBlock.lean), and at
-most three of them can be negative. [The checked frontier](CardinalityElevenSixGapFrontier.lean) leaves
-only one or two negative optional scores. A single negative score must
-be at least −70; if two are negative, their sum must be at least −56.
-The three-negative case is covered by 91 labeled footprints, 16 up to
-relabeling.
+[All twenty-four profiles are checked](CardinalityElevenSixComplete.lean).
+The last large-block profile uses an exact proof tree. The earlier
+[finite frontier and score bounds](CardinalityElevenSixGapFrontier.lean)
+are retained as structural results.
 
 ## Seven ten-element members
 
-[Twelve of the 13 shapes](CardinalityElevenSevenCompleteOutsideLarge.lean)
-are proved. The [large-shape analysis](CardinalityElevenSevenLargeBlock.lean) proves
-a lower bound of −11 for the total optional upper score and identifies
-the only upper pattern attaining a negative total, up to relabeling.
-[A separate Lean proof](CardinalitySevenExceptionClose.lean) rules out
-that pattern as a counterexample. [The remaining case](CardinalityElevenSevenBandFrontier.lean) has a
-nonnegative total, one to four negative optional upper scores, and no
-individual score below −193.
+[All thirteen profiles are checked](CardinalityElevenSevenComplete.lean).
+The large block is closed by a guarded integer certificate. The
+[earlier bound on optional scores](CardinalityElevenSevenLargeBlock.lean)
+and the [exceptional upper pattern](CardinalitySevenExceptionClose.lean)
+remain available as separate structural results.
 
 ## Eight, nine, or ten ten-element members
 
@@ -85,6 +78,9 @@ individual score below −193.
   overlap case.
   [A checked six-point compatibility bound](CardinalityElevenOverlapForcesFive.lean)
   additionally forces at least one of those disjoint members to have size five.
+  The normalized [branch with a disjoint triple](CardinalityElevenOverlapDisjointTriple.lean)
+  is checked. The [branch with neither a disjoint triple nor a disjoint
+  quartet](CardinalityElevenOverlapOnlyFivesSound.lean) is also checked.
 
 The general conjecture is still open. The certificates used in these
 entries were checked by Lean with only its standard axioms. The audit [restored and checked the last missing nine-point source](CardinalityNineOneSeptOuterSixes.lean),

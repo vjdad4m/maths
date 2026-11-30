@@ -27,6 +27,10 @@ three quintics the seven Venn regions normalize the remaining
 profiles, where checked integer inequalities pay for the inner
 sets. The higher rank members provide the required credit.
 
+The score of an element is the sum of the sizes of members containing it,
+minus the sum of `size + 1` over members omitting it. The optional upper
+scores below use only members in the slice containing the chosen cut point.
+
 ## Five ten-element members
 
 The [complete Lean reduction](CardinalityElevenFiveDoneIfTen.lean) proves
@@ -41,10 +45,11 @@ certificate to control that witness above the cut.
 [Twenty-three of the 24 shapes](CardinalityElevenSixCompleteOutsideLarge.lean)
 are proved. In the remaining large shape, [the five optional upper scores
 sum to a nonnegative value](CardinalityElevenSixLargeBlock.lean), and at
-most three of them can be negative. [The checked frontier](CardinalityElevenSixOneTwoFrontier.lean) leaves
-only one or two negative optional scores. Zero negative scores lift the
-ten-point theorem directly; the three-negative case is covered by 91
-labeled footprints, 16 up to relabeling.
+most three of them can be negative. [The checked frontier](CardinalityElevenSixCurrentFrontier.lean) leaves
+only one or two negative optional scores. A single negative score must
+be at least −72; if two are negative, their sum must be at least −56.
+The three-negative case is covered by 91 labeled footprints, 16 up to
+relabeling.
 
 ## Seven ten-element members
 
@@ -53,11 +58,27 @@ are proved. The [large-shape analysis](CardinalityElevenSevenLargeBlock.lean) pr
 a lower bound of −11 for the total optional upper score and identifies
 the only upper pattern attaining a negative total, up to relabeling.
 [A separate Lean proof](CardinalitySevenExceptionClose.lean) rules out
-that pattern as a counterexample. [The remaining case](CardinalityElevenSevenFrontier.lean) has a
-nonnegative total and one to four negative optional upper scores.
+that pattern as a counterexample. [The remaining case](CardinalityElevenSevenScoreFrontier.lean) has a
+nonnegative total, one to four negative optional upper scores, and no
+individual score below −199.
 
 The general conjecture is still open. The certificates used in these
 entries were checked by Lean with only its standard axioms. The audit [restored and checked the last missing nine-point source](CardinalityNineOneSeptOuterSixes.lean),
 covering 143 boards with 509 integer certificates. The full ten-point
 replay has not yet finished. The five-ten-set theorem explicitly takes
 the ten-point inequality as a premise.
+
+## Replaying
+
+Use Lean 4.33.1 and a built Mathlib checkout for that toolchain. From that
+Mathlib checkout, run (replace the path with your clone):
+
+```sh
+lake env python3 /path/to/maths/union-closed-lefttosolve-cardinality/replay.py \
+  CardinalityElevenSixCurrentFrontier
+```
+
+The script starts with a fresh output directory, compiles local imports
+serially by default to limit memory use, and reports the checked roots
+and their axioms. Point it at `CardinalityTenCompleteStrong` for the
+full ten-point replay, which is substantially larger.

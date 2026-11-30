@@ -177,6 +177,52 @@ theorem cardinalityWeighted_dominated_triple
   · exact ⟨x,by simp,(score_nonneg_iff F x).mp a⟩
   · exact ⟨y,by simp,(score_nonneg_iff F y).mp (by omega)⟩
 
+/-- A quantitative version: the full deficit of the two designated points
+is paid for by members that contain the third point but neither of them. -/
+theorem score_pair_escape_credit
+    (F : Finset (Finset V)) (x y z : V) (xy : x≠y) (xz : x≠z) (yz : y≠z)
+    (top : ({x,y,z}:Finset V)∈F) (hu : ∀ A∈F,∀ B∈F,A∪B∈F) :
+    0≤score F x+score F y+
+      ∑ A∈F.filter (fun A => z∈A ∧ x∉A ∧ y∉A), 2*((A.card:ℤ)+1) := by
+  classical
+  let E := F.filter (fun A => z∈A ∧ x∉A ∧ y∉A)
+  let G := F.filter (fun A => z∈A → x∈A ∨ y∈A)
+  have topG : ({x,y,z}:Finset V)∈G := mem_filter.mpr ⟨top,by simp⟩
+  have huG : ∀ A∈G,∀ B∈G,A∪B∈G := by
+    intro A aG B bG
+    obtain ⟨aF,a⟩ := mem_filter.mp aG
+    obtain ⟨bF,b⟩ := mem_filter.mp bG
+    refine mem_filter.mpr ⟨hu _ aF _ bF,?_⟩
+    simp only [mem_union]
+    rintro (za|zb)
+    · exact (a za).elim (fun xa => Or.inl (Or.inl xa)) (fun ya => Or.inr (Or.inl ya))
+    · exact (b zb).elim (fun xb => Or.inl (Or.inr xb)) (fun yb => Or.inr (Or.inr yb))
+  have good := score_pair_of_dominated_triple G x y z xy xz yz topG huG
+    (fun B bG => (mem_filter.mp bG).2)
+  have disj : Disjoint G E := Finset.disjoint_left.mpr (by
+    intro A a b
+    obtain ⟨_,zA,nx,ny⟩ := mem_filter.mp b
+    exact ((mem_filter.mp a).2 zA).elim nx ny)
+  have union : G∪E=F := by
+    ext A
+    simp only [G,E,mem_union,mem_filter]
+    tauto
+  have penalty : score E x + score E y = -∑ A∈E, 2*((A.card:ℤ)+1) := by
+    unfold score
+    rw [←sum_add_distrib,←sum_neg_distrib]
+    apply sum_congr rfl
+    intro A aE
+    obtain ⟨_,_,nx,ny⟩ := mem_filter.mp aE
+    simp [contribution,nx,ny]
+    omega
+  have decomp (v : V) : score F v = score G v + score E v := by
+    rw [←union]
+    exact sum_union disj
+  rw [decomp x,decomp y]
+  change 0≤score G x+score E x+(score G y+score E y)+∑ A∈E, 2*((A.card:ℤ)+1)
+  omega
+
+#print axioms score_pair_escape_credit
 #print axioms score_pair_of_dominated_triple
 #print axioms cardinalityWeighted_dominated_triple
 end UnionClosedBoundary

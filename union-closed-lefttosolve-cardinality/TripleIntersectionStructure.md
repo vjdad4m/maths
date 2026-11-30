@@ -15,6 +15,7 @@ uses this to place each member in a separating block: an isolated
 triple, a four-point block, or a book whose triples contain a common
 two-point core. It also applies to the three-point layer of a family
 that contains sets of other sizes.
+[A second theorem](CardinalityTripleIntersectionPartition.lean) constructs a pairwise disjoint partition of the entire support, with every triple contained in one block.
 
 [The exact counting and equality result](CardinalityTripleIntersectionExtremal.lean)
 says that H has no more members than points in its union. A book has

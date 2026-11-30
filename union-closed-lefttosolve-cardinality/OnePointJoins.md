@@ -19,7 +19,10 @@ add, and the two input balances pay the two terms of the joined cost.
 shows that any nonempty generator whose overlap with the union of
 all other generators has size at most one gives a weighted witness.
 In the one-contact case, the contact point itself is a witness.
-One-point intersections elsewhere do not matter. In a different
+One-point intersections elsewhere do not matter. [A mean-overlap criterion](CardinalityMeanGeneratorOverlap.lean)
+forces such a generator whenever the ordered overlap sum is below
+twice the number of generators. For multiple shared points and a
+limit of the one-point argument, see [multi-point joins](MultiPointJoins.md). In a different
 direction, any [separated component with a common point or a triple
 component on at most five points](CardinalityGeneratedTripleComponent.lean)
 gives a witness, independent of the size of the remaining ground set.

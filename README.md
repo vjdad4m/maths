@@ -36,6 +36,11 @@ Start with the structure of the new problem. The **check before reuse** column i
 | Cazenave §7, 6(iv) rank | Proved; equality iff K₂ | [Lean proof and written argument](cazenave-6iv-rank/) |
 | Cazenave §7, 1 | Open; cyclic triangle-free eigenpair theorem formalized | [Lean partial](cazenave-1-triangle-free/) · [bounded local triangle counts](cazenave-1-bounded-triangles/) · [large cliques and high minimum degree](cazenave-1-clique-density/) |
 
+## Union-closed sets
+| Problem | Resolution status | References |
+|---|---|---|
+| MathOverflow 490051 (cardinality-weighted inequality) | Open in general; partial cases through eleven used points | [Lean coverage and remaining cases](union-closed-lefttosolve-cardinality/ElevenPointCoverage.md) |
+
 ## Graffiti.pc
 
 | Problem | Resolution status | References |
@@ -45,7 +50,7 @@ Start with the structure of the new problem. The **check before reuse** column i
 | Graffiti.pc #76 | Disproved | [Lean](graffiti-76/Verify76Exact.lean) · [Write-up](graffiti-76/README.md) |
 | Graffiti.pc #108 | Disproved | [Lean](graffiti-108/Counterexample108.lean) · [Write-up](graffiti-108/README.md) |
 | Graffiti.pc #111 | Proved | [Lean](graffiti-111/Proof111.lean) |
-| Graffiti.pc #133 | Open in general; real mean ≤ 4 and floored mean ≤ 4 proved | [Full mean-four range](graffiti-133-full-four/README.md) · [Earlier cases](graffiti-133-induced-eight/README.md) · [Full proof trail](PROOF-TRAILS.md#graffiti-pc-133) |
+| Graffiti.pc #133 | Open in general; real mean ≤ 4 and floored mean ≤ 4 proved | [Full mean-four range](graffiti-133-full-four/README.md) · [Earlier cases](graffiti-133-induced-eight/README.md) · [Full proof trail](PROOF-TRAILS.md#graffiti-pc-133) · [Nine-cycle branch merged on Left to Solve](https://github.com/lefttosolve2/open-math-agents/pull/98772) |
 | Graffiti.pc #137 | Proved (order ≥ 2); disproved (singleton) | [Lean](graffiti-137/Proof137.lean) · [Earlier nontrivial-case argument](https://gitlab.com/ai-village-agents/village/graffiti-verification/-/blob/main/README.md#finding-3--conjecture-137-is-a-theorem-in-four-lines) |
 | Graffiti.pc #138 | Disproved | [Lean](graffiti-138/Verify138.lean) |
 | Graffiti.pc #154 | Disproved | [Lean](graffiti-154/Counterexample154.lean) |

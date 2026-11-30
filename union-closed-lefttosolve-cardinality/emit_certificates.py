@@ -7,13 +7,14 @@ import re
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('candidate',type=Path)
 p.add_argument('prefix')
-p.add_argument('--mode',choices=['pair','clique'],default='pair')
+p.add_argument('--mode',choices=['pair','clique','dense','guarded'],default='pair')
 a=p.parse_args()
 if not re.fullmatch('[A-Z][A-Za-z0-9]*',a.prefix):
     p.error('prefix must be a Lean identifier starting with an uppercase letter')
 q=a.prefix
 v=q[0].lower()+q[1:]
-strong=a.mode=='clique'
+dense=a.mode in ('dense','guarded')
+strong=a.mode=='clique' or dense
 obj=json.loads(a.candidate.read_text())
 parts=[]
 def visit(node,parent=None,one=None):
@@ -23,8 +24,8 @@ def visit(node,parent=None,one=None):
         node['o']=visit(node['one'],i,True)
     return i
 visit(obj['tree'])
-T='StrongShapeUnsat' if strong else 'ShapeUnsat'
-L='StrongLPCombo' if strong else 'ShapeLPCombo'
+T='DenseShapeUnsat' if dense else 'StrongShapeUnsat' if strong else 'ShapeUnsat'
+L='DenseLPCombo' if dense else 'StrongLPCombo' if strong else 'ShapeLPCombo'
 shape=v+'Shape'
 slots=v+'Slots'
 fix=lambda i:v+f'Fix{i}'
@@ -60,18 +61,20 @@ for i,(t,parent,one) in enumerate(parts):
         names=' ++ '.join(f'{wire(i)}_{j}' for j in range(t['chunks']))
         d+=f'def {wire(i)} : List (ℕ×MaskRewire 11) := {names}\n'
 write(q+'Data',['CardinalityOrbitSortedCheck',
- 'CardinalityFiniteStrongProofTree' if strong else 'CardinalityFiniteOmissionProofTree',
- 'CardinalityElevenStrongFast' if strong else 'CardinalityElevenLPFast'],d)
+ 'CardinalityFiniteDenseProofTree' if dense else 'CardinalityFiniteStrongProofTree' if strong else 'CardinalityFiniteOmissionProofTree',
+ 'CardinalityElevenDenseFast' if dense else 'CardinalityElevenStrongFast' if strong else 'CardinalityElevenLPFast'],d)
 im=[q+'Data']
 for i,(t,_,_) in enumerate(parts):
     if 'rows' in t:
         def render(row):
             c,k,*r=row
             body=f'.{k} '+' '.join(fmt(z) for z in r)
-            if strong and k!='clique':body=f'.base ({body})'
+            if k not in ('ekr','guard'):
+                if strong and k!='clique':body=f'.base ({body})'
+                if dense:body=f'.core ({body})'
             return f'({c}, {body})'
         seq=',\n  '.join(', '.join(g) for g in groups(list(map(render,t['rows'])),5))
-        theorem='strongPass_from_elevenStrong' if strong else 'lpPass_from_elevenFast'
+        theorem='densePass_from_elevenDense' if dense else 'strongPass_from_elevenStrong' if strong else 'lpPass_from_elevenFast'
         passes='(by decide +kernel) '* (3 if strong else 2)
         body=f'''def {rows(i)} : {L} 11 := [
   {seq}]
@@ -114,7 +117,7 @@ for i in reversed(range(len(parts))):
     b+=f'{qualifier}def {node(i)} : {T} 11 {shape} {fix(i)} :=\n'
     b+=f'  .orbit {t["branch"]} {wire(i)} {check(i)} {node(t["z"])} {node(t["o"])}\n\n'
 if not obj['tree']['fixed']:
-    sound='cardinalityWeighted_strong_shape_proof' if strong else 'cardinalityWeighted_shape_proof'
+    sound='cardinalityWeighted_dense_shape_proof' if dense else 'cardinalityWeighted_strong_shape_proof' if strong else 'cardinalityWeighted_shape_proof'
     b+=f'''theorem {v}Sound
     {{V : Type*}} [DecidableEq V] {{F : Finset (Finset V)}} {{U : Finset V}}
     (E : OmissionShapeEncoding 11 F U) (hsub : ∀ A∈F,A⊆U) (hu : ∀ A∈F,∀ B∈F,A∪B∈F)

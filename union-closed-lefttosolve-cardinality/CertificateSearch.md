@@ -33,6 +33,12 @@ the finite relabeling data independently. A time limit, an open branch, or
 a successful *candidate* search is not a Lean result. Progress is written as
 atomic subtree files so the same search can reuse completed subtrees.
 
+For dense profiles, `--mode dense` adds verified uniform-layer (Erdős–Ko–Rado)
+constraints, and `--mode guarded` also adds the triple-escape constraints. Supply
+the same mode to the emitter. The corresponding Lean checker verifies both kinds
+of rows. The optional `--present` and `--absent` flags start from a fixed-mask
+subproblem: its emitted root is a conditional tree, not a complete profile proof.
+
 The root generated for one profile proves only that profile. Combining
 several roots into an eleven-point theorem additionally needs a checked
 omission-shape coverage argument.

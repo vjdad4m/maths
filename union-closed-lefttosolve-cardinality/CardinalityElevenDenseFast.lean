@@ -13,6 +13,10 @@ private def elevenDenseBase {n : ℕ} (p : ℕ × DenseLPRow n) : Option (ℕ ×
   | .core (.base r) => some (p.1,r)
   | _ => none
 
+private def tripleGuardTerms {n : ℕ} (i j k : Fin n) (w : ℤ) : List (ℕ×ℤ) :=
+  ((List.range (2^n)).filter (tripleEscape i j k)).map (fun a => (a,-w)) ++
+    [(tripleAnchorMask i j k,w)]
+
 private def elevenDenseCutTerms {n : ℕ} (p : ℕ × DenseLPRow n) : List (ℕ×ℤ) :=
   match p.2 with
   | .core (.base _) => []
@@ -21,6 +25,7 @@ private def elevenDenseCutTerms {n : ℕ} (p : ℕ × DenseLPRow n) : List (ℕ�
   | .ekr u r C =>
       (C.map fun a => (a,(p.1:ℤ))) ++
       [(u,(p.1:ℤ) * ((((rank n u-1).choose (r-1)):ℤ)-(C.length:ℤ)))]
+  | .guard i j k => tripleGuardTerms i j k p.1
 
 private def elevenDenseCuts {n : ℕ} (L : DenseLPCombo n) : List (ℕ×ℤ) :=
   L.flatMap elevenDenseCutTerms
@@ -28,6 +33,7 @@ private def elevenDenseCuts {n : ℕ} (L : DenseLPCombo n) : List (ℕ×ℤ) :=
 def fastDenseNodup {n : ℕ} : DenseLPRow n → Prop
   | .core r => fastStrongNodup r
   | .ekr _ _ C => C.Nodup
+  | .guard .. => True
 
 instance {n : ℕ} (r : DenseLPRow n) : Decidable (fastDenseNodup r) := by
   cases r <;> unfold fastDenseNodup <;> infer_instance
@@ -49,8 +55,28 @@ private theorem cut_term_eval (a u k : ℕ) (w : ℕ) (C : List ℕ) (nd : C.Nod
   all_goals simp [lpTerm,indicator,x,y]
   all_goals ring
 
+private theorem guard_term_eval {n : ℕ} (i j k : Fin n) (w : ℤ) (a : ℕ) (bound : a<2^n) :
+    ((tripleGuardTerms i j k w).map (lpTerm a)).sum = w*tripleGuardCoeff i j k a := by
+  let C := (List.range (2^n)).filter (tripleEscape i j k)
+  have nd : C.Nodup := List.nodup_range.filter _
+  have listed : (C.map (fun b => lpTerm a (b,-w))).sum = if a∈C then -w else 0 := by
+    rw [←List.sum_toFinset _ nd]
+    change (∑ b∈C.toFinset, if b=a then -w else 0) = _
+    rw [sum_ite_eq']
+    simp only [List.mem_toFinset]
+  unfold tripleGuardTerms
+  rw [List.map_append,List.sum_append,List.map_map]
+  change (C.map (fun b => lpTerm a (b,-w))).sum + _ = _
+  rw [listed]
+  have same : a∈C ↔ tripleEscape i j k a=true := by
+    simp [C,bound]
+  simp only [same]
+  unfold tripleGuardCoeff
+  by_cases z : tripleAnchorMask i j k=a <;> cases tripleEscape i j k a
+  all_goals simp [lpTerm,indicator,z]
+
 private theorem dense_sparse_decomp {n : ℕ} (L : DenseLPCombo n)
-    (distinct : ∀ p∈L, fastDenseNodup p.2) (a : ℕ) :
+    (distinct : ∀ p∈L, fastDenseNodup p.2) (a : ℕ) (bound : a<2^n) :
     denseComboCoeff L a = lpComboCoeff (L.filterMap elevenDenseBase) a +
         ((elevenDenseCuts L).map (lpTerm a)).sum := by
   induction L with
@@ -80,6 +106,10 @@ private theorem dense_sparse_decomp {n : ℕ} (L : DenseLPCombo n)
       simp only [denseCoeff,elevenDenseBase,elevenDenseCutTerms]
       rw [cut_term_eval a u ((rank n u-1).choose (r-1)) w C (show C.Nodup from top)]
       ring
+    | guard i j k =>
+      simp only [denseCoeff,elevenDenseBase,elevenDenseCutTerms]
+      rw [guard_term_eval i j k (w:ℤ) a bound]
+      ring
 
 /-- Fast arithmetic replay of ordinary rows, common-union clique rows,
 and uniform intersection bounds on an eleven-point omission shape.
@@ -105,7 +135,7 @@ theorem elevenDenseLower_eq (s : OmissionShape) (m : ℕ) (L : DenseLPCombo 11)
   have lt := mem_range.mp ha
   rw [show m.testBit a=shapeLPSlot 11 s a from mask ⟨a,lt⟩]
   congr 1
-  rw [LPBin.get_build _ _ _ lt,rank11Quick_eq _ lt,dense_sparse_decomp L distinct a,
+  rw [LPBin.get_build _ _ _ lt,rank11Quick_eq _ lt,dense_sparse_decomp L distinct a lt,
     lpCombo_sparse_dense,List.map_append,List.sum_append]
   ring
 

@@ -9,6 +9,7 @@ from collections import Counter
 from functools import cache
 from itertools import combinations
 import json
+from math import comb
 from pathlib import Path
 from time import monotonic
 
@@ -87,7 +88,7 @@ class Board:
         self.cliques=[]
         self.clique_ids={}
         self.proper=[]
-        if self.mode=="clique":
+        if self.mode in ("clique","dense","guarded"):
             for a in self.B:
                 p=(a-1)&a if a else 0
                 layer=[]
@@ -96,6 +97,36 @@ class Board:
                         layer.append((self.ids[p],a^p))
                     p=(p-1)&a
                 self.proper.append(layer)
+        self.ekr=[]
+        if mode in ('dense','guarded'):
+            for u,layer in enumerate(self.proper):
+                size=self.rank[u]
+                for r in range(2,size//2+1):
+                    C=[a for a,d in layer if d.bit_count()==r]
+                    cap=comb(size-1,r-1)
+                    if len(C)>cap:self.ekr.append((u,r,cap,C))
+        self.guards=[]
+        if mode=='guarded':
+            for k,t in enumerate(self.B):
+                if self.rank[k]!=3:continue
+                pts=[i for i in range(n) if t>>i&1]
+                for z in pts:
+                    i,j=[q for q in pts if q!=z]
+                    others=(1<<i)|(1<<j)
+                    C=[a for a,u in enumerate(self.B) if u>>z&1 and not u&others]
+                    self.guards.append((k,i,j,z,C))
+        row,col,val=[],[],[]
+        for i,(u,r,cap,C) in enumerate(self.ekr):
+            row.extend([i]*(len(C)+1))
+            col.extend([u,*C])
+            val.extend([cap-len(C),*[1]*len(C)])
+        for d,(t,i,j,z,C) in enumerate(self.guards,len(self.ekr)):
+            row.extend([d]*(len(C)+1))
+            col.extend([t,*C])
+            val.extend([1,*[-1]*len(C)])
+        self.ekr_matrix=coo_matrix((np.array(val,dtype=np.int64),(row,col)),
+            shape=(len(self.ekr)+len(self.guards),self.V+1)).tocsr()
+        self.ekr_rhs=np.asarray([r for _,_,r,_ in self.ekr]+[0]*len(self.guards),dtype=np.int64)
 
     def separate_cliques(self, x, active):
         candidates={}
@@ -160,6 +191,23 @@ class Board:
                 for a in C: co[a]+=w
                 co[u]-=w*(len(C)-1)
                 rhs+=w
+            elif kind=='ekr':
+                u,r,C=p
+                assert len(set(C))==len(C) and u in self.ids and all(a in self.ids for a in C)
+                size=u.bit_count()
+                assert 1<=r<=size//2
+                assert all(a|u==u and a.bit_count()+r==size for a in C)
+                cap=comb(size-1,r-1)
+                for a in C:co[a]+=w
+                co[u]-=w*(len(C)-cap)
+                rhs+=w*cap
+            elif kind=='guard':
+                i,j,z=p
+                assert len({i,j,z})==3 and all(0<=q<self.n for q in (i,j,z))
+                co[(1<<i)|(1<<j)|(1<<z)]+=w
+                others=(1<<i)|(1<<j)
+                for a in self.B:
+                    if a>>z&1 and not a&others:co[a]-=w
             elif kind=='known':
                 a,=p
                 assert a in self.known
@@ -175,10 +223,43 @@ class Board:
             for a,r in zip(self.B,self.rank))
         return out-rhs
 
+    def closure_conflict(self,present,absent):
+        """Find a short exact certificate if forced joins reach a fixed zero."""
+        if not absent:return None
+        seen={a:None for a in present}
+        active=sorted(present)
+        for j,b in enumerate(active):
+            for i in range(j):
+                a=active[i]
+                u=a|b
+                if u in seen:continue
+                seen[u]=(a,b)
+                if u in absent:
+                    terms=Counter()
+                    def need(t):
+                        parents=seen[t]
+                        if parents is None:
+                            terms[('known',t) if t in self.known else ('fixed',t,True)]+=1
+                        else:
+                            a,b=parents
+                            terms[('union',a,b)]+=1
+                            need(a)
+                            need(b)
+                    need(u)
+                    terms[('fixed',u,False)]+=1
+                    return [(v,*k) for k,v in terms.items()]
+                active.append(u)
+        return None
+
     def solve(self, fixed, prior, opt, ipm, rounds):
         present=self.known|{a for a in fixed if fixed[a]}
         absent={a for a in fixed if not fixed[a]}
         assert not present&absent
+        conflict=self.closure_conflict(present,absent)
+        if conflict:
+            gap=self.exact_margin(conflict,fixed)
+            assert gap>0
+            return conflict,prior,f'closure conflict: margin={gap} rows={len(conflict)}'
         lo=np.zeros(self.V+1);hi=np.ones(self.V+1)
         lo[-1],hi[-1]=-np.inf,np.inf
         for a in present:lo[self.ids[a]]=1
@@ -186,26 +267,30 @@ class Board:
         bounds=np.c_[lo,hi]
         C=np.r_[np.zeros(self.V),1.]
         union_cut=np.zeros(len(self.i),dtype=bool)
-        ids0,clq0=prior
+        ids0,clq0,dense0=prior
         union_cut[ids0]=True
         yes=np.array([a in present for a in self.B])
         no=np.array([a in absent for a in self.B])
         union_cut|=(yes[self.i]&yes[self.j])|((yes[self.i]|yes[self.j])&no[self.k])
         cliques=set(clq0)
+        dense=np.zeros(len(self.ekr)+len(self.guards),dtype=bool)
+        dense[dense0]=True
         last=None
         for _ in range(rounds):
             ids=np.flatnonzero(union_cut)
             clq=sorted(cliques)
             parts=[self.scores,self.union[ids]]
             if clq: parts.append(self.clique_matrix(clq))
+            eids=np.flatnonzero(dense)
+            if len(eids):parts.append(self.ekr_matrix[eids])
             A=vstack(parts,format='csr')
-            b=np.r_[-np.ones(self.n,dtype=np.int64),np.ones(len(ids)+len(clq),dtype=np.int64)]
+            b=np.r_[-np.ones(self.n,dtype=np.int64),np.ones(len(ids)+len(clq),dtype=np.int64),self.ekr_rhs[eids]]
             lp=linprog(C,A_ub=A,b_ub=b,bounds=bounds,method='highs',options={'time_limit':opt})
             if not lp.success and lp.status==1 and ipm:
                 lp=linprog(C,A_ub=A,b_ub=b,bounds=bounds,method='highs-ipm',
                     options={'time_limit':ipm})
             if not lp.success:
-                return last,(ids,clq),lp.message
+                return last,(ids,clq,eids),lp.message
             x=lp.x[:-1]
             last=x
             if lp.fun>1e-7:
@@ -215,29 +300,40 @@ class Board:
                     rows=[(w,'score',i) for i,w in enumerate(ws[:self.n]) if w]
                     for p,w in zip(ids,ws[self.n:self.n+len(ids)]):
                         if w: rows.append((w,'union',self.B[self.i[p]],self.B[self.j[p]]))
-                    for p,w in zip(clq,ws[self.n+len(ids):]):
+                    for p,w in zip(clq,ws[self.n+len(ids):self.n+len(ids)+len(clq)]):
                         if w:
                             u,inc=self.cliques[p]
                             rows.append((w,'clique',self.B[u],[self.B[a] for a in inc]))
+                    for q,w in zip(eids,ws[self.n+len(ids)+len(clq):]):
+                        if w:
+                            if q<len(self.ekr):
+                                u,r,_,C=self.ekr[q]
+                                rows.append((w,'ekr',self.B[u],r,sorted(self.B[a] for a in C)))
+                            else:
+                                _,i,j,z,_=self.guards[q-len(self.ekr)]
+                                rows.append((w,'guard',i,j,z))
                     for a in sorted(present|absent):
                         q=self.ids[a];v=a in present
                         w=round(scale*(lp.lower.marginals[q] if v else -lp.upper.marginals[q]))
                         if w>0: rows.append((w,'known',a) if a in self.known else (w,'fixed',a,v))
                     gap=self.exact_margin(rows,fixed)
                     if gap>0:
-                        return rows,(ids,clq),f'margin={gap} rows={len(rows)}'
-                return x,(ids,clq),'dual rounding did not certify'
+                        return rows,(ids,clq,eids),f'margin={gap} rows={len(rows)}'
+                return x,(ids,clq,eids),'dual rounding did not certify'
             violation=x[self.i]+x[self.j]-x[self.k]-1
             add=np.flatnonzero((violation>1e-7)&(~union_cut))
             if len(add)>5500:
                 add=add[np.argpartition(violation[add],-5500)[-5500:]]
             union_cut[add]=True
             prev=len(cliques)
-            if self.mode=='clique':
+            if self.mode in ('clique','dense','guarded'):
                 self.separate_cliques(x,cliques)
-            if len(add)==0 and len(cliques)==prev:
+            extra=(self.ekr_matrix[:,:-1]@x-self.ekr_rhs)>1.e-7
+            new=extra & ~dense
+            dense |= extra
+            if len(add)==0 and len(cliques)==prev and not np.any(new):
                 break
-        return last,(np.flatnonzero(union_cut),sorted(cliques)),f'relaxation={lp.fun:.6g}'
+        return last,(np.flatnonzero(union_cut),sorted(cliques),np.flatnonzero(dense)),f'relaxation={lp.fun:.6g}'
 
     def pick(self,fixed,values):
         on=self.known|{a for a in fixed if fixed[a]}
@@ -305,7 +401,11 @@ def run(args):
         q.write_text(json.dumps(obj))
         q.replace(p)
         return obj
-    found=tree({},([],[]),0,'root')
+    yes=set(args.present);no=set(args.absent)
+    if (yes&no) or (yes|no)-set(board.B) or no&board.known:
+        raise ValueError('inadmissible initial fixed masks')
+    fixed={x:True for x in sorted(yes)}|{x:False for x in sorted(no)}
+    found=tree(fixed,([],[],[]),0,'root')
     if not found:
         print('OPEN')
         return 1
@@ -321,10 +421,12 @@ if __name__=='__main__':
     p.add_argument('coatoms',type=int)
     p.add_argument('shape',type=int)
     p.add_argument('directory',type=Path)
-    p.add_argument('--mode',choices=['pair','clique'],default='pair')
+    p.add_argument('--mode',choices=['pair','clique','dense','guarded'],default='pair')
     p.add_argument('--lp',type=int,default=100)
     p.add_argument('--ipm',type=int,default=130)
     p.add_argument('--nodes',type=int,default=2000)
     p.add_argument('--depth',type=int,default=48)
+    p.add_argument('--present',nargs='*',type=int,default=[])
+    p.add_argument('--absent',nargs='*',type=int,default=[])
     p.add_argument('--rounds',type=int,default=36)
     raise SystemExit(run(p.parse_args()))

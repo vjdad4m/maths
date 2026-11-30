@@ -1,4 +1,4 @@
-# Weighted forcing beyond three generators per block count
+# Rank-four private forcing modules
 
 These are local sufficient conditions for the cardinality-weighted
 union-closed inequality. They do not assume a bound on ambient order,

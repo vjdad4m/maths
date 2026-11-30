@@ -1,0 +1,10 @@
+import CardinalityElevenReplayNoTriplesLeaf2Rows
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 55000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 3500000
+
+theorem cardinalityElevenReplayNoTriplesLeaf2Tile1 : elevenStrongTile cardinalityElevenReplayNoTriplesSlots cardinalityElevenReplayNoTriplesRows2 1=(-35:ℤ) := by decide +kernel
+end UnionClosedBoundary.FiniteMask

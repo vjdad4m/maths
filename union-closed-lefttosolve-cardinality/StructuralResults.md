@@ -22,6 +22,7 @@ size. They are separate from [eleven-point coverage](ElevenPointCoverage.md).
 | [Complete local rank layers](CompleteRankLayers.md) | Forcing with no rank or order bound, exact aggregate equality for single-point coordinates, and a version for tied blocks. |
 | [Weighted augmentations](WeightedAugmentation.md) | Strict augmentation certificates, upper semimodular set representations, a fixed-edge dual graph criterion, and a conditioned balance identity. |
 
+| [Rank-four private modules](RankFourModules.md) | Two paired petals sharing a private core, and four four-block generators arranged as a private complete graph. Both transfer to arbitrary tied sizes. |
 
 Use `python replay.py <Lean module names>` from this directory with
 Lean 4.33.1 and the project's pinned Mathlib exposed on `LEAN_PATH`.

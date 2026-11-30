@@ -59,3 +59,26 @@ and `CardinalityTriangleModule.lean` transfers it to any ambient
 ground set. Only the eight unions of the three internal generators
 and their immediate configurations are fixed: no ambient family or
 ground-set enumeration is used.
+
+**Four-generator private square.** Use four distinct gates and four
+distinct private points on a cyclic square. Each of the four
+generators consists of its own gate and the two adjacent private
+points. No other generator meets the private points. Then there
+is a weighted witness among the eight local points, even with
+arbitrary combinations of the gates in outside generators.
+
+The internal traces split by their private points: none, the four
+two-point signatures from individual generators, the four
+three-point signatures from adjacent pairs, and the full private
+square. Adding a gate to an input can identify at most two
+inputs; adding two gates can identify at most four. A signed
+sum lemma bounds the resulting loss by the exact possible
+negative mass, rather than assuming the maps are injective.
+The full-private-square layer pays the remaining deficit. The
+argument considers arbitrary input trace families at once. The
+finite calculations concern single local inputs and individual
+module layers, not families on the ambient ground set.
+
+See `CardinalitySquareModule.lean`,
+`CardinalitySquareModuleData.lean`, and the reusable
+`CardinalitySignedImageBudget.lean`.

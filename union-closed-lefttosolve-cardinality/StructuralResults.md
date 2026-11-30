@@ -14,7 +14,7 @@ size. They are separate from [eleven-point coverage](ElevenPointCoverage.md).
 | [Joint gate and exterior scores](AnchorExteriorCompensation.md) | Any three-gate anchor with at least 37 points and exterior at most five times its size has a witness in the gates or exterior. |
 | [Boolean and lattice fibers](AnchorBooleanLatticeFibers.md) | Varying local Boolean atoms allow every anchor point to witness; directional frequency dominance suffices in local lattices. |
 | [Exterior transport](ExteriorTransport.md) | Hall matching, rank-only trace transport, and pure lattice projections yield exterior witnesses without a gate-count bound. |
-| [Private core modules](PrivateCoreModules.md) | Private two-petal and three-generator triangle modules force witnesses; a general transfer lifts locally certified modules to arbitrary order. |
+| [Private core modules](PrivateCoreModules.md) | Private two-petal, triangle, and square modules force witnesses; a general transfer lifts locally certified modules to arbitrary order. |
 
 Use `python replay.py <Lean module names>` from this directory with
 Lean 4.33.1 and the project's pinned Mathlib exposed on `LEAN_PATH`.

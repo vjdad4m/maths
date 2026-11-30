@@ -1,0 +1,20 @@
+import CardinalityElevenFourTree32Data
+import CardinalityElevenFourTree32Orbit1
+import CardinalityElevenFourTree32Orbit2
+import CardinalityElevenFourTree32Orbit3
+import CardinalityElevenFourTree32Leaf4
+import CardinalityElevenFourTree32Leaf5
+import CardinalityElevenFourTree32Leaf6
+import CardinalityElevenFourTree32Leaf7
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenFourNode32_3 : ShapeUnsat 11 elevenFourShape32 elevenFourFix32_3 := .orbit 275 elevenFourWires32_3 elevenFourOrbitOK32_3 elevenFourNode32_4 elevenFourNode32_5
+private def elevenFourNode32_2 : ShapeUnsat 11 elevenFourShape32 elevenFourFix32_2 := .orbit 785 elevenFourWires32_2 elevenFourOrbitOK32_2 elevenFourNode32_3 elevenFourNode32_6
+private def elevenFourNode32_1 : ShapeUnsat 11 elevenFourShape32 elevenFourFix32_1 := .orbit 273 elevenFourWires32_1 elevenFourOrbitOK32_1 elevenFourNode32_2 elevenFourNode32_7
+
+def elevenFourProof32 : ShapeUnsat 11 elevenFourShape32 [] := elevenFourNode32_1
+
+end UnionClosedBoundary.FiniteMask

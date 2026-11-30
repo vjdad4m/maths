@@ -1,0 +1,32 @@
+import CardinalityElevenFourTree72Data
+import CardinalityElevenFourTree72Orbit1
+import CardinalityElevenFourTree72Orbit2
+import CardinalityElevenFourTree72Orbit3
+import CardinalityElevenFourTree72Orbit4
+import CardinalityElevenFourTree72Orbit5
+import CardinalityElevenFourTree72Orbit6
+import CardinalityElevenFourTree72Orbit7
+import CardinalityElevenFourTree72Leaf8
+import CardinalityElevenFourTree72Leaf9
+import CardinalityElevenFourTree72Leaf10
+import CardinalityElevenFourTree72Leaf11
+import CardinalityElevenFourTree72Leaf12
+import CardinalityElevenFourTree72Leaf13
+import CardinalityElevenFourTree72Leaf14
+import CardinalityElevenFourTree72Leaf15
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenFourNode72_7 : ShapeUnsat 11 elevenFourShape72 elevenFourFix72_7 := .orbit 388 elevenFourWires72_7 elevenFourOrbitOK72_7 elevenFourNode72_8 elevenFourNode72_9
+private def elevenFourNode72_6 : ShapeUnsat 11 elevenFourShape72 elevenFourFix72_6 := .orbit 150 elevenFourWires72_6 elevenFourOrbitOK72_6 elevenFourNode72_7 elevenFourNode72_10
+private def elevenFourNode72_5 : ShapeUnsat 11 elevenFourShape72 elevenFourFix72_5 := .orbit 912 elevenFourWires72_5 elevenFourOrbitOK72_5 elevenFourNode72_6 elevenFourNode72_11
+private def elevenFourNode72_4 : ShapeUnsat 11 elevenFourShape72 elevenFourFix72_4 := .orbit 145 elevenFourWires72_4 elevenFourOrbitOK72_4 elevenFourNode72_5 elevenFourNode72_12
+private def elevenFourNode72_3 : ShapeUnsat 11 elevenFourShape72 elevenFourFix72_3 := .orbit 148 elevenFourWires72_3 elevenFourOrbitOK72_3 elevenFourNode72_4 elevenFourNode72_13
+private def elevenFourNode72_2 : ShapeUnsat 11 elevenFourShape72 elevenFourFix72_2 := .orbit 401 elevenFourWires72_2 elevenFourOrbitOK72_2 elevenFourNode72_3 elevenFourNode72_14
+private def elevenFourNode72_1 : ShapeUnsat 11 elevenFourShape72 elevenFourFix72_1 := .orbit 400 elevenFourWires72_1 elevenFourOrbitOK72_1 elevenFourNode72_2 elevenFourNode72_15
+
+def elevenFourProof72 : ShapeUnsat 11 elevenFourShape72 [] := elevenFourNode72_1
+
+end UnionClosedBoundary.FiniteMask

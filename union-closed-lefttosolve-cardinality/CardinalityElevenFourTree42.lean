@@ -1,0 +1,83 @@
+import CardinalityElevenFourTree42Data
+import CardinalityElevenFourTree42Orbit1
+import CardinalityElevenFourTree42Orbit2
+import CardinalityElevenFourTree42Orbit3
+import CardinalityElevenFourTree42Orbit4
+import CardinalityElevenFourTree42Orbit5
+import CardinalityElevenFourTree42Orbit6
+import CardinalityElevenFourTree42Leaf7
+import CardinalityElevenFourTree42Leaf8
+import CardinalityElevenFourTree42Leaf9
+import CardinalityElevenFourTree42Orbit10
+import CardinalityElevenFourTree42Orbit11
+import CardinalityElevenFourTree42Orbit12
+import CardinalityElevenFourTree42Orbit13
+import CardinalityElevenFourTree42Leaf14
+import CardinalityElevenFourTree42Leaf15
+import CardinalityElevenFourTree42Leaf16
+import CardinalityElevenFourTree42Leaf17
+import CardinalityElevenFourTree42Leaf18
+import CardinalityElevenFourTree42Orbit19
+import CardinalityElevenFourTree42Orbit20
+import CardinalityElevenFourTree42Orbit21
+import CardinalityElevenFourTree42Leaf22
+import CardinalityElevenFourTree42Leaf23
+import CardinalityElevenFourTree42Leaf24
+import CardinalityElevenFourTree42Leaf25
+import CardinalityElevenFourTree42Orbit26
+import CardinalityElevenFourTree42Orbit27
+import CardinalityElevenFourTree42Orbit28
+import CardinalityElevenFourTree42Orbit29
+import CardinalityElevenFourTree42Orbit30
+import CardinalityElevenFourTree42Orbit31
+import CardinalityElevenFourTree42Orbit32
+import CardinalityElevenFourTree42Leaf33
+import CardinalityElevenFourTree42Leaf34
+import CardinalityElevenFourTree42Leaf35
+import CardinalityElevenFourTree42Leaf36
+import CardinalityElevenFourTree42Leaf37
+import CardinalityElevenFourTree42Leaf38
+import CardinalityElevenFourTree42Leaf39
+import CardinalityElevenFourTree42Leaf40
+import CardinalityElevenFourTree42Orbit41
+import CardinalityElevenFourTree42Orbit42
+import CardinalityElevenFourTree42Orbit43
+import CardinalityElevenFourTree42Orbit44
+import CardinalityElevenFourTree42Leaf45
+import CardinalityElevenFourTree42Leaf46
+import CardinalityElevenFourTree42Leaf47
+import CardinalityElevenFourTree42Leaf48
+import CardinalityElevenFourTree42Leaf49
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenFourNode42_6 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_6 := .orbit 1553 elevenFourWires42_6 elevenFourOrbitOK42_6 elevenFourNode42_7 elevenFourNode42_8
+private def elevenFourNode42_5 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_5 := .orbit 19 elevenFourWires42_5 elevenFourOrbitOK42_5 elevenFourNode42_6 elevenFourNode42_9
+private def elevenFourNode42_13 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_13 := .orbit 21 elevenFourWires42_13 elevenFourOrbitOK42_13 elevenFourNode42_14 elevenFourNode42_15
+private def elevenFourNode42_12 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_12 := .orbit 176 elevenFourWires42_12 elevenFourOrbitOK42_12 elevenFourNode42_13 elevenFourNode42_16
+private def elevenFourNode42_11 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_11 := .orbit 1681 elevenFourWires42_11 elevenFourOrbitOK42_11 elevenFourNode42_12 elevenFourNode42_17
+private def elevenFourNode42_10 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_10 := .orbit 181 elevenFourWires42_10 elevenFourOrbitOK42_10 elevenFourNode42_11 elevenFourNode42_18
+private def elevenFourNode42_4 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_4 := .orbit 115 elevenFourWires42_4 elevenFourOrbitOK42_4 elevenFourNode42_5 elevenFourNode42_10
+private def elevenFourNode42_21 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_21 := .orbit 208 elevenFourWires42_21 elevenFourOrbitOK42_21 elevenFourNode42_22 elevenFourNode42_23
+private def elevenFourNode42_20 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_20 := .orbit 213 elevenFourWires42_20 elevenFourOrbitOK42_20 elevenFourNode42_21 elevenFourNode42_24
+private def elevenFourNode42_19 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_19 := .orbit 85 elevenFourWires42_19 elevenFourOrbitOK42_19 elevenFourNode42_20 elevenFourNode42_25
+private def elevenFourNode42_3 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_3 := .orbit 51 elevenFourWires42_3 elevenFourOrbitOK42_3 elevenFourNode42_4 elevenFourNode42_19
+private def elevenFourNode42_32 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_32 := .orbit 1554 elevenFourWires42_32 elevenFourOrbitOK42_32 elevenFourNode42_33 elevenFourNode42_34
+private def elevenFourNode42_31 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_31 := .orbit 176 elevenFourWires42_31 elevenFourOrbitOK42_31 elevenFourNode42_32 elevenFourNode42_35
+private def elevenFourNode42_30 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_30 := .orbit 19 elevenFourWires42_30 elevenFourOrbitOK42_30 elevenFourNode42_31 elevenFourNode42_36
+private def elevenFourNode42_29 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_29 := .orbit 147 elevenFourWires42_29 elevenFourOrbitOK42_29 elevenFourNode42_30 elevenFourNode42_37
+private def elevenFourNode42_28 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_28 := .orbit 1682 elevenFourWires42_28 elevenFourOrbitOK42_28 elevenFourNode42_29 elevenFourNode42_38
+private def elevenFourNode42_27 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_27 := .orbit 1680 elevenFourWires42_27 elevenFourOrbitOK42_27 elevenFourNode42_28 elevenFourNode42_39
+private def elevenFourNode42_26 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_26 := .orbit 178 elevenFourWires42_26 elevenFourOrbitOK42_26 elevenFourNode42_27 elevenFourNode42_40
+private def elevenFourNode42_2 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_2 := .orbit 113 elevenFourWires42_2 elevenFourOrbitOK42_2 elevenFourNode42_3 elevenFourNode42_26
+private def elevenFourNode42_44 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_44 := .orbit 208 elevenFourWires42_44 elevenFourOrbitOK42_44 elevenFourNode42_45 elevenFourNode42_46
+private def elevenFourNode42_43 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_43 := .orbit 1618 elevenFourWires42_43 elevenFourOrbitOK42_43 elevenFourNode42_44 elevenFourNode42_47
+private def elevenFourNode42_42 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_42 := .orbit 210 elevenFourWires42_42 elevenFourOrbitOK42_42 elevenFourNode42_43 elevenFourNode42_48
+private def elevenFourNode42_41 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_41 := .orbit 82 elevenFourWires42_41 elevenFourOrbitOK42_41 elevenFourNode42_42 elevenFourNode42_49
+private def elevenFourNode42_1 : ShapeUnsat 11 elevenFourShape42 elevenFourFix42_1 := .orbit 49 elevenFourWires42_1 elevenFourOrbitOK42_1 elevenFourNode42_2 elevenFourNode42_41
+
+def elevenFourProof42 : ShapeUnsat 11 elevenFourShape42 [] := elevenFourNode42_1
+
+end UnionClosedBoundary.FiniteMask

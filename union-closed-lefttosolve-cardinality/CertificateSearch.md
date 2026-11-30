@@ -1,0 +1,38 @@
+# Regenerating candidate omission-shape certificates
+
+For the cardinality-weighted inequality, the scripts here can search for
+integer certificates and turn them into Lean source. This search is not
+itself a proof. The Lean kernel must accept the resulting root theorem.
+
+The search uses Python with NumPy and SciPy. An LP relaxation returns dual
+multipliers in floating point; the search rounds the candidate multipliers
+and recomputes the integer inequality without floating-point arithmetic.
+Relabeling branches use transpositions that preserve the omission shape
+and already fixed masks. The raw numerical gap is not used as evidence.
+
+Example for the largest remaining six-ten-set shape on eleven points:
+
+```sh
+python3 search_certificates.py 11 6 13 ./cert-six
+python3 verify_candidate.py ./cert-six/complete.json
+python3 emit_certificates.py ./cert-six/complete.json CardinalityElevenReplaySix
+```
+
+Run the emitter from the source directory, or place the emitted modules
+beside the other Lean proofs in that directory. Verify the root with the
+Lean 4.33.1 / Mathlib toolchain described in [ElevenPointCoverage.md](ElevenPointCoverage.md):
+
+```sh
+lake env python3 /path/to/maths/union-closed-lefttosolve-cardinality/replay.py \
+  CardinalityElevenReplaySix
+```
+
+Use `--mode clique` both when searching and emitting if the search uses
+common-union clique inequalities. The verifier checks both row types and
+the finite relabeling data independently. A time limit, an open branch, or
+a successful *candidate* search is not a Lean result. Progress is written as
+atomic subtree files so the same search can reuse completed subtrees.
+
+The root generated for one profile proves only that profile. Combining
+several roots into an eleven-point theorem additionally needs a checked
+omission-shape coverage argument.

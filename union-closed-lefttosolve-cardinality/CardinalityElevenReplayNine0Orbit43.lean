@@ -1,0 +1,12 @@
+import CardinalityElevenReplayNine0Orbit43Part0
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 55000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 3500000
+
+theorem cardinalityElevenReplayNine0OrbitOK43 : ∀ b∈cardinalityElevenReplayNine0Wires43, orbitChoiceValid cardinalityElevenReplayNine0Shape cardinalityElevenReplayNine0Fix43 1537 b := by
+  exact cardinalityElevenReplayNine0OrbitOK43Part0
+
+end UnionClosedBoundary.FiniteMask

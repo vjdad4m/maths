@@ -1,0 +1,81 @@
+import CardinalityElevenThreeFiveCertified
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 42000
+set_option maxHeartbeats 13000000
+def triFiveKey21 : TriFiveProfile := ⟨1,2,2,1⟩
+def triFiveCert21 : TriFiveCertified triFiveKey21 where
+  xs := [13, 21, 25, 28, 29, 38, 56, 63, 70, 88, 95, 98, 100, 102, 104, 112, 120, 123, 125, 127, 133, 134, 137, 140, 141, 145, 148, 149, 152, 153, 156, 157, 159, 162, 164, 166, 168, 175, 176, 184, 187, 189, 190, 191, 194, 196, 198, 200, 207, 208, 216, 221, 223, 224, 226, 228, 230, 231, 232, 237, 238, 239, 240, 243, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255]
+  rows := [
+    ⟨13,100,false,2⟩,
+    ⟨13,196,false,21⟩,
+    ⟨21,164,false,23⟩,
+    ⟨25,98,true,1⟩,
+    ⟨25,104,false,12⟩,
+    ⟨25,184,false,9⟩,
+    ⟨25,248,true,1⟩,
+    ⟨28,120,false,19⟩,
+    ⟨28,200,false,4⟩,
+    ⟨29,38,true,1⟩,
+    ⟨29,70,true,1⟩,
+    ⟨29,88,false,7⟩,
+    ⟨29,102,true,9⟩,
+    ⟨29,104,true,1⟩,
+    ⟨38,56,false,22⟩,
+    ⟨56,157,true,1⟩,
+    ⟨70,133,false,16⟩,
+    ⟨70,157,true,6⟩,
+    ⟨88,98,false,15⟩,
+    ⟨88,157,true,1⟩,
+    ⟨98,145,true,1⟩,
+    ⟨98,153,true,5⟩,
+    ⟨98,176,false,1⟩,
+    ⟨100,140,false,7⟩,
+    ⟨100,141,true,1⟩,
+    ⟨100,240,false,12⟩,
+    ⟨100,248,true,1⟩,
+    ⟨102,104,false,10⟩,
+    ⟨112,145,false,22⟩,
+    ⟨112,230,true,1⟩,
+    ⟨133,224,false,6⟩,
+    ⟨133,230,true,1⟩,
+    ⟨134,141,false,7⟩,
+    ⟨134,152,false,15⟩,
+    ⟨134,157,true,1⟩,
+    ⟨137,162,false,6⟩,
+    ⟨137,232,false,17⟩,
+    ⟨140,198,false,16⟩,
+    ⟨141,162,true,1⟩,
+    ⟨141,194,true,1⟩,
+    ⟨141,230,true,9⟩,
+    ⟨148,224,false,16⟩,
+    ⟨148,240,false,7⟩,
+    ⟨149,176,false,9⟩,
+    ⟨149,224,true,1⟩,
+    ⟨149,230,true,9⟩,
+    ⟨152,162,false,8⟩,
+    ⟨153,162,true,1⟩,
+    ⟨153,176,false,3⟩,
+    ⟨153,184,false,10⟩,
+    ⟨156,162,true,1⟩,
+    ⟨156,216,false,18⟩,
+    ⟨162,208,false,4⟩,
+    ⟨162,232,false,1⟩,
+    ⟨162,248,true,1⟩,
+    ⟨166,176,false,10⟩,
+    ⟨166,157,true,9⟩,
+    ⟨168,194,false,21⟩,
+    ⟨168,196,false,2⟩,
+    ⟨194,216,false,1⟩,
+    ⟨198,157,true,3⟩,
+    ⟨200,228,false,19⟩,
+    ⟨208,226,false,19⟩,
+    ⟨232,230,true,1⟩,
+    ⟨157,230,true,23⟩,
+    ⟨157,248,true,9⟩,
+    ⟨230,248,true,9⟩]
+  scale := 1
+  verified := by decide +kernel
+
+#print axioms triFiveCert21
+end UnionClosedBoundary.FiniteMask

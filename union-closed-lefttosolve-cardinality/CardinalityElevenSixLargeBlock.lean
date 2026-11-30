@@ -20,10 +20,10 @@ private theorem sixLargeKnown : ∀ t∈sixUpperKnown,
 private theorem sixLargeJoin : ∀ a b : Fin 32,
     ((2016+a.val)|||(2016+b.val)) % 32=a.val|||b.val := by decide +kernel
 
-private def upSlot (i : Fin 5) : Fin 11 := ⟨i.val,i.isLt.trans (by decide)⟩
+def sixLargeSlot (i : Fin 5) : Fin 11 := ⟨i.val,i.isLt.trans (by decide)⟩
 
 private theorem sixLargeScore : ∀ i : Fin 5, ∀ a : Fin 32,
-    sixUpperScore i.val a.val=singletonMaskScore (upSlot i) (2016+a.val) := by
+    sixUpperScore i.val a.val=singletonMaskScore (sixLargeSlot i) (2016+a.val) := by
   decide +kernel
 
 /-- The exact six-coatom large-block encoding permits at most three
@@ -70,7 +70,7 @@ theorem eleven_six_large_block_no_four_negative
     change E.f A%32=t
     rwa [eA]
   obtain ⟨i,ii,ok⟩ := sixUpper_no_four_negative S rangeS closed known a b c d ab ac ad bc bd cd
-  obtain ⟨y,yU,ey⟩ := point_of_slot F U E (upSlot i)
+  obtain ⟨y,yU,ey⟩ := point_of_slot F U E (sixLargeSlot i)
   refine ⟨i,ii,y,yU,ey,?_⟩
   change 0≤score G y
   have cmp : (∑ q∈S, sixUpperScore i.val q)=score G y := by
@@ -81,16 +81,101 @@ theorem eleven_six_large_block_no_four_negative
     apply sum_congr rfl
     intro A gA
     have aF := (mem_filter.mp gA).1
-    have b := mem_point_iff_bit E y yU (upSlot i) ey A (hsub _ aF)
+    have b := mem_point_iff_bit E y yU (sixLargeSlot i) ey A (hsub _ aF)
     have c := sixLargeScore i ⟨codeOpt A,rangeA A⟩
-    change sixUpperScore i.val (codeOpt A) = singletonMaskScore (upSlot i) (2016+codeOpt A) at c
+    change sixUpperScore i.val (codeOpt A) = singletonMaskScore (sixLargeSlot i) (2016+codeOpt A) at c
     rw [c,←lift A gA]
     by_cases h : y∈A
     · simp [singletonMaskScore,rank,contribution,h,b.mp h,E.rank _ (hsub _ aF)]
-    · have v : (E.f A).testBit (upSlot i).val=false := Bool.eq_false_iff.mpr (fun p => h (b.mpr p))
+    · have v : (E.f A).testBit (sixLargeSlot i).val=false := Bool.eq_false_iff.mpr (fun p => h (b.mpr p))
       simp [singletonMaskScore,rank,contribution,h,v,E.rank _ (hsub _ aF)]
       omega
   exact cmp ▸ ok
 
 #print axioms eleven_six_large_block_no_four_negative
+
+private theorem sixLarge_all_mandatory : ∀ a : Fin 32, ∀ i : Fin 11, 5≤i.val →
+    (2016+a.val).testBit i.val=true := by decide +kernel
+
+/-- A large six-coatom block closes by deletion if all five optional
+points have nonnegative upper scores. The other six never contribute
+negatively in the upper slice. -/
+theorem cardinalityWeighted_eleven_six_large_safe_given_ten
+    {F : Finset (Finset V)} {U : Finset V}
+    (E : OmissionShapeEncoding 11 F U) (htop : U∈F) (hU : U.card=11)
+    (hsub : ∀ A∈F,A⊆U) (hu : ∀ A∈F, ∀ B∈F,A∪B∈F)
+    (sh : E.shape=sixLargeShape)
+    (safe : ∀ i : Fin 5, 0≤∑ a∈(F.image E.f).filter (fun a => a.testBit 5=true),
+      singletonMaskScore (sixLargeSlot i) a)
+    (small : ∀ J : Finset (Finset V), (∃ A∈J,A.Nonempty) →
+      (∀ A∈J,∀ B∈J,A∪B∈J) → (J.biUnion id).card≤10 →
+      ∃ x : V, (∑ A∈J.filter (fun A => x∉A), (A.card+1))≤
+        ∑ A∈J.filter (fun A => x∈A), A.card) :
+    ∃ x : V, (∑ A∈F.filter (fun A => x∉A), (A.card+1))≤
+      ∑ A∈F.filter (fun A => x∈A), A.card := by
+  classical
+  obtain ⟨z,zU,eqz⟩ := point_of_slot F U E 5
+  let G := F.filter (fun A => ¬Disjoint ({z} : Finset V) A)
+  have bit (A : Finset V) (aF : A∈F) :
+      (¬Disjoint ({z} : Finset V) A) ↔ (E.f A).testBit 5=true := by
+    have h := mem_point_iff_bit E z zU 5 eqz A (hsub _ aF)
+    change (z∈A ↔ (E.f A).testBit 5=true) at h
+    simpa only [disjoint_singleton_left,not_not] using h
+  have im : G.image E.f = (F.image E.f).filter (fun a => a.testBit 5=true) := by
+    ext q
+    constructor
+    · intro qg
+      obtain ⟨A,aG,rfl⟩ := mem_image.mp qg
+      obtain ⟨aF,aZ⟩ := mem_filter.mp aG
+      exact mem_filter.mpr ⟨mem_image_of_mem _ aF,(bit A aF).mp aZ⟩
+    · intro qF
+      obtain ⟨img,z⟩ := mem_filter.mp qF
+      obtain ⟨A,aF,rfl⟩ := mem_image.mp img
+      exact mem_image_of_mem _ (mem_filter.mpr ⟨aF,(bit A aF).mpr z⟩)
+  refine cardinalityWeighted_cut_lift F U {z} htop hsub hu
+    (singleton_subset_iff.mpr zU) (singleton_nonempty z) ?_ ?_ ?_
+  · intro J n cl sz
+    exact small J n cl (by rwa [card_sdiff_of_subset (singleton_subset_iff.mpr zU),hU,card_singleton] at sz)
+  · intro A _ za
+    exact singleton_subset_iff.mpr (by simpa only [disjoint_singleton_left,not_not] using za)
+  · intro y yCut
+    have yU := (mem_sdiff.mp yCut).1
+    refine ⟨y,yU,fun _ _ t => t,?_⟩
+    change 0≤score G y
+    obtain ⟨i,iy⟩ := finite_mask_slot_of_point E y yU
+    by_cases il : i.val<5
+    · let j : Fin 5 := ⟨i.val,il⟩
+      have ij : sixLargeSlot j=i := Fin.ext rfl
+      have bound := safe j
+      rw [ij,←im,sum_image (fun A aG B bG eq =>
+        E.inj _ (hsub _ (mem_filter.mp aG).1) _ (hsub _ (mem_filter.mp bG).1) eq)] at bound
+      have cmp : (∑ A∈G, singletonMaskScore i (E.f A))=score G y := by
+        unfold score
+        apply sum_congr rfl
+        intro A aG
+        have aF := (mem_filter.mp aG).1
+        have e := mem_point_iff_bit E y yU i iy A (hsub _ aF)
+        by_cases ya : y∈A
+        · simp [singletonMaskScore,rank,contribution,ya,e.mp ya,E.rank _ (hsub _ aF)]
+        · have zb : (E.f A).testBit i.val=false :=
+            Bool.eq_false_iff.mpr (fun hit => ya (e.mpr hit))
+          simp [singletonMaskScore,rank,contribution,ya,zb,E.rank _ (hsub _ aF)]
+          omega
+      exact cmp ▸ bound
+    · unfold score
+      apply sum_nonneg
+      intro A aG
+      obtain ⟨aF,aZ⟩ := mem_filter.mp aG
+      have hx := (bit A aF).mp aZ
+      have aa : allowsShape 11 sixLargeShape (E.f A)=true := sh ▸ E.allowed A aF
+      have calcMask := sixLargeMask_check ⟨E.f A,E.bound A⟩ aa hx
+      change E.f A=2016+E.f A%32 at calcMask
+      have zb : (E.f A).testBit i.val=true := by
+        have t := sixLarge_all_mandatory ⟨E.f A%32,Nat.mod_lt _ (by decide)⟩ i (by omega)
+        rw [calcMask]
+        exact t
+      have ya := (mem_point_iff_bit E y yU i iy A (hsub _ aF)).mpr zb
+      simp [contribution,ya]
+
+#print axioms cardinalityWeighted_eleven_six_large_safe_given_ten
 end UnionClosedBoundary.FiniteMask

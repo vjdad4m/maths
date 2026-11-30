@@ -1,0 +1,32 @@
+import CardinalityElevenTwoTree171Data
+import CardinalityElevenTwoTree171Orbit1
+import CardinalityElevenTwoTree171Orbit2
+import CardinalityElevenTwoTree171Orbit3
+import CardinalityElevenTwoTree171Orbit4
+import CardinalityElevenTwoTree171Orbit5
+import CardinalityElevenTwoTree171Leaf6
+import CardinalityElevenTwoTree171Leaf7
+import CardinalityElevenTwoTree171Leaf8
+import CardinalityElevenTwoTree171Leaf9
+import CardinalityElevenTwoTree171Leaf10
+import CardinalityElevenTwoTree171Orbit11
+import CardinalityElevenTwoTree171Orbit12
+import CardinalityElevenTwoTree171Leaf13
+import CardinalityElevenTwoTree171Leaf14
+import CardinalityElevenTwoTree171Leaf15
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenTwoNode171_5 : ShapeUnsat 11 elevenTwoShape171 elevenTwoFix171_5 := .orbit 120 elevenTwoWires171_5 elevenTwoOrbitOK171_5 elevenTwoNode171_6 elevenTwoNode171_7
+private def elevenTwoNode171_4 : ShapeUnsat 11 elevenTwoShape171 elevenTwoFix171_4 := .orbit 26 elevenTwoWires171_4 elevenTwoOrbitOK171_4 elevenTwoNode171_5 elevenTwoNode171_8
+private def elevenTwoNode171_3 : ShapeUnsat 11 elevenTwoShape171 elevenTwoFix171_3 := .orbit 1592 elevenTwoWires171_3 elevenTwoOrbitOK171_3 elevenTwoNode171_4 elevenTwoNode171_9
+private def elevenTwoNode171_2 : ShapeUnsat 11 elevenTwoShape171 elevenTwoFix171_2 := .orbit 1560 elevenTwoWires171_2 elevenTwoOrbitOK171_2 elevenTwoNode171_3 elevenTwoNode171_10
+private def elevenTwoNode171_12 : ShapeUnsat 11 elevenTwoShape171 elevenTwoFix171_12 := .orbit 1608 elevenTwoWires171_12 elevenTwoOrbitOK171_12 elevenTwoNode171_13 elevenTwoNode171_14
+private def elevenTwoNode171_11 : ShapeUnsat 11 elevenTwoShape171 elevenTwoFix171_11 := .orbit 200 elevenTwoWires171_11 elevenTwoOrbitOK171_11 elevenTwoNode171_12 elevenTwoNode171_15
+private def elevenTwoNode171_1 : ShapeUnsat 11 elevenTwoShape171 elevenTwoFix171_1 := .orbit 56 elevenTwoWires171_1 elevenTwoOrbitOK171_1 elevenTwoNode171_2 elevenTwoNode171_11
+
+def elevenTwoProof171 : ShapeUnsat 11 elevenTwoShape171 [] := elevenTwoNode171_1
+
+end UnionClosedBoundary.FiniteMask

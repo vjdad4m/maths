@@ -37,6 +37,22 @@ def commonShapeRoots (m : Fin 5) (p : Fin 6) (i : Fin 3) : Finset (Fin (commonSh
 def commonShapeGates (m : Fin 5) : Finset (Fin (commonShapeOrder m)) :=
   decodeSubset (commonShapeOrder m) (2^(commonShapeGateCount m)-1)
 
+theorem common_shape_permutation_surjective :
+    ∀ q : Fin 6,∀ i : Fin 3,∃ k : Fin 3,commonShapePermutation q k=i := by decide
+
+theorem common_shape_ordered_image (m : Fin 5) (q : Fin 6) :
+    (univ:Finset (Fin 3)).image (commonShapeRoots m q) =
+      (univ:Finset (Fin 3)).image (fun i => decodeSubset (commonShapeOrder m) (commonShapeMask m i)) := by
+  ext A
+  constructor
+  · intro a
+    obtain ⟨i,_,rfl⟩ := mem_image.mp a
+    exact mem_image.mpr ⟨commonShapePermutation q i,mem_univ _,rfl⟩
+  · intro a
+    obtain ⟨i,_,rfl⟩ := mem_image.mp a
+    obtain ⟨k,eq⟩ := common_shape_permutation_surjective q i
+    exact mem_image.mpr ⟨k,mem_univ _,by rw [commonShapeRoots,eq]⟩
+
 abbrev ThreeCountsAdmissible (c : Fin 7→Fin 3) : Prop :=
   0<(c 6).val ∧
   (∀ i : Fin 3, (∑ j∈(univ:Finset (Fin 7)).filter (fun j => (j.val+1).testBit i.val),(c j).val)=3) ∧

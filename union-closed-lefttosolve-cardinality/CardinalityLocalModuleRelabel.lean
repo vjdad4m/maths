@@ -17,7 +17,7 @@ theorem mem_familyMap {f : V ↪ W} {J : Finset (Finset V)} {A : Finset W} :
   exact mem_map
 
 omit [DecidableEq V] in
-private theorem preimage_subset_of_map
+theorem preimage_subset_of_map
     (f : V ↪ W) (G : Finset V) (Q : Finset W) (sub : Q⊆G.map f) :
     ∃ P⊆G,P.map f=Q := by
   classical

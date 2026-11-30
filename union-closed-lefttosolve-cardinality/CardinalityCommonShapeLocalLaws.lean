@@ -10,23 +10,7 @@ open Finset
 set_option maxRecDepth 30000
 set_option maxHeartbeats 0
 
-private theorem common_shape_permutation_surjective :
-    ∀ q : Fin 6,∀ i : Fin 3,∃ k : Fin 3,commonShapePermutation q k=i := by decide
-
-private theorem common_shape_ordered_image (m : Fin 5) (q : Fin 6) :
-    (univ:Finset (Fin 3)).image (commonShapeRoots m q) =
-      (univ:Finset (Fin 3)).image (fun i => decodeSubset (commonShapeOrder m) (commonShapeMask m i)) := by
-  ext A
-  constructor
-  · intro a
-    obtain ⟨i,_,rfl⟩ := mem_image.mp a
-    exact mem_image.mpr ⟨commonShapePermutation q i,mem_univ _,rfl⟩
-  · intro a
-    obtain ⟨i,_,rfl⟩ := mem_image.mp a
-    obtain ⟨k,eq⟩ := common_shape_permutation_surjective q i
-    exact mem_image.mpr ⟨k,mem_univ _,by rw [commonShapeRoots,eq]⟩
-
-private theorem commonTriangle_ordered_families (q : Fin 6) :
+theorem commonTriangle_ordered_families (q : Fin 6) :
     (univ:Finset (Fin 3)).image (commonShapeRoots 0 q)=commonTriangleGenerators := by
   rw [common_shape_ordered_image]
   change ((univ:Finset (Fin 3)).image (fun i => decodeSubset 4 (commonShapeMask 0 i))) =
@@ -64,7 +48,7 @@ private theorem commonTriangle_local_law
       (fun a ha => by rw [commonTriangle_ord_eq]; exact commonTriangleOrdinary_col a ha)
       commonTriangleOrdinary_edge J fit
 
-private theorem commonChain_ordered_families (q : Fin 6) :
+theorem commonChain_ordered_families (q : Fin 6) :
     (univ:Finset (Fin 3)).image (commonShapeRoots 1 q)=commonChainGenerators := by
   rw [common_shape_ordered_image]
   change ((univ:Finset (Fin 3)).image (fun i => decodeSubset 5 (commonShapeMask 1 i))) =
@@ -102,7 +86,7 @@ private theorem commonChain_local_law
     have q := commonChain_ordinary_closed_masks I h hcl
     simpa only [commonChain_ord_eq] using q
 
-private theorem commonStar_ordered_families (q : Fin 6) :
+theorem commonStar_ordered_families (q : Fin 6) :
     (univ:Finset (Fin 3)).image (commonShapeRoots 2 q)=commonStarGenerators := by
   rw [common_shape_ordered_image]
   change ((univ:Finset (Fin 3)).image (fun i => decodeSubset 5 (commonShapeMask 2 i))) =
@@ -140,7 +124,7 @@ private theorem commonStar_local_law
       (fun a ha => by rw [commonStar_ord_eq]; exact commonStarOrdinary_col a ha)
       commonStarOrdinary_edge J fit
 
-private theorem commonFork_ordered_families (q : Fin 6) :
+theorem commonFork_ordered_families (q : Fin 6) :
     (univ:Finset (Fin 3)).image (commonShapeRoots 3 q)=commonForkGenerators := by
   rw [common_shape_ordered_image]
   change ((univ:Finset (Fin 3)).image (fun i => decodeSubset 6 (commonShapeMask 3 i))) =
@@ -178,7 +162,7 @@ private theorem commonFork_local_law
     have q := commonFork_ordinary_closed_masks I h hcl
     simpa only [commonFork_ord_eq] using q
 
-private theorem commonSunflower_ordered_families (q : Fin 6) :
+theorem commonSunflower_ordered_families (q : Fin 6) :
     (univ:Finset (Fin 3)).image (commonShapeRoots 4 q)=commonSunflowerGenerators := by
   rw [common_shape_ordered_image]
   change ((univ:Finset (Fin 3)).image (fun i => decodeSubset 7 (commonShapeMask 4 i))) =

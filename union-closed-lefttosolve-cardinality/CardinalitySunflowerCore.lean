@@ -34,25 +34,6 @@ private theorem sunflower_frame_present (G K B : Finset V) (k : V) (r : ℕ)
   simp only [contribution,if_pos k,card_union_of_disjoint (kg.mono Subset.rfl bG),Nat.cast_add]
   ring
 
-private theorem trace_add_internal_member
-    (F : Finset (Finset V)) (T R P S : Finset V)
-    (p : P∈pointTraceFamily F T R) (sf : S∈F) (st : S⊆T)
-    (cl : ∀ A∈F,∀ B∈F,A∪B∈F) :
-    P∪S∈pointTraceFamily F T R := by
-  obtain ⟨A,a,ae⟩ := mem_image.mp p
-  obtain ⟨aF,ar⟩ := mem_filter.mp a
-  refine mem_image.mpr ⟨A∪S,mem_filter.mpr ⟨cl A aF S sf,?_⟩,?_⟩
-  · rw [←ar]
-    ext x
-    simp only [mem_sdiff,mem_union]
-    have h : x∈S→x∈T := fun xS => st xS
-    tauto
-  · rw [←ae]
-    ext x
-    simp only [mem_inter,mem_union]
-    have h : x∈S→x∈T := fun xS => st xS
-    tauto
-
 set_option maxHeartbeats 1500000 in
 /-- A nonempty private core with any number of single-point petals
 forces a weighted witness. Outside members may meet the petals in

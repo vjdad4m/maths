@@ -60,6 +60,25 @@ theorem trace_inj_on_fiber
     _ = (B\U)∪(B∩U) := by rw [ar,br,eq]
     _ = B := sdiff_union_inter B U
 
+theorem trace_add_internal_member
+    (F : Finset (Finset V)) (T R P S : Finset V)
+    (p : P∈pointTraceFamily F T R) (sf : S∈F) (st : S⊆T)
+    (cl : ∀ A∈F,∀ B∈F,A∪B∈F) :
+    P∪S∈pointTraceFamily F T R := by
+  obtain ⟨A,a,ae⟩ := mem_image.mp p
+  obtain ⟨aF,ar⟩ := mem_filter.mp a
+  refine mem_image.mpr ⟨A∪S,mem_filter.mpr ⟨cl A aF S sf,?_⟩,?_⟩
+  · rw [←ar]
+    ext x
+    simp only [mem_sdiff,mem_union]
+    have h : x∈S→x∈T := fun xS => st xS
+    tauto
+  · rw [←ae]
+    ext x
+    simp only [mem_inter,mem_union]
+    have h : x∈S→x∈T := fun xS => st xS
+    tauto
+
 /-- At a chosen point in the anchor, the exact fiber contribution is
 its cardinality-weighted trace score plus the exterior size times its
 ordinary membership balance on the traces. -/

@@ -81,6 +81,9 @@ remain available as separate structural results.
   [The transport theorem](CardinalityElevenOverlapTransport.lean) sends
   the two triples and that disjoint five-set to masks 7, 25, and 992,
   reducing the arbitrary-label case to one conditional certificate.
+  The [full-coatom dispatch](CardinalityElevenNoSingleOverlapTransport.lean)
+  handles the relabeling for this case and for an isolated member triple.
+  The two remaining numerical roots still need a full Lean replay.
   The normalized [branch with a disjoint triple](CardinalityElevenOverlapDisjointTriple.lean)
   is checked. The [branch with neither a disjoint triple nor a disjoint
   quartet](CardinalityElevenOverlapOnlyFivesSound.lean) is also checked.
@@ -108,6 +111,9 @@ the ten-point inequality as a premise.
   must have at least `⌈(27 + d(d+4))/(5d)⌉` nonempty proper members
   entirely in the outside set. The bound assumes no nonempty member
   has size below three, since those cases already have a witness.
+  A [rank-sensitive bound](CardinalityOverlapCoatomRankTradeoff.lean)
+  separates the contribution of proper disjoint members of size `d−1`
+  from the smaller ones.
 
 The [generic finite coatom atlas](CardinalityFiniteCoatomAtlas.lean) makes
 the profile reduction available at any finite order. The tables above still

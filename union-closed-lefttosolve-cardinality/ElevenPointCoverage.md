@@ -118,6 +118,12 @@ the ten-point inequality as a premise.
   five anchor coatoms are present, each selected outside coatom still
   contributes `d+4` to the same 22-unit baseline.
 
+- [Triple systems without one-point intersections](TripleIntersectionStructure.md):
+  in any order, the three-element members partition into isolated triples,
+  four-point blocks, or books whose pages share a pair. The number of
+  triples is at most the number of points they use. If equal, the
+  blocks are complete and have four points each.
+
 The [generic finite coatom atlas](CardinalityFiniteCoatomAtlas.lean) makes
 the profile reduction available at any finite order. The tables above still
 apply only at the displayed orders.

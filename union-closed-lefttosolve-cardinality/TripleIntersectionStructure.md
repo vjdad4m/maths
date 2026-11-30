@@ -1,0 +1,29 @@
+# Triple systems without one-point intersections
+
+Let H be a finite family of three-point sets such that no two members
+have intersection of size one. There is no restriction on the size of
+the ground set, and H need not come from a union-closed family.
+
+For a pair abc, abd sharing two points, any triple is either disjoint
+from abcd, contains the pair ab, or equals acd or bcd. If either of
+the last two triples occurs, every member meeting abcd is contained
+there. Otherwise the triples containing ab form a book; every other
+triple is disjoint from the points of that book.
+
+[The Lean classification](CardinalityTripleIntersectionStructure.lean)
+uses this to place each member in a separating block: an isolated
+triple, a four-point block, or a book whose triples contain a common
+two-point core. It also applies to the three-point layer of a family
+that contains sets of other sizes.
+
+[The exact counting and equality result](CardinalityTripleIntersectionExtremal.lean)
+says that H has no more members than points in its union. A book has
+at most one page per point outside the shared pair. In an equality
+case each triple belongs to a complete four-point block, with all
+four of its triples present and every other member disjoint from it.
+Disjoint complete four-point blocks attain equality.
+
+This is a structural result for arbitrary finite size, not a proof
+of the full cardinality-weighted union-closed conjecture. In that
+application it constrains the entire triple layer only when no pair
+of member triples has one-point intersection.

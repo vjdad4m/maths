@@ -25,3 +25,37 @@ verified for all local inputs at its gates and then embedded
 into a generating system of any order. The embedding preserves
 both terms. See `CardinalityLocalModuleTransfer.lean` and
 `CardinalityLocalModuleRelabel.lean`.
+
+**Three-generator private triangle.** Take six distinct points,
+three gates \(x_0,x_1,x_2\) and three private points
+\(p_{01},p_{12},p_{20}\). Suppose the generating system contains
+\[
+ \{x_0,p_{01},p_{20}\},\quad
+ \{x_1,p_{01},p_{12}\},\quad
+ \{x_2,p_{12},p_{20}\},
+\]
+and no other generator uses any private point. Then one of the
+three private points is a weighted witness, irrespective of how the
+other generators use the gates. In the dual cubic graph of a
+2-regular system of triples, this closes any simple triangle with
+three distinct outgoing edges.
+
+The local counting proof works for *any* input family \(J\) of gate
+traces, not just union-closed inputs. Write \(j=|J|\). The layer with
+zero private points is exactly \(J\). Each of the three distinct
+two-private-point layers has at least \(\lceil j/2\rceil\) members:
+adding the corresponding gate identifies at most two inputs. The
+layer with all three private points has at least
+\(\lfloor j/2\rfloor\) members, and contains the complete six-point
+trace if \(J\) is nonempty. If \(j\ge5\), each of the three two-gate
+traces can be reached using an input that avoids the omitted gate.
+For \(2\le j\le4\), at least one such trace is enough.
+These bounds pay both the ordinary and intrinsic weighted aggregate
+on the private points. The exterior-transfer theorem then permits
+arbitrary exterior sizes.
+
+`CardinalityTriangleModuleKernel.lean` checks the local argument,
+and `CardinalityTriangleModule.lean` transfers it to any ambient
+ground set. Only the eight unions of the three internal generators
+and their immediate configurations are fixed: no ambient family or
+ground-set enumeration is used.

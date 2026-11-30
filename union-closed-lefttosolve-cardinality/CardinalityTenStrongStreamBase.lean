@@ -1,0 +1,12 @@
+import CardinalityFiniteStrongProofTree
+import CardinalityTenStrongChunks
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxHeartbeats 0
+set_option maxRecDepth 55000
+
+def strongStreamShape : NineMask.OmissionShape := List.replicate 10 (1,0)
+def strongStreamMask : ℕ := 179769313486231590772930519078902473361797697894230657273430081157732675805499410614616176613472387041631651377316131909201055450008058681952814148703949788728585874805914861638660020088538671540387114305783782208825149805110901540142510109696049894570912870324265254324487064220424486940935297256216758642817
+theorem strongStreamMask_checked : LPSlotsChecked strongStreamShape strongStreamMask := by decide +kernel
+
+end UnionClosedBoundary.FiniteMask

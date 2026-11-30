@@ -1,0 +1,133 @@
+import CardinalitySmall
+
+namespace UnionClosedBoundary
+open Finset
+variable {V : Type*} [DecidableEq V]
+
+/-- A pair of points with enough credit in each trace fiber.
+A member meeting the anchor must meet the distinguished pair. Only
+the traces meeting exactly one of the pair can then cost one unit. -/
+theorem score_pair_of_trace_capacity
+    (F : Finset (Finset V)) (K : Finset V) (x y : V) (xy : x≠y)
+    (fx : x∈K) (fy : y∈K) (top : K∈F)
+    (hu : ∀ A∈F,∀ B∈F,A∪B∈F)
+    (guard : ∀ A∈F,(A∩K).Nonempty → x∈A ∨ y∈A)
+    (patterns : Finset (Finset V))
+    (mixed : ∀ A∈F, (x∈A ∧ y∉A) ∨ (y∈A ∧ x∉A) → A∩K∈patterns)
+    (capacity : patterns.card≤2*(K.card-1)) :
+    0≤score F x+score F y := by
+  classical
+  let out (A : Finset V) := A\K
+  let W (A : Finset V) := contribution x A + contribution y A
+  have k2 : 2≤K.card := by
+    have h : ({x,y}:Finset V)⊆K := by
+      intro a ah
+      simp only [mem_insert,mem_singleton] at ah
+      rcases ah with rfl|rfl
+      · exact fx
+      · exact fy
+    simpa [xy] using card_le_card h
+  have split_out (A : Finset V) (v : V) : v∈A ↔ v∈out A ∨ (v∈K ∧ v∈A) := by
+    simp only [out,mem_sdiff]
+    tauto
+  have slice (R : Finset V) (rIm : R∈F.image out) :
+      0≤∑ A∈F.filter (fun A => out A=R),W A := by
+    let G := F.filter (fun A => out A=R)
+    let T := insert R G
+    let B := R∪K
+    obtain ⟨Q,qF,rfl⟩ := mem_image.mp rIm
+    have nox : x∉out Q := fun m => (mem_sdiff.mp m).2 fx
+    have noy : y∉out Q := fun m => (mem_sdiff.mp m).2 fy
+    have nB : B≠out Q := fun e => nox (e ▸ (mem_union_right _ fx : x∈B))
+    have bEq : B=Q∪K := by
+      ext w
+      simp only [B,mem_union,out,mem_sdiff]
+      tauto
+    have bf : B∈G := by
+      refine mem_filter.mpr ⟨bEq ▸ hu Q qF K top,?_⟩
+      ext w
+      simp only [out,B,mem_sdiff,mem_union]
+      tauto
+    have bT : B∈T := mem_insert_of_mem bf
+    have rRemove : out Q∈T.erase B := mem_erase.mpr ⟨nB.symm,mem_insert_self ..⟩
+    have both_disj : Disjoint (out Q) K :=
+      Finset.disjoint_left.mpr (fun _ w h => (mem_sdiff.mp w).2 h)
+    have bcard : B.card=(out Q).card+K.card := by rw [show B=out Q∪K from rfl,card_union_of_disjoint both_disj]
+    have topW : W B=2*((out Q).card:ℤ)+2*(K.card:ℤ) := by
+      simp [W,contribution,bcard,show x∈B from mem_union_right _ fx,show y∈B from mem_union_right _ fy]
+      omega
+    have noneW : W (out Q)= -2*((out Q).card:ℤ)-2 := by
+      simp [W,contribution,nox,noy]
+      omega
+    let P := (T.erase B).erase (out Q)
+    let M := P.filter (fun A => (x∈A ∧ y∉A) ∨ (y∈A ∧ x∉A))
+    have facts (A : Finset V) (aP : A∈P) : A∈F ∧ out A=out Q ∧ A≠out Q := by
+      obtain ⟨ne,m⟩ := mem_erase.mp aP
+      have aT : A∈T := (mem_erase.mp m).2
+      have aG : A∈G := (mem_insert.mp aT).resolve_left ne
+      exact ⟨(mem_filter.mp aG).1,(mem_filter.mp aG).2,ne⟩
+    have both_or (A : Finset V) (aP : A∈P) : x∈A ∨ y∈A := by
+      by_contra! h
+      obtain ⟨aF,e,ne⟩ := facts A aP
+      apply ne
+      ext v
+      rw [←e]
+      simp only [out,mem_sdiff]
+      refine ⟨fun av => ⟨av,?_⟩,And.left⟩
+      intro vK
+      exact (guard A aF ⟨v,mem_inter.mpr ⟨av,vK⟩⟩).elim h.1 h.2
+    have msub : M.image (fun A => A∩K)⊆patterns := by
+      intro D Dm
+      obtain ⟨A,aM,rfl⟩ := mem_image.mp Dm
+      obtain ⟨aP,m⟩ := mem_filter.mp aM
+      exact mixed A (facts A aP).1 m
+    have cardM : M.card≤2*(K.card-1) := by
+      have extK (A : Finset V) (aM : A∈M) : A=out Q∪(A∩K) := by
+        have e := (facts A (mem_filter.mp aM).1).2.1
+        ext v
+        rw [split_out A v,e,mem_union,mem_inter]
+        tauto
+      have inj : Set.InjOn (fun A : Finset V => A∩K) M := by
+        intro A a B b e
+        exact (extK A a).trans ((congrArg ((out Q)∪·) e).trans (extK B b).symm)
+      have c := card_le_card msub
+      rw [card_image_of_injOn inj] at c
+      exact c.trans capacity
+    have sumRest : -2*((K.card:ℤ)-1)≤∑ A∈P,W A := by
+      have lower : (∑ A∈P,if ((x∈A ∧ y∉A) ∨ (y∈A ∧ x∉A)) then (-1:ℤ) else 0)≤
+          ∑ A∈P,W A := by
+        apply sum_le_sum
+        intro A aP
+        rcases both_or A aP with xx|yy
+        · by_cases yy : y∈A
+          · simp [W,contribution,xx,yy]
+          · simp [W,contribution,xx,yy]; omega
+        · by_cases xx : x∈A
+          · simp [W,contribution,xx,yy]
+          · simp [W,contribution,xx,yy]; omega
+      rw [←sum_filter] at lower
+      have const : (∑ _∈M,(-1:ℤ))=-(M.card:ℤ) := by simp
+      change (∑ _∈M,(-1:ℤ))≤_ at lower
+      rw [const] at lower
+      have capInt : (M.card:ℤ)≤2*((K.card:ℤ)-1) := by
+        have le : (M.card:ℤ)≤((2*(K.card-1):ℕ):ℤ) := by exact_mod_cast cardM
+        simpa only [Nat.cast_mul,Nat.cast_ofNat,Nat.cast_sub (show 1≤K.card by omega),
+          Nat.cast_one] using le
+      exact (show -2*((K.card:ℤ)-1)≤-(M.card:ℤ) by omega).trans lower
+    have nT : 0≤∑ A∈T,W A := by
+      rw [←sum_erase_add _ _ bT,←sum_erase_add _ _ rRemove,topW,noneW]
+      change 0≤((∑ A∈P,W A)+_)+_
+      omega
+    change 0≤∑ A∈G,W A
+    by_cases hh : out Q∈G
+    · rwa [show T=G from insert_eq_of_mem hh] at nT
+    · rw [show T=insert (out Q) G from rfl,sum_insert hh,noneW] at nT
+      omega
+  unfold score
+  rw [←sum_add_distrib]
+  change 0≤∑ A∈F,W A
+  rw [←sum_fiberwise_of_maps_to (t:=F.image out) (fun A aF => mem_image_of_mem _ aF) W]
+  exact sum_nonneg slice
+
+#print axioms score_pair_of_trace_capacity
+end UnionClosedBoundary

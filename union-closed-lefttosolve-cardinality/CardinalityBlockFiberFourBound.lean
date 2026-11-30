@@ -21,8 +21,8 @@ private theorem fourFiberForm_ray (c r a : ℕ) :
   cases a.testBit 0
   all_goals (simp; try ring)
 
-/-- Four blocks of sizes (c,1,1,1). If (cge2) and
-(2r+1le c), every full-pattern union-closed fiber has a
+/-- Four blocks of sizes c, 1, 1, 1. If c ≥ 2 and
+2r + 1 ≤ c, every full-pattern union-closed fiber has a
 nonnegative sum of the four representative scores. -/
 theorem blockFiber_four_long (c r : ℕ) (c2 : 2≤c) (bound : 2*r+1≤c)
     (H : Finset (Finset (Fin 4))) (top : (univ : Finset (Fin 4))∈H)

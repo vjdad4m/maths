@@ -4,9 +4,9 @@ namespace UnionClosedBoundary
 open Finset
 variable {V : Type*} [DecidableEq V]
 
-/-- Let one block have size (cge2), and let the other three
+/-- Let one block have size c ≥ 2, and let the other three
 blocks each be singletons. If their union belongs to the family
-and at most (lfloor(c-1)/2floor) points lie outside it, the
+and at most ⌊(c − 1) / 2⌋ points lie outside it, the
 cardinality-weighted inequality holds. The size of the whole
 ground set need not be bounded by a constant. -/
 theorem cardinalityWeighted_four_block_anchor

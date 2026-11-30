@@ -48,7 +48,7 @@ theorem anchor_mem_pointTraceFamily
   · rw [trace_union_sdiff,eq,sdiff_self]; simp
   · exact inter_eq_right.mpr subset_union_right
 
-private theorem trace_inj_on_fiber
+theorem trace_inj_on_fiber
     (F : Finset (Finset V)) (U R : Finset V) :
     Set.InjOn (fun A : Finset V => A∩U) (↑(outsideFiber F U R) : Set (Finset V)) := by
   intro A a B b eq

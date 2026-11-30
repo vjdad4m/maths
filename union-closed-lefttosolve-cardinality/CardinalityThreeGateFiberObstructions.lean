@@ -10,7 +10,7 @@ variable {V : Type*} [DecidableEq V]
 def framedGateScore (G : Finset V) (r : ℕ) (P : Finset V) : ℤ :=
   memberBlockScore G P + (r:ℤ)*gateImbalance G P
 
-private theorem union_of_available_singletons (H : Finset (Finset V))
+theorem union_of_available_singletons (H : Finset (Finset V))
     (cl : ∀ A∈H,∀ B∈H,A∪B∈H) (P : Finset V) (pn : P.Nonempty)
     (single : ∀ x∈P, ({x}:Finset V)∈H) : P∈H := by
   classical

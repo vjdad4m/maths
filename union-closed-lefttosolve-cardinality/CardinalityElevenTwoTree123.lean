@@ -1,0 +1,17 @@
+import CardinalityElevenTwoTree123Data
+import CardinalityElevenTwoTree123Orbit1
+import CardinalityElevenTwoTree123Orbit2
+import CardinalityElevenTwoTree123Leaf3
+import CardinalityElevenTwoTree123Leaf4
+import CardinalityElevenTwoTree123Leaf5
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenTwoNode123_2 : ShapeUnsat 11 elevenTwoShape123 elevenTwoFix123_2 := .orbit 28 elevenTwoWires123_2 elevenTwoOrbitOK123_2 elevenTwoNode123_3 elevenTwoNode123_4
+private def elevenTwoNode123_1 : ShapeUnsat 11 elevenTwoShape123 elevenTwoFix123_1 := .orbit 1036 elevenTwoWires123_1 elevenTwoOrbitOK123_1 elevenTwoNode123_2 elevenTwoNode123_5
+
+def elevenTwoProof123 : ShapeUnsat 11 elevenTwoShape123 [] := elevenTwoNode123_1
+
+end UnionClosedBoundary.FiniteMask

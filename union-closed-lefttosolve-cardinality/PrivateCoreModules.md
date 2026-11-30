@@ -118,3 +118,20 @@ a nonnegative number. The proof allows arbitrary size of both the
 core and the petal set.
 
 See `CardinalitySunflowerCore.lean` and `CardinalitySunflowerPayment.lean`.
+
+**Indivisible petals of arbitrary sizes.** The same private-core result
+holds when the petals are disjoint nonempty blocks of possibly
+different sizes, provided each generator either contains a given
+block in full or avoids it. The family-level theorem needs this
+all-or-nothing property on its members. The core and petal blocks can
+be larger than any fixed rank bound.
+
+Charge a core-absent trace once for each missing point, adding that
+point's entire block instead of the point alone. A receiving trace and
+a charged point recover the source by subtracting the block. An
+extension grows by at least one point, so the same score budget pays
+all received charges. For the ordinary imbalance, adding a missing
+block injects absence into presence for each of its points.
+
+See `CardinalityTiedPetalPayment.lean` and
+`CardinalityTiedPetalSunflower.lean`.

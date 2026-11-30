@@ -62,3 +62,18 @@ is in `CardinalityStableMaskLift.lean` and
 `CardinalityWeightedModuleTrace.lean`. The files
 `CardinalityVaughan{Triangle,Chain,Star,Fork,Sunflower}*.lean`
 contain the shape-specific certificates.
+
+## Necessary features of an unrestricted counterexample
+
+Any counterexample has a member of size at least four that is not a
+union of its members of size at most three (even after adjoining the
+empty set). In addition, every point is in at most two three-element
+members, so three times the number of such members is at most twice
+the size of their union. Three pairwise singly intersecting triples
+with empty common intersection are impossible as well.
+See `CardinalityRankThreeResidual.lean` and
+`CardinalityTripleMemberObstructions.lean`.
+
+At higher rank, [complete local layers](CompleteRankLayers.md) and
+[indivisible private sunflower petals](PrivateCoreModules.md) give
+separate arbitrary-order forcing criteria.

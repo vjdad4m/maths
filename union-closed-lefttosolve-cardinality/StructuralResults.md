@@ -26,6 +26,7 @@ size. They are separate from [eleven-point coverage](ElevenPointCoverage.md).
 | [Eight four-sets on six coordinates](RankFourDense.md) | Eight members force a weighted witness, at arbitrary order and with an arbitrary tied-block version. |
 | [Private cliques at arbitrary rank](PrivateClique.md) | Any number of clique generators from four onwards, with one gate per generator and private shared edges, force a weighted witness. Arbitrary tied block sizes are allowed. |
 | [Private complete bipartite modules](PrivateBipartite.md) | Both parts may have arbitrary sizes of at least four. The private edge configuration forces a weighted witness and transfers to arbitrary tied blocks. |
+| [Private complete multipartite modules](PrivateMultipartite.md) | Outputs the same witness theorem for any number of parts of size at least four, using a new product rank comparison. |
 | [Private dense graphs](PrivateDenseGraphs.md) | A private graph on at least 48 vertices with 95% of edges and minimum degree at least twice the floor of n/3 is forcing, also for unequal tied blocks. |
 | [Binary affine planes](AffinePlanes.md) | All 14 planes of the three-dimensional binary affine space force a weighted witness at every ambient order, including arbitrary tied sizes. |
 

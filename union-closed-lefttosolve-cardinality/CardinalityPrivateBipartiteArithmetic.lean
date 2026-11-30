@@ -17,7 +17,7 @@ def bipAffineLower (a b s t : ℕ) : ℤ :=
 def bipReferenceSum (a b : ℕ) (w : ℕ→ℕ→ℤ) : ℤ :=
   ∑ s∈range a,∑ t∈range b,cliqueRankMass a s*cliqueRankMass b t*w s t
 
-private theorem bip_side_mass (n : ℕ) :
+theorem bip_side_mass (n : ℕ) :
     (∑ s∈range n,cliqueRankMass n s)=(3:ℤ)^n-1 := by
   have full : (∑ s∈range (n+1),cliqueRankMass n s)=(3:ℤ)^n := by
     simpa only [cliqueRankMass,one_pow,one_mul,show (1:ℤ)+2=3 by decide] using
@@ -26,7 +26,7 @@ private theorem bip_side_mass (n : ℕ) :
   have z : cliqueRankMass n n = 1 := by simp [cliqueRankMass]
   omega
 
-private theorem bip_side_first_moment (n : ℕ) (pos : 0<n) :
+theorem bip_side_first_moment (n : ℕ) (pos : 0<n) :
     (∑ s∈range n,cliqueRankMass n s*((n-s:ℕ):ℤ))=2*(n:ℤ)*(3:ℤ)^(n-1) := by
   have past : (∑ s∈range n,cliqueRankMass (n-1) s)=(3:ℤ)^(n-1) := by
     have z := (add_pow (1:ℤ) 2 (n-1)).symm

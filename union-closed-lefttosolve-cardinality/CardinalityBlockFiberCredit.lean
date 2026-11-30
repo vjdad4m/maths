@@ -15,7 +15,7 @@ private theorem anchorTag_union {n : ℕ} (p : Fin n → V) (A B : Finset V) :
 /-- Transport a lower bound from each fiber, charging only members
 disjoint from the anchor. The parameter `cost` may use the complete
 outside footprint, not just its cardinality. -/
-theorem sum_score_blocks_add_disjoint_credit
+theorem sum_score_blocks_add_disjoint_credit_with_traces
     {n : ℕ} (F : Finset (Finset V))
     (blocks : Fin n → Finset V) (p : Fin n → V)
     (representative : ∀ i, p i∈blocks i)
@@ -24,8 +24,12 @@ theorem sum_score_blocks_add_disjoint_credit
     (anchor : (univ.biUnion blocks)∈F) (hu : ∀ A∈F,∀ B∈F,A∪B∈F)
     (cost : Finset V → ℤ)
     (fiberBound : ∀ R : Finset V, ∀ H : Finset (Finset (Fin n)),
+      Disjoint R (univ.biUnion blocks) →
       (univ : Finset (Fin n))∈H →
       (∀ A∈H,∀ B∈H,A∪B∈H) →
+      (∀ A∈F,A \ (univ.biUnion blocks)=R →
+        (univ.filter (fun i => p i∈A))∈H) →
+      (∀ Q : Finset (Fin n), Q∈H ↔ R∪Q.biUnion blocks∈F) →
       -(if (∅ : Finset (Fin n))∈H then cost R else 0) ≤
       ∑ Q∈H, blockFiberWeight (fun i => (blocks i).card) R.card Q) :
     0≤(∑ i : Fin n,score F (p i))+
@@ -98,6 +102,41 @@ theorem sum_score_blocks_add_disjoint_credit
       refine mem_image.mpr ⟨A∪B,mem_filter.mpr ⟨hu A (W A aG).1 B (W B bG).1,?_⟩,
         anchorTag_union p A B⟩
       rw [outUnion,(W A aG).2,(W B bG).2,union_self]
+    have disj : Disjoint R K := by
+      rw [←bR]
+      exact Finset.disjoint_left.mpr (fun _ x xK => (mem_sdiff.mp x).2 xK)
+    have encode (A : Finset V) (aF : A∈F) (out_eq : outside A=R) :
+        anchorTag p A∈H := mem_image.mpr ⟨A,mem_filter.mpr ⟨aF,out_eq⟩,rfl⟩
+    have decode (Q : Finset (Fin n)) : Q∈H ↔ R∪Q.biUnion blocks∈F := by
+      constructor
+      · intro qH
+        obtain ⟨A,aG,e⟩ := mem_image.mp qH
+        have ar := decomp A (W A aG).1
+        rw [(W A aG).2,e] at ar
+        exact ar ▸ (W A aG).1
+      · intro qF
+        let A := R∪Q.biUnion blocks
+        have o : outside A=R := by
+          ext x
+          simp only [outside,A,mem_sdiff,mem_union,mem_biUnion]
+          constructor
+          · rintro ⟨xR|⟨i,_,xi⟩,xK⟩
+            · exact xR
+            · exact (xK (blockSub i xi)).elim
+          · intro xR
+            exact ⟨Or.inl xR,fun xK => Finset.disjoint_left.mp disj xR xK⟩
+        have t : anchorTag p A=Q := by
+          ext i
+          simp only [anchorTag,mem_filter,mem_univ,true_and,A,mem_union,mem_biUnion]
+          constructor
+          · rintro (pR|⟨j,jQ,pj⟩)
+            · exact (Finset.disjoint_left.mp disj pR (blockSub i (representative i))).elim
+            · by_cases e : i=j
+              · rwa [e]
+              · exact (Finset.disjoint_left.mp (pair i j e) (representative i) pj).elim
+          · intro iQ
+            exact Or.inr ⟨i,iQ,representative i⟩
+        exact t ▸ encode A qF o
     have empty : (∅ : Finset (Fin n))∈H ↔ R∈F := by
       constructor
       · intro h
@@ -107,9 +146,6 @@ theorem sum_score_blocks_add_disjoint_credit
           simp
         exact ar ▸ (W A aG).1
       · intro rF
-        have disj : Disjoint R K := by
-          rw [←bR]
-          exact Finset.disjoint_left.mpr (fun _ x xK => (mem_sdiff.mp x).2 xK)
         refine mem_image.mpr ⟨R,mem_filter.mpr ⟨rF,?_⟩,?_⟩
         · ext x
           exact ⟨fun a => (mem_sdiff.mp a).1,fun a => mem_sdiff.mpr
@@ -128,7 +164,7 @@ theorem sum_score_blocks_add_disjoint_credit
       rw [weight_eq A (W A aG).1,(W A aG).2]
     rw [sum_eq]
     simp only [←empty]
-    exact fiberBound R H un cl
+    exact fiberBound R H disj un cl encode decode
   have lower := sum_le_sum (s:=F.image outside) (fun R rR => slice R rR)
   rw [sum_fiberwise_of_maps_to (t:=F.image outside) (fun A aF => mem_image_of_mem _ aF) weight,
     sum_neg_distrib,←sum_filter] at lower
@@ -152,5 +188,27 @@ theorem sum_score_blocks_add_disjoint_credit
   change 0≤(∑ A∈F,weight A)+∑ A∈F.filter (fun A => Disjoint A K),cost A
   omega
 
+/-- Transport a lower bound from each fiber, charging only members
+disjoint from the anchor. The parameter `cost` may use the complete
+outside footprint, not just its cardinality. -/
+theorem sum_score_blocks_add_disjoint_credit
+    {n : ℕ} (F : Finset (Finset V))
+    (blocks : Fin n → Finset V) (p : Fin n → V)
+    (representative : ∀ i, p i∈blocks i)
+    (pair : ∀ i j, i≠j → Disjoint (blocks i) (blocks j))
+    (tied : ∀ A∈F, ∀ i, ∀ x∈blocks i, x∈A ↔ p i∈A)
+    (anchor : (univ.biUnion blocks)∈F) (hu : ∀ A∈F,∀ B∈F,A∪B∈F)
+    (cost : Finset V → ℤ)
+    (fiberBound : ∀ R : Finset V, ∀ H : Finset (Finset (Fin n)),
+      (univ : Finset (Fin n))∈H →
+      (∀ A∈H,∀ B∈H,A∪B∈H) →
+      -(if (∅ : Finset (Fin n))∈H then cost R else 0) ≤
+      ∑ Q∈H, blockFiberWeight (fun i => (blocks i).card) R.card Q) :
+    0≤(∑ i : Fin n,score F (p i))+
+      ∑ A∈F.filter (fun A => Disjoint A (univ.biUnion blocks)),cost A := by
+  exact sum_score_blocks_add_disjoint_credit_with_traces F blocks p representative pair tied
+    anchor hu cost (fun R H _ top cl _ _ => fiberBound R H top cl)
+
+#print axioms sum_score_blocks_add_disjoint_credit_with_traces
 #print axioms sum_score_blocks_add_disjoint_credit
 end UnionClosedBoundary

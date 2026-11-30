@@ -10,7 +10,7 @@ and recomputes the integer inequality without floating-point arithmetic.
 Relabeling branches use transpositions that preserve the omission shape
 and already fixed masks. The raw numerical gap is not used as evidence.
 
-Example for the largest remaining six-ten-set shape on eleven points:
+Example for the largest six-ten-set shape on eleven points:
 
 ```sh
 python3 search_certificates.py 11 6 13 ./cert-six
@@ -35,10 +35,30 @@ atomic subtree files so the same search can reuse completed subtrees.
 
 For dense profiles, `--mode dense` adds verified uniform-layer (Erdős–Ko–Rado)
 constraints, and `--mode guarded` also adds the triple-escape constraints. Supply
-the same mode to the emitter. The corresponding Lean checker verifies both kinds
-of rows. The optional `--present` and `--absent` flags start from a fixed-mask
+the same mode to the emitter. In `--mode credit`, an admitted triple
+has a checked lower bound on the weight of its disjoint members.
+`--mode conditioned` also uses signed score inequalities, but only
+when the anchor is already fixed present. `--mode overlap` currently
+requires eleven points and all coatoms. Once masks 7 and 25 are known
+present, it adds the verified five-point overlap inequalities, including
+the 82-unit outside-fiber credit. The exact verifier and Lean legality
+checks reject rows without their declared prerequisites. The optional `--present` and `--absent` flags start from a fixed-mask
 subproblem: its emitted root is a conditional tree, not a complete profile proof.
 
 The root generated for one profile proves only that profile. Combining
 several roots into an eleven-point theorem additionally needs a checked
 omission-shape coverage argument.
+
+
+For a twelve-point pairwise certificate, use the desired width in
+the search and the explicit width in both subsequent commands:
+
+```sh
+python3 search_certificates.py 12 8 3 ./cert-twelve
+python3 verify_candidate.py ./cert-twelve/complete.json --points 12
+python3 emit_certificates.py ./cert-twelve/complete.json CardinalityTwelveReplay --points 12
+```
+
+Twelve-bit slot audits are emitted as sixteen separate 256-mask
+checks so the kernel need not materialize the entire audit at once.
+See [TwelvePointCoverage.md](TwelvePointCoverage.md) for the checked frontier.

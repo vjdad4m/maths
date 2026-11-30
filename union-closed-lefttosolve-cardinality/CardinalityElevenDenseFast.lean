@@ -31,6 +31,9 @@ private def elevenDenseCutTerms {n : ℕ} (p : ℕ × DenseLPRow n) : List (ℕ�
       [(u,(p.1:ℤ) * ((((rank n u-1).choose (r-1)):ℤ)-(C.length:ℤ)))]
   | .guard i j k => tripleGuardTerms i j k p.1
   | .credit i j k => tripleCreditTerms i j k p.1
+  | .triple i j k => (List.range (2^n)).map (fun a => (a,(p.1:ℤ)*tripleFixedCoeff i j k a))
+  | .overlap5 => (List.range (2^n)).map (fun a => (a,(p.1:ℤ)*overlapFiveCoeff a))
+  | .overlapBonus => (List.range (2^n)).map (fun a => (a,(p.1:ℤ)*overlapFiveBonusCoeff a))
 
 private def elevenDenseCuts {n : ℕ} (L : DenseLPCombo n) : List (ℕ×ℤ) :=
   L.flatMap elevenDenseCutTerms
@@ -38,7 +41,7 @@ private def elevenDenseCuts {n : ℕ} (L : DenseLPCombo n) : List (ℕ×ℤ) :=
 def fastDenseNodup {n : ℕ} : DenseLPRow n → Prop
   | .core r => fastStrongNodup r
   | .ekr _ _ C => C.Nodup
-  | .guard .. | .credit .. => True
+  | .guard .. | .credit .. | .triple .. | .overlap5 | .overlapBonus => True
 
 instance {n : ℕ} (r : DenseLPRow n) : Decidable (fastDenseNodup r) := by
   cases r <;> unfold fastDenseNodup <;> infer_instance
@@ -138,6 +141,33 @@ private theorem dense_sparse_decomp {n : ℕ} (L : DenseLPCombo n)
     | credit i j k =>
       simp only [denseCoeff,elevenDenseBase,elevenDenseCutTerms]
       rw [credit_term_eval i j k (w:ℤ) a bound]
+      ring
+    | triple i j k =>
+      simp only [denseCoeff,elevenDenseBase,elevenDenseCutTerms,List.map_map]
+      rw [←List.sum_toFinset _ List.nodup_range]
+      change (w:ℤ)*tripleFixedCoeff i j k a + _ =
+        _ + ((∑ b∈(List.range (2^n)).toFinset,
+          if b=a then (w:ℤ)*tripleFixedCoeff i j k b else 0) + _)
+      have aIn : a∈(List.range (2^n)).toFinset := List.mem_toFinset.mpr (List.mem_range.mpr bound)
+      rw [sum_ite_eq',if_pos aIn]
+      ring
+    | overlap5 =>
+      simp only [denseCoeff,elevenDenseBase,elevenDenseCutTerms,List.map_map]
+      rw [←List.sum_toFinset _ List.nodup_range]
+      change (w:ℤ)*overlapFiveCoeff a + _ =
+        _ + ((∑ b∈(List.range (2^n)).toFinset,
+          if b=a then (w:ℤ)*overlapFiveCoeff b else 0) + _)
+      have aIn : a∈(List.range (2^n)).toFinset := List.mem_toFinset.mpr (List.mem_range.mpr bound)
+      rw [sum_ite_eq',if_pos aIn]
+      ring
+    | overlapBonus =>
+      simp only [denseCoeff,elevenDenseBase,elevenDenseCutTerms,List.map_map]
+      rw [←List.sum_toFinset _ List.nodup_range]
+      change (w:ℤ)*overlapFiveBonusCoeff a + _ =
+        _ + ((∑ b∈(List.range (2^n)).toFinset,
+          if b=a then (w:ℤ)*overlapFiveBonusCoeff b else 0) + _)
+      have aIn : a∈(List.range (2^n)).toFinset := List.mem_toFinset.mpr (List.mem_range.mpr bound)
+      rw [sum_ite_eq',if_pos aIn]
       ring
 
 /-- Fast arithmetic replay of ordinary rows, common-union clique rows,

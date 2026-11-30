@@ -1,6 +1,7 @@
 import CardinalityFiniteLPEKR
 import CardinalityFiniteLPStrong
-import CardinalityFiniteLPTripleCredit
+import CardinalityFiniteLPFixedTriple
+import CardinalityElevenLPOverlapBonus
 
 namespace UnionClosedBoundary.FiniteMask
 open Finset
@@ -15,13 +16,27 @@ inductive DenseLPRow (n : ℕ)
   | ekr (u r : ℕ) (C : List ℕ)
   | guard (i j k : Fin n)
   | credit (i j k : Fin n)
+  | triple (i j k : Fin n)
+  | overlap5
+  | overlapBonus
   deriving Repr
+
+def overlapRowLegal (H : List ℕ) (S : List (ℕ×Bool)) : Prop :=
+  (7∈H ∨ (7,true)∈S) ∧ (25∈H ∨ (25,true)∈S) ∧
+    (∀ i : Fin 11, coatomMask i∈H)
+
+instance (H : List ℕ) (S : List (ℕ×Bool)) : Decidable (overlapRowLegal H S) := by
+  unfold overlapRowLegal
+  infer_instance
 
 def denseLegal {n : ℕ} (H : List ℕ) (S : List (ℕ×Bool)) : DenseLPRow n → Prop
   | .core r => strongLegal H S r
   | .ekr u r C => u<2^n ∧ r≤rank n u/2 ∧
       (∀ a∈C, a<2^n ∧ a|||u=u ∧ rank n a+r=rank n u)
   | .guard i j k | .credit i j k => i≠j ∧ i≠k ∧ j≠k
+  | .triple i j k => i≠j ∧ i≠k ∧ j≠k ∧
+      (tripleAnchorMask i j k ∈ H ∨ (tripleAnchorMask i j k,true) ∈ S)
+  | .overlap5 | .overlapBonus => n=11 ∧ overlapRowLegal H S
 
 instance {n : ℕ} (H : List ℕ) (S : List (ℕ×Bool)) (r : DenseLPRow n) :
     Decidable (denseLegal H S r) := by
@@ -32,11 +47,15 @@ def denseCoeff {n : ℕ} : DenseLPRow n → ℕ → ℤ
   | .ekr u r C => commonEKRCoeff C.toFinset u ((rank n u-1).choose (r-1))
   | .guard i j k => tripleGuardCoeff i j k
   | .credit i j k => tripleCreditCoeff i j k
+  | .triple i j k => tripleFixedCoeff i j k
+  | .overlap5 => overlapFiveCoeff
+  | .overlapBonus => overlapFiveBonusCoeff
 
 def denseRhs {n : ℕ} : DenseLPRow n → ℤ
   | .core r => strongRhs r
   | .ekr u r _ => ((rank n u-1).choose (r-1):ℤ)
-  | .guard .. | .credit .. => 0
+  | .guard .. | .credit .. | .triple .. | .overlap5 => 0
+  | .overlapBonus => -82
 
 theorem denseLPRow_valid {n s H S} (M : ShapeLPModel n s H S)
     (r : DenseLPRow n) (h : denseLegal H S r) :
@@ -49,6 +68,19 @@ theorem denseLPRow_valid {n s H S} (M : ShapeLPModel n s H S)
     simpa using rest
   | guard i j k => exact lpTripleGuard_rowValid M i j k h.1 h.2.1 h.2.2
   | credit i j k => exact lpTripleCredit_rowValid M i j k h.1 h.2.1 h.2.2
+  | triple i j k => exact lpFixedTriple_rowValid M i j k h.1 h.2.1 h.2.2.1 h.2.2.2
+  | overlap5 =>
+    obtain ⟨eq,l,r,c⟩ := h
+    subst n
+    have one (a : ℕ) (inF : a∈H ∨ (a,true)∈S) : M.v a=1 :=
+      inF.elim (fun h => M.known _ h) (fun h => M.fixed _ true h)
+    exact lp_overlap_five_model M (one _ l) (one _ r) (fun i => M.known _ (c _))
+  | overlapBonus =>
+    obtain ⟨eq,l,r,c⟩ := h
+    subst n
+    have one (a : ℕ) (inF : a∈H ∨ (a,true)∈S) : M.v a=1 :=
+      inF.elim (fun h => M.known _ h) (fun h => M.fixed _ true h)
+    exact lp_overlap_bonus_model M (one _ l) (one _ r) (fun i => M.known _ (c i))
 
 abbrev DenseLPCombo (n : ℕ) := List (ℕ × DenseLPRow n)
 

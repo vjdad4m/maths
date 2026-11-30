@@ -88,7 +88,7 @@ class Board:
         self.cliques=[]
         self.clique_ids={}
         self.proper=[]
-        if self.mode in ("clique","dense","guarded","credit"):
+        if self.mode in ("clique","dense","guarded","credit","conditioned","overlap"):
             for a in self.B:
                 p=(a-1)&a if a else 0
                 layer=[]
@@ -98,7 +98,7 @@ class Board:
                     p=(p-1)&a
                 self.proper.append(layer)
         self.ekr=[]
-        if mode in ('dense','guarded','credit'):
+        if mode in ('dense','guarded','credit','conditioned','overlap'):
             for u,layer in enumerate(self.proper):
                 size=self.rank[u]
                 for r in range(2,size//2+1):
@@ -106,7 +106,7 @@ class Board:
                     cap=comb(size-1,r-1)
                     if len(C)>cap:self.ekr.append((u,r,cap,C))
         self.guards=[]
-        if mode in ('guarded','credit'):
+        if mode in ('guarded','credit','conditioned','overlap'):
             for k,t in enumerate(self.B):
                 if self.rank[k]!=3:continue
                 pts=[i for i in range(n) if t>>i&1]
@@ -116,12 +116,15 @@ class Board:
                     C=[a for a,u in enumerate(self.B) if u>>z&1 and not u&others]
                     self.guards.append((k,i,j,z,C))
         self.credits=[]
-        if mode=='credit':
+        if mode in ('credit','conditioned','overlap'):
             for k,t in enumerate(self.B):
                 if self.rank[k]!=3:continue
                 pts=[i for i in range(n) if t>>i&1]
                 C=[(a,1-self.rank[a]) for a,u in enumerate(self.B) if not u&t and self.rank[a]>1]
                 self.credits.append((k,*pts,C))
+        self.forced=[]
+        if mode in ('conditioned','overlap'):
+            self.forced=[(t,i,j,k) for t,i,j,k,_ in self.credits]
         row,col,val=[],[],[]
         for i,(u,r,cap,C) in enumerate(self.ekr):
             row.extend([i]*(len(C)+1))
@@ -135,9 +138,33 @@ class Board:
             row.extend([d]*(len(C)+1))
             col.extend([t,*(a for a,_ in C)])
             val.extend([3,*(w for _,w in C)])
+        for d,(t,i,j,k) in enumerate(self.forced,len(self.ekr)+len(self.guards)+len(self.credits)):
+            T=self.B[t]
+            row.extend([d]*self.V)
+            col.extend(range(self.V))
+            v=(-sc[i]-sc[j]-sc[k]-np.where((self.X&T)==0,np.maximum(np.asarray(self.rank,dtype=np.int64)-1,0),0)).tolist()
+            val.extend(v)
+        self.overlap_index=None
+        self.overlap_bonus_index=None
+        if mode=='overlap':
+            if n!=11 or 7 not in self.ids or 25 not in self.ids or any(
+                    2047^(1<<j) not in self.known for j in range(11)):
+                raise ValueError('the overlap bound is an eleven-bit normalized row')
+            self.overlap_index=len(self.ekr)+len(self.guards)+len(self.credits)+len(self.forced)
+            row.extend([self.overlap_index]*self.V)
+            col.extend(range(self.V))
+            val.extend((-sc[:5].sum(axis=0)-np.where(((self.X&31)==0)&(self.X!=2016),
+                4*np.asarray(self.rank,dtype=np.int64),0)).tolist())
+            self.overlap_bonus_index=self.overlap_index+1
+            row.extend([self.overlap_bonus_index]*self.V)
+            col.extend(range(self.V))
+            r=np.asarray(self.rank,dtype=np.int64)
+            val.extend((-sc[:5].sum(axis=0)-np.where(((self.X&31)==0)&(self.X!=2016),
+                4*r+np.where(r==5,10,0),0)).tolist())
+        extraN=2*int(self.overlap_index is not None)
         self.ekr_matrix=coo_matrix((np.array(val,dtype=np.int64),(row,col)),
-            shape=(len(self.ekr)+len(self.guards)+len(self.credits),self.V+1)).tocsr()
-        self.ekr_rhs=np.asarray([r for _,_,r,_ in self.ekr]+[0]*(len(self.guards)+len(self.credits)),dtype=np.int64)
+            shape=(len(self.ekr)+len(self.guards)+len(self.credits)+len(self.forced)+extraN,self.V+1)).tocsr()
+        self.ekr_rhs=np.asarray([r for _,_,r,_ in self.ekr]+[0]*(len(self.guards)+len(self.credits)+len(self.forced))+([0,-82] if extraN else []),dtype=np.int64)
 
     def separate_cliques(self, x, active):
         candidates={}
@@ -226,6 +253,26 @@ class Board:
                 co[T]+=3*w
                 for b in self.B:
                     if not b&T:co[b]-=w*max(0,b.bit_count()-1)
+            elif kind=='triple':
+                i,j,k=p
+                assert len({i,j,k})==3 and all(0<=q<self.n for q in (i,j,k))
+                T=(1<<i)|(1<<j)|(1<<k)
+                assert T in self.known or fixed.get(T) is True
+                for b in self.B:
+                    rb=b.bit_count()
+                    signed=(2*rb+1)*(b&T).bit_count()-3*(rb+1)
+                    co[b]-=w*(signed+(max(0,rb-1) if not b&T else 0))
+            elif kind in ('overlap5','overlapBonus'):
+                assert self.n==11 and not p
+                assert all(a in self.known or fixed.get(a) is True
+                    for a in (7,25,2046,2045,2043,2039,2031))
+                assert all(2047^(1<<j) in self.known for j in range(11))
+                for b in self.B:
+                    rb=b.bit_count()
+                    signed=(2*rb+1)*(b&31).bit_count()-5*(rb+1)
+                    bonus=10 if kind=='overlapBonus' and rb==5 else 0
+                    co[b]-=w*(signed+(4*rb+bonus if not b&31 and b!=2016 else 0))
+                if kind=='overlapBonus':rhs-=82*w
             elif kind=='known':
                 a,=p
                 assert a in self.known
@@ -291,8 +338,14 @@ class Board:
         no=np.array([a in absent for a in self.B])
         union_cut|=(yes[self.i]&yes[self.j])|((yes[self.i]|yes[self.j])&no[self.k])
         cliques=set(clq0)
-        dense=np.zeros(len(self.ekr)+len(self.guards)+len(self.credits),dtype=bool)
+        dense=np.zeros(self.ekr_matrix.shape[0],dtype=bool)
         dense[dense0]=True
+        base_rows=len(self.ekr)+len(self.guards)+len(self.credits)
+        admissible=np.r_[np.ones(base_rows,dtype=bool),[yes[t] for t,_,_,_ in self.forced]].astype(bool)
+        if self.overlap_index is not None:
+            available=all(a in present for a in (7,25))
+            admissible=np.r_[admissible,available,available]
+        dense &= admissible
         last=None
         for _ in range(rounds):
             ids=np.flatnonzero(union_cut)
@@ -330,9 +383,16 @@ class Board:
                             elif q<len(self.ekr)+len(self.guards):
                                 _,i,j,z,_=self.guards[q-len(self.ekr)]
                                 rows.append((w,'guard',i,j,z))
-                            else:
+                            elif q<base_rows:
                                 _,i,j,k,_=self.credits[q-len(self.ekr)-len(self.guards)]
                                 rows.append((w,'credit',i,j,k))
+                            elif q==self.overlap_index:
+                                rows.append((w,'overlap5'))
+                            elif q==self.overlap_bonus_index:
+                                rows.append((w,'overlapBonus'))
+                            else:
+                                _,i,j,k=self.forced[q-base_rows]
+                                rows.append((w,'triple',i,j,k))
                     for a in sorted(present|absent):
                         q=self.ids[a];v=a in present
                         w=round(scale*(lp.lower.marginals[q] if v else -lp.upper.marginals[q]))
@@ -347,9 +407,10 @@ class Board:
                 add=add[np.argpartition(violation[add],-5500)[-5500:]]
             union_cut[add]=True
             prev=len(cliques)
-            if self.mode in ('clique','dense','guarded','credit'):
+            if self.mode in ('clique','dense','guarded','credit','conditioned','overlap'):
                 self.separate_cliques(x,cliques)
             extra=(self.ekr_matrix[:,:-1]@x-self.ekr_rhs)>1.e-7
+            extra &= admissible
             new=extra & ~dense
             dense |= extra
             if len(add)==0 and len(cliques)==prev and not np.any(new):
@@ -444,7 +505,7 @@ if __name__=='__main__':
     p.add_argument('coatoms',type=int)
     p.add_argument('shape',type=int)
     p.add_argument('directory',type=Path)
-    p.add_argument('--mode',choices=['pair','clique','dense','guarded','credit'],default='pair')
+    p.add_argument('--mode',choices=['pair','clique','dense','guarded','credit','conditioned','overlap'],default='pair')
     p.add_argument('--lp',type=int,default=100)
     p.add_argument('--ipm',type=int,default=130)
     p.add_argument('--nodes',type=int,default=2000)

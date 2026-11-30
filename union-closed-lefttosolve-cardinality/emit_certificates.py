@@ -8,7 +8,7 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('candidate',type=Path)
 p.add_argument('prefix')
 p.add_argument('--points',type=int,choices=[11,12],default=11)
-p.add_argument('--mode',choices=['pair','clique','dense','guarded','credit'],default='pair')
+p.add_argument('--mode',choices=['pair','clique','dense','guarded','credit','conditioned','overlap'],default='pair')
 a=p.parse_args()
 if not re.fullmatch('[A-Z][A-Za-z0-9]*',a.prefix):
     p.error('prefix must be a Lean identifier starting with an uppercase letter')
@@ -17,7 +17,7 @@ if n==12 and a.mode!="pair":
     p.error("at twelve points only the basic pairwise checker is currently supported")
 q=a.prefix
 v=q[0].lower()+q[1:]
-dense=a.mode in ('dense','guarded','credit')
+dense=a.mode in ('dense','guarded','credit','conditioned','overlap')
 strong=a.mode=='clique' or dense
 obj=json.loads(a.candidate.read_text())
 if sum(c+l for c,l in obj['shape'])!=n:
@@ -50,7 +50,8 @@ def write(name,im,body):
     if not f.exists() or f.read_text()!=s:f.write_text(s)
 d=f'def {shape} : OmissionShape := {repr(obj["shape"]).replace("[[","[(").replace("], [","), (").replace("]]",")]")}\n'
 d+=f'def {slots} : ℕ := {obj["mask"]}\n'
-d+=f'theorem {slots}_ok : binaryLPSlots {n} {shape} {slots} := by decide +kernel\n'
+if n==11:
+    d+=f'theorem {slots}_ok : binaryLPSlots {n} {shape} {slots} := by decide +kernel\n'
 for i,(t,parent,one) in enumerate(parts):
     if parent is None:
         data='['+', '.join(f'({k},{fmt(bool(w))})' for k,w in t['fixed'].items())+']'
@@ -69,13 +70,28 @@ for i,(t,parent,one) in enumerate(parts):
 write(q+'Data',['CardinalityOrbitSortedCheck',
  'CardinalityFiniteDenseProofTree' if dense else 'CardinalityFiniteStrongProofTree' if strong else 'CardinalityFiniteOmissionProofTree',
  'CardinalityElevenDenseFast' if dense else 'CardinalityElevenStrongFast' if strong else ('CardinalityElevenLPFast' if n==11 else 'CardinalityTwelveLPFast')],d)
+if n==12:
+    block_names=[q+f'SlotTile{c}' for c in range(16)]
+    for c,name in enumerate(block_names):
+        thm=f"""theorem {slots}_tile{c} : ∀ a : Fin 256,
+    {slots}.testBit ({c}*256+a.val)=shapeLPSlot 12 {shape} ({c}*256+a.val) := by
+  decide +kernel"""
+        write(name,[q+'Data'],thm)
+    h=f"""theorem {slots}_ok : binaryLPSlots 12 {shape} {slots} := by
+  apply binary_twelve_slots_of_tiles
+  intro c a
+  have hc := c.isLt
+  rcases (show {' ∨ '.join(f'c.val={c}' for c in range(16))} by omega) with {'|'.join(['e']*16)}
+"""
+    h+=''.join(f'  · rw [e]; exact {slots}_tile{c} a\n' for c in range(16))
+    write(q+'SlotProof',block_names,h)
 im=[q+'Data']
 for i,(t,_,_) in enumerate(parts):
     if 'rows' in t:
         def render(row):
             c,k,*r=row
             body=f'.{k} '+' '.join(fmt(z) for z in r)
-            if k not in ('ekr','guard','credit'):
+            if k not in ('ekr','guard','credit','triple','overlap5','overlapBonus'):
                 if strong and k!='clique':body=f'.base ({body})'
                 if dense:body=f'.core ({body})'
             return f'({c}, {body})'
@@ -91,7 +107,7 @@ def {node(i)} : {T} {n} {shape} {fix(i)} :=
 
 #print axioms {node(i)}'''
         name=q+f'Leaf{i}'
-        write(name,[q+'Data'],body); im.append(name)
+        write(name,[q+'Data' if n==11 else q+'SlotProof'],body); im.append(name)
     else:
         group_names=[]
         for j in range(t['chunks']):

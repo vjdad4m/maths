@@ -72,6 +72,18 @@ individual score below −193.
 - [Exactly ten ten-element members](CardinalityElevenTenCoatomsComplete.lean):
   the unique omission profile.
 
+## All eleven ten-element members
+
+- [No triple present](CardinalityElevenAllCoatomsNoTriples.lean):
+  the complete branch is checked. The heaviest certificate uses
+  separate legality and integer-arithmetic tiles to limit memory use.
+- [Two triples sharing one point](CardinalityElevenOverlapBonus.lean):
+  the five anchor points gain 82 units before charging disjoint
+  members. A counterexample needs at least three nonempty proper
+  subsets of their six-point complement, and if there are exactly
+  three, all must have size five. This does not close the entire
+  overlap case.
+
 The general conjecture is still open. The certificates used in these
 entries were checked by Lean with only its standard axioms. The audit [restored and checked the last missing nine-point source](CardinalityNineOneSeptOuterSixes.lean),
 covering 143 boards with 509 integer certificates. The complete nine-point theorem now replays through its root. The full
@@ -96,6 +108,8 @@ apply only at the displayed orders.
 These are partial criteria, not a proof of the general conjecture. See [CertificateSearch.md](CertificateSearch.md) for the reproducible candidate search and the separate Lean replay.
 
 ## Replaying
+
+The next order has a separate [twelve-point frontier](TwelvePointCoverage.md).
 
 Use Lean 4.33.1 and a built Mathlib checkout for that toolchain. From that
 Mathlib checkout, run (replace the path with your clone):

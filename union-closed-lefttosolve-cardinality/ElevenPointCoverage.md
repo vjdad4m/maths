@@ -63,14 +63,14 @@ that pattern as a counterexample. [The remaining case](CardinalityElevenSevenBan
 nonnegative total, one to four negative optional upper scores, and no
 individual score below −193.
 
-## Eight or nine ten-element members
+## Eight, nine, or ten ten-element members
 
-[All eleven-point families with exactly eight ten-element members](CardinalityElevenEightComplete.lean)
-are proved. Lean verified all six omission shapes, including the large block.
-
-For exactly nine ten-element members, [the shape with two singleton
-cores that each have one attached point](CardinalityElevenNineTree2.lean)
-is proved. The other two shapes remain open in this entry.
+- [Exactly eight ten-element members](CardinalityElevenEightComplete.lean):
+  all six omission profiles.
+- [Exactly nine ten-element members](CardinalityElevenNineComplete.lean):
+  all three omission profiles.
+- [Exactly ten ten-element members](CardinalityElevenTenCoatomsComplete.lean):
+  the unique omission profile.
 
 The general conjecture is still open. The certificates used in these
 entries were checked by Lean with only its standard axioms. The audit [restored and checked the last missing nine-point source](CardinalityNineOneSeptOuterSixes.lean),
@@ -83,6 +83,15 @@ the ten-point inequality as a premise.
 - [Dominated triples and escape credit](CardinalityDominatedTriple.lean): if the third point never occurs without either of the designated pair, one of the pair is a witness. When such escapes do occur, their weights bound the pair's total deficit.
 - [All seven nonempty traces](CardinalityTripleTraces.lean): any counterexample must realize every nonempty trace on each triple it contains.
 - [Pair trace capacity](CardinalityPairFiberCapacity.lean) and its [dominated tied-block corollary](CardinalityDominatedBlockPair.lean): the same fiber argument extends to larger anchors with few traces meeting exactly one of the chosen pair.
+
+- [Disjoint-member credit](CardinalityTripleDisjointCredit.lean): the combined
+  deficit on a member triple is bounded by the sum of `|A|-1` over members
+  disjoint from it. In particular, if the triple meets every member of size
+  at least two, one of its points is a witness.
+
+The [generic finite coatom atlas](CardinalityFiniteCoatomAtlas.lean) makes
+the profile reduction available at any finite order. The tables above still
+apply only at the displayed orders.
 
 These are partial criteria, not a proof of the general conjecture. See [CertificateSearch.md](CertificateSearch.md) for the reproducible candidate search and the separate Lean replay.
 

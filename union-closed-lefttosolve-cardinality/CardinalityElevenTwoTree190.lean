@@ -1,0 +1,38 @@
+import CardinalityElevenTwoTree190Data
+import CardinalityElevenTwoTree190Orbit1
+import CardinalityElevenTwoTree190Orbit2
+import CardinalityElevenTwoTree190Orbit3
+import CardinalityElevenTwoTree190Orbit4
+import CardinalityElevenTwoTree190Leaf5
+import CardinalityElevenTwoTree190Leaf6
+import CardinalityElevenTwoTree190Leaf7
+import CardinalityElevenTwoTree190Leaf8
+import CardinalityElevenTwoTree190Orbit9
+import CardinalityElevenTwoTree190Orbit10
+import CardinalityElevenTwoTree190Orbit11
+import CardinalityElevenTwoTree190Orbit12
+import CardinalityElevenTwoTree190Orbit13
+import CardinalityElevenTwoTree190Leaf14
+import CardinalityElevenTwoTree190Leaf15
+import CardinalityElevenTwoTree190Leaf16
+import CardinalityElevenTwoTree190Leaf17
+import CardinalityElevenTwoTree190Leaf18
+import CardinalityElevenTwoTree190Leaf19
+
+namespace UnionClosedBoundary.FiniteMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 14000000
+
+private def elevenTwoNode190_4 : ShapeUnsat 11 elevenTwoShape190 elevenTwoFix190_4 := .orbit 224 elevenTwoWires190_4 elevenTwoOrbitOK190_4 elevenTwoNode190_5 elevenTwoNode190_6
+private def elevenTwoNode190_3 : ShapeUnsat 11 elevenTwoShape190 elevenTwoFix190_3 := .orbit 102 elevenTwoWires190_3 elevenTwoOrbitOK190_3 elevenTwoNode190_4 elevenTwoNode190_7
+private def elevenTwoNode190_2 : ShapeUnsat 11 elevenTwoShape190 elevenTwoFix190_2 := .orbit 98 elevenTwoWires190_2 elevenTwoOrbitOK190_2 elevenTwoNode190_3 elevenTwoNode190_8
+private def elevenTwoNode190_13 : ShapeUnsat 11 elevenTwoShape190 elevenTwoFix190_13 := .orbit 352 elevenTwoWires190_13 elevenTwoOrbitOK190_13 elevenTwoNode190_14 elevenTwoNode190_15
+private def elevenTwoNode190_12 : ShapeUnsat 11 elevenTwoShape190 elevenTwoFix190_12 := .orbit 356 elevenTwoWires190_12 elevenTwoOrbitOK190_12 elevenTwoNode190_13 elevenTwoNode190_16
+private def elevenTwoNode190_11 : ShapeUnsat 11 elevenTwoShape190 elevenTwoFix190_11 := .orbit 800 elevenTwoWires190_11 elevenTwoOrbitOK190_11 elevenTwoNode190_12 elevenTwoNode190_17
+private def elevenTwoNode190_10 : ShapeUnsat 11 elevenTwoShape190 elevenTwoFix190_10 := .orbit 804 elevenTwoWires190_10 elevenTwoOrbitOK190_10 elevenTwoNode190_11 elevenTwoNode190_18
+private def elevenTwoNode190_9 : ShapeUnsat 11 elevenTwoShape190 elevenTwoFix190_9 := .orbit 292 elevenTwoWires190_9 elevenTwoOrbitOK190_9 elevenTwoNode190_10 elevenTwoNode190_19
+private def elevenTwoNode190_1 : ShapeUnsat 11 elevenTwoShape190 elevenTwoFix190_1 := .orbit 226 elevenTwoWires190_1 elevenTwoOrbitOK190_1 elevenTwoNode190_2 elevenTwoNode190_9
+
+def elevenTwoProof190 : ShapeUnsat 11 elevenTwoShape190 [] := elevenTwoNode190_1
+
+end UnionClosedBoundary.FiniteMask

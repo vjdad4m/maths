@@ -28,6 +28,7 @@ size. They are separate from [eleven-point coverage](ElevenPointCoverage.md).
 | [Private complete bipartite modules](PrivateBipartite.md) | Both parts may have arbitrary sizes of at least four. The private edge configuration forces a weighted witness and transfers to arbitrary tied blocks. |
 | [Private complete multipartite modules](PrivateMultipartite.md) | Outputs the same witness theorem for any number of parts of size at least four, using a new product rank comparison. |
 | [Private dense graphs](PrivateDenseGraphs.md) | A private graph on at least 48 vertices with 95% of edges and minimum degree at least twice the floor of n/3 is forcing, also for unequal tied blocks. |
+| [Supported hypergraph selections](HypergraphSelectionBudget.md) | Every label is a witness under an explicit exceptional-selection budget, certified by logarithmic graph degree or disjoint local petals; a double star refutes uniform edge aggregation without restrictions. |
 | [Binary affine planes](AffinePlanes.md) | All 14 planes of the three-dimensional binary affine space force a weighted witness at every ambient order, including arbitrary tied sizes. |
 
 Use `python replay.py <Lean module names>` from this directory with

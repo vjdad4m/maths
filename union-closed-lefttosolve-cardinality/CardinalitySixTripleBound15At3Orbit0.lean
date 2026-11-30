@@ -1,0 +1,32 @@
+import CardinalitySixTripleBound15At3Data
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 45000
+set_option maxHeartbeats 24000000
+
+private theorem fast0 : ∀ q ∈ sixTripleBoundAt3_15Wires0_0, orbitChoiceSorted sixLargeShape sixTripleBoundAt3_15Fix0 69 q ∧ rewireFn q.2 (3 : Fin 11) = 3 := by decide +kernel
+private theorem ok0 : ∀ q ∈ sixTripleBoundAt3_15Wires0_0, orbitChoiceValid sixLargeShape sixTripleBoundAt3_15Fix0 69 q ∧ rewireFn q.2 (3 : Fin 11) = 3 := by
+  intro q h
+  obtain ⟨chk, bit⟩ := fast0 q h
+  exact ⟨orbitChoiceValid_of_sorted _ _ _ _ chk,bit⟩
+private theorem fast1 : ∀ q ∈ sixTripleBoundAt3_15Wires0_1, orbitChoiceSorted sixLargeShape sixTripleBoundAt3_15Fix0 69 q ∧ rewireFn q.2 (3 : Fin 11) = 3 := by decide +kernel
+private theorem ok1 : ∀ q ∈ sixTripleBoundAt3_15Wires0_1, orbitChoiceValid sixLargeShape sixTripleBoundAt3_15Fix0 69 q ∧ rewireFn q.2 (3 : Fin 11) = 3 := by
+  intro q h
+  obtain ⟨chk, bit⟩ := fast1 q h
+  exact ⟨orbitChoiceValid_of_sorted _ _ _ _ chk,bit⟩
+private theorem fast2 : ∀ q ∈ sixTripleBoundAt3_15Wires0_2, orbitChoiceSorted sixLargeShape sixTripleBoundAt3_15Fix0 69 q ∧ rewireFn q.2 (3 : Fin 11) = 3 := by decide +kernel
+private theorem ok2 : ∀ q ∈ sixTripleBoundAt3_15Wires0_2, orbitChoiceValid sixLargeShape sixTripleBoundAt3_15Fix0 69 q ∧ rewireFn q.2 (3 : Fin 11) = 3 := by
+  intro q h
+  obtain ⟨chk, bit⟩ := fast2 q h
+  exact ⟨orbitChoiceValid_of_sorted _ _ _ _ chk,bit⟩
+
+theorem sixTripleBoundAt3_15OrbitOK0 : ∀ q ∈ sixTripleBoundAt3_15Wires0, orbitChoiceValid sixLargeShape sixTripleBoundAt3_15Fix0 69 q ∧ rewireFn q.2 (3 : Fin 11) = 3 := by
+  intro q h
+  simp only [sixTripleBoundAt3_15Wires0, List.mem_append] at h
+  rcases h with ((h|h)|h)
+  · exact ok0 q h
+  · exact ok1 q h
+  · exact ok2 q h
+
+end UnionClosedBoundary.FiniteMask

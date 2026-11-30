@@ -1,0 +1,12 @@
+import CardinalityTwelveSevenTiedFourSeparateData
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 55000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 3500000
+
+theorem cardinalityTwelveSevenTiedFourSeparateSlots_tile2 : ∀ a : Fin 256,
+    cardinalityTwelveSevenTiedFourSeparateSlots.testBit (2*256+a.val)=shapeLPSlot 12 cardinalityTwelveSevenTiedFourSeparateShape (2*256+a.val) := by
+  decide +kernel
+end UnionClosedBoundary.FiniteMask

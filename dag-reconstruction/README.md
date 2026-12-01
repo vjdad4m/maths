@@ -1,6 +1,8 @@
-# Reconstruction of DAGs with locally bridged spanning paths
+# Directed graph reconstruction in Lean
 
-## The theorem
+## Reconstruction of DAGs with locally bridged spanning paths
+
+### The theorem
 
 Let G be a finite directed acyclic graph on N ≥ 5 vertices with a directed spanning
 path v₀ → … → vₙ₋₁. For each missing two-step shortcut vᵢ → vᵢ₊₂, require
@@ -201,3 +203,29 @@ source back cannot create a cycle. At order four, the two lowest vertices
 in an original topological order have indegree at most one. If the comparison
 graph had no sources, the deck recurrence would force the original to have
 at least three vertices of indegree two, contradicting those two low vertices.
+
+## Complete five-vertex DAG reconstruction
+
+`DagFiveFinite.reconstruct_five` (Lean name `DagFive.reconstruct_five`) proves
+the entire order-five case. A five-vertex acyclic digraph is determined up to
+isomorphism by its full multiset of unlabeled vertex-deleted cards. The comparison
+is an arbitrary Boolean adjacency relation on five vertices; it is not assumed
+loopless or acyclic. The unrestricted conjecture at larger orders is not asserted.
+
+The proof first uses the acyclicity-recognition theorem to topologically number
+both graphs. A forward adjacency is then encoded by ten bits. A signature of a card
+sums counts of vertices by their in/out degree pair and of arcs by the degree pairs
+of both endpoints. These pooled counts are invariant under card isomorphism.
+Their base-64 word is summed over all five cards and reduced modulo 65,521.
+The proof does not assume the compression is collision-free. Instead, a Lean
+checker verifies an explicit isomorphism from each of the 1,024 forward graphs
+to the representative selected by its signature. Equal decks therefore imply
+isomorphism to a common representative.
+
+The table for four-vertex card signatures is itself checked on all 64 masks.
+The eight block modules split the 1,024 certificate checks so each import can be
+rebuilt independently. They use ordinary Lean `decide`, not `native_decide`
+or untrusted computation. A generator may suggest witnesses, but no output of
+that generator is trusted without kernel checking. A plain finite computation
+for small digraphs is already known; see [McKay (2022)](https://ajc.maths.uq.edu.au/pdf/83/ajc_v83_p448.pdf).
+This is a machine-checked formalization of order five, not a new unbounded solution.

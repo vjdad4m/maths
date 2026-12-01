@@ -127,8 +127,95 @@ theorem exponent_mod37 {n a b : ℕ}
   rw [h]
   exact ((Nat.ModEq.refl 100).mul (ha.add hb)).add (Nat.ModEq.refl 16)
 
+/-- A square with suffix 16 cannot have its two nonzero positions close
+together. This uniform bound does not require the larger exponent to be even. -/
+theorem exponent_separation {n a b : ℕ} (hn : 4 < n) (hb : b ≤ a)
+    (he : n^2 = 100 * (10^a + 10^b) + 16) : b + b/3 < a := by
+  have hh := five_power_bound hn hb he
+  rw [pow_add] at hh
+  norm_num at hh
+  have hp : 1 ≤ (5:ℕ)^b := Nat.pow_pos (by decide)
+  have hlo : 21 * 5^b ≤ n := by omega
+  have hs := Nat.mul_le_mul hlo hlo
+  have hf : (21 * (5:ℕ)^b) * (21 * 5^b) = 441 * 25^b := by
+    calc
+      _ = 441 * (5^b * 5^b) := by ring
+      _ = _ := by rw [← mul_pow]; norm_num
+  rw [hf] at hs
+  have hbb : (10:ℕ)^b ≤ 10^a := Nat.pow_le_pow_right (by decide) hb
+  have hpos : 1 ≤ (10:ℕ)^a := Nat.pow_pos (by decide)
+  have haux : (10:ℕ)^(b+b/3) ≤ 25^b := by
+    set q := b/3
+    set r := b%3
+    have hbr : b = 3*q+r := by dsimp [q,r]; omega
+    have heq : b+q = 4*q+r := by omega
+    rw [heq, hbr]
+    simp only [pow_add, pow_mul]
+    exact Nat.mul_le_mul
+      (Nat.pow_le_pow_left (by decide : (10:ℕ)^4 ≤ 25^3) q)
+      (Nat.pow_le_pow_left (by decide : (10:ℕ) ≤ 25) r)
+  contrapose! haux
+  have hle : (10:ℕ)^a ≤ 10^(b+b/3) := Nat.pow_le_pow_right (by decide) haux
+  nlinarith
+
+/-- No even high exponent is possible. The five-adic bound forces
+the lower exponent below three quarters of the higher one; in the
+remaining balanced range the two-term square-root approximation is
+an integer and traps the candidate strictly between consecutive squares. -/
+theorem high_even {n c b : ℕ} (hn : 375501 < n) (hb : b ≤ 2*c) :
+    n^2 ≠ 100 * (10^(2*c) + 10^b) + 16 := by
+  intro he
+  by_cases hbc : b ≤ c
+  · exact separated_even n c b hn hbc he
+  have hh := exponent_separation (n := n) (a := 2*c) (b := b) (by omega) hb he
+  let r := b-c
+  have hr : 0 < r := by dsimp [r]; omega
+  have hrc : 2*r < c := by dsimp [r]; omega
+  have hcb : c+r = b := by dsimp [r]; omega
+  let M : ℕ := 10*10^c
+  let B : ℕ := 5*10^r
+  have hM : M^2 = 100*10^(2*c) := by
+    dsimp [M]
+    rw [two_mul, pow_add]
+    ring
+  have hMB : 2*M*B = 100*10^b := by
+    dsimp [M,B]
+    rw [← hcb, pow_add]
+    ring
+  have hB : B^2 = 25*10^(2*r) := by
+    dsimp [B]
+    rw [two_mul, pow_add]
+    ring
+  have hrpow : (10:ℕ) ≤ 10^r := by
+    change 10^1 ≤ 10^r
+    exact Nat.pow_le_pow_right (by decide) hr
+  have hbmin : 50 ≤ B := by dsimp [B]; omega
+  have hcpos : 1 ≤ (10:ℕ)^c := Nat.pow_pos (by decide)
+  have hgap : 10^(2*r)*10 ≤ (10:ℕ)^c := by
+    rw [← pow_succ]
+    exact Nat.pow_le_pow_right (by decide) (by omega)
+  have hgap' : B^2 < 2*M := by
+    dsimp [M]
+    omega
+  have he' : n^2 = M^2 + 2*M*B + 16 := by rw [he,hM,hMB]; ring
+  let L := M+B-1
+  have hL : L+1 = M+B := by dsimp [L]; omega
+  have hlow : L^2 < n^2 := by nlinarith
+  have hhigh : n^2 < (L+1)^2 := by rw [hL]; nlinarith
+  have h1 : L < n := by
+    by_contra! h
+    have := Nat.mul_le_mul h h
+    nlinarith
+  have h2 : n < L+1 := by
+    by_contra! h
+    have := Nat.mul_le_mul h h
+    nlinarith
+  omega
+
 #print axioms separated_even
 #print axioms five_power_bound
 #print axioms diagonal
 #print axioms exponent_mod37
+#print axioms exponent_separation
+#print axioms high_even
 end SquareSuffix16

@@ -269,3 +269,33 @@ so each column type contributes the same adjacency rule in both graphs.
 At order four the complete collision classification excludes both
 obstructions for every digraph with no two-step walk, even without the
 two-emitter assumption.
+
+## Height-one reconstruction by common out-neighborhood counts
+
+`DagTailIntersections` proves two further infinite cases at every order
+at least four. In each, the original digraph has no directed two-step
+walk, and every vertex that emits an arc has outdegree at least two:
+
+- Any number of emitting vertices, provided their positive outdegrees
+  are pairwise distinct.
+- At most three emitting vertices, with no distinctness requirement.
+
+The comparison graph is arbitrary. Arc reversal gives both corresponding
+results for indegrees. At order four neither extra outdegree assumption is
+needed: all height-one digraphs are reconstructible by the order-four
+classification.
+
+Since no positive outdegree is one, deleting a receiving or isolated vertex
+does not change the set of vertices that emit arcs. The card matching
+therefore aligns the emitting vertices by deleted index, and their degrees
+agree. With distinct degrees, a card that deletes an emitter outside a
+proper subset must fix every emitter in that subset; its common successor
+count is preserved. With at most three emitters, a proper subset is either
+a singleton or consists of all the emitters that survive a suitable deletion;
+no distinction between equal degrees is needed. The full common successor
+count is the number of vertices of indegree equal to the number of emitters.
+
+A subset-sum inversion, verified by induction on inclusion, recovers the
+number of vertices with each exact incoming neighborhood from those common
+successor counts. Matching the vertices within each neighborhood class
+extends the alignment to a graph isomorphism.

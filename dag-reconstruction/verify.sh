@@ -7,6 +7,6 @@ for dep in "$mathlib"/.lake/packages/*/.lake/build/lib/lean; do
   LEAN_PATH="$LEAN_PATH:$dep"
 done
 cd "$root"
-for m in DagPathSquare DagOrderedDeck DagPairSmall DagPathExtra DagPathMany DagPathDense DagUniversal DagDegreeDeck DagSourceLayer DagSourceTwins DagSourceTwinsTwo DagRecognize DagFiveBase DagFiveEval DagFiveMemo DagFiveData DagFiveBlocks{0..7} DagFiveFinite DagFourExact DagTwoTails; do
+for m in DagPathSquare DagOrderedDeck DagPairSmall DagPathExtra DagPathMany DagPathDense DagUniversal DagDegreeDeck DagSourceLayer DagSourceTwins DagSourceTwinsTwo DagRecognize DagFiveBase DagFiveEval DagFiveMemo DagFiveData DagFiveBlocks{0..7} DagFiveFinite DagFourExact DagTwoTails DagTailIntersections; do
   lean -j1 -DwarningAsError=true -o "$m.olean" "$m.lean"
 done

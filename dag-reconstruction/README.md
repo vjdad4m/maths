@@ -1,0 +1,203 @@
+# Reconstruction of DAGs with locally bridged spanning paths
+
+## The theorem
+
+Let G be a finite directed acyclic graph on N ≥ 5 vertices with a directed spanning
+path v₀ → … → vₙ₋₁. For each missing two-step shortcut vᵢ → vᵢ₊₂, require
+the three-step arcs vᵢ₋₁ → vᵢ₊₂ and vᵢ → vᵢ₊₃ when those vertices are
+in range. All other arcs may be chosen arbitrarily subject to acyclicity.
+Then G is determined up to isomorphism by the multiset of its unlabeled
+single-vertex deletions, even when the comparison is an arbitrary digraph.
+
+Equivalently, for a DAG with a directed spanning path, the local condition
+says that the reachability order of every card has at most one incomparable
+pair. The forward implication follows by crossing the unique possible gap
+with the two bridging arcs. For the converse, a deletion inside a missing
+two-step shortcut disconnects one adjacent pair in its inherited order. If
+the respective three-step bridge is missing, a distance-two pair in that
+card is also incomparable: it lacks the direct arc and the two-step route
+uses the missing adjacent arc.
+
+There is no restriction on the count or placement of missing two-step
+shortcuts. In particular, they may all be absent. The bound is sharp:
+the four-vertex chain with an extra first-to-last arc and the directed
+diamond have the same deck, but only the chain has a directed path through
+all four vertices.
+
+This is a complete infinite family for the question posed in
+[MathOverflow 105613](https://mathoverflow.net/questions/105613).
+It does not settle the unrestricted conjecture.
+
+## Proof outline
+
+1. **Recognize acyclicity.** All cards are DAGs. If a reconstruction H had
+   no source, then deleting p would reveal a source whose only predecessor
+   in H was p. These sources must be distinct as p varies, forcing every
+   vertex to have indegree one. A two-arc incoming fork in the deck rules
+   that out. All proper subsets already have a source because they occur
+   in DAG cards. Thus H has a topological numbering.
+
+2. **Identify each card.** Deleting an endpoint or a vertex whose two-step
+   shortcut exists leaves a directed spanning path, and the card's
+   topological order is unique. Other cards have exactly two possible
+   topological orders, differing by a swap of the two adjacent incomparable
+   vertices. Their rank is intrinsic.
+
+3. **Recognize the spanning path of H.** If three cards have spanning paths
+   then H cannot be missing an adjacent arc: that missing arc would survive
+   all deletions except the two endpoints. If all two-step shortcuts are
+   absent, only the two endpoint cards are good. A missing adjacent arc in H
+   would survive all other deletions and could appear at only two successive
+   ranks. But the exceptional cards of G have gap ranks 0 and 2 among
+   their gaps, impossible for N ≥ 5.
+
+4. **Match the exceptional deletion indices.** Now the location of a card's
+   adjacent gap determines which vertex of H was deleted. The order is
+   fixed outside the single adjacent swap.
+
+5. **Recover every arc by increasing distance in the spanning path.** For
+   a pair (i,j), compare the counts at coordinates (i,j−1) in the good
+   ordered cards. Deleting a vertex strictly between i and j reads the
+   target long arc. Deleting outside reads a shorter arc already known.
+   If some good deletion is internal, the target entries agree. If all
+   internal deletions are exceptional, use one such card: for distance two
+   the arc is the known missing shortcut, for distance three the required
+   bridge and its neighboring spine edge are both present, and for greater
+   distances one can delete at least two places from both endpoints. The
+   possible swap then does not affect either endpoint.
+
+## Checked Lean statements
+
+- DagPathSquare.reconstruct_from_pathSquare: positive at N ≥ 4 when all
+  two-step shortcuts are present.
+- DagPathDense.reconstruct_unlabeled_bridge: bridged-spine theorem,
+  fully relabeling-invariant at N ≥ 5.
+- DagPathDense.reconstruct_near_total_cards: equivalent hypothesis on
+  the incomparability of deletion cards, in a fixed forward numbering.
+- DagPathDense.bridge_sharp_at_four: exact same-deck, nonisomorphic
+  counterexample at four vertices.
+- DagPairSmall.reconstruct_matrix: an independent formalization of the
+  [Manvel–Stockmeyer ordered matrix reconstruction theorem](https://doi.org/10.1080/0025570X.1971.11976153)
+  for entries in any type, including the sharp order-five threshold.
+
+The kernel audits of these statements report only propext, Classical.choice,
+and Quot.sound. No placeholders, assumed lemmas, or native evaluation.
+
+Compilation order: DagPathSquare, DagOrderedDeck, DagPairSmall; then
+DagPathExtra, DagPathMany, DagPathDense. The only cross-dependency between
+the two chains is DagPathSquare. Use Lean 4.33.1 and the pinned Mathlib
+checkout used for the prior morning results.
+
+For a separate machine, use Mathlib v4.33.1
+(commit `0df444a360eaa60ab8c11dca51a86af692955474`, as pinned by
+Formal Conjectures). After setting up that release and downloading its
+build cache, run `verify.sh /path/to/mathlib4` from the unpacked bundle
+with Lean 4.33.1 on PATH. The script performs a strict proof replay.
+
+## Dominating sources and sinks: a second, independent infinite class
+
+`DagUniversal.lean` works without a spanning path or density hypotheses. Call a
+vertex a universal source if it has an arc to each other vertex, no arcs
+entering it, and no loop. A universal sink reverses those conditions.
+
+- `DagUniversal.reconstruct_universal_source` and
+  `DagUniversal.reconstruct_universal_sink`: graphs on at least five vertices
+  with such a vertex are reconstructible among all digraphs. This even allows
+  loops at vertices other than the source or sink.
+- `DagUniversal.reconstruct_universal_source_wf` and
+  `DagUniversal.reconstruct_universal_sink_wf`: for DAGs, four vertices suffice,
+  still with no acyclicity assumption on the comparison graph.
+- `DagUniversal.general_sharp_at_four`: a directed triangle with an added
+  source has the same deck as a directed triangle with an added sink; the
+  graphs are not isomorphic.
+- `DagUniversal.dag_sharp_at_three`: the out-fork and the in-fork have
+  the same deck and are not isomorphic.
+
+The proof has two parts. If two different deletion cards show the same
+universal source, it is universal in the whole graph. If their sources are
+different, at least one deletion hides the other card's source. Four cards
+cannot all have different sources. Three can, but then the three sources form
+a directed triangle. That triangle would survive in some deletion card of a
+graph on at least four vertices, which is impossible if the deck came from
+a DAG.
+
+Once each graph has a universal source, peel off universal sources until none
+remains. Any induced subgraph without a universal source avoids every peeled
+vertex. The entire unpeeled core appears inside the card obtained by deleting
+the first source. It therefore embeds in the other graph's core, and vice
+versa. The cores have the same size and are isomorphic. Reattach the same
+number of sources to recover the full isomorphism. This also gives a decoder:
+peel each card, take a largest remaining core, and add back sources up to
+the original order.
+
+## Independent source or sink layers
+
+`DagDegreeDeck.lean` verifies that the full indegree distribution of any
+digraph at order at least five is deck-reconstructible, counting only
+off-diagonal edges. If there are (n+1) vertices and (x_k) of indegree (k),
+the sum of the per-card counts at (k) equals
+((n-k)x_k + (k+1)x_{k+1}). Any nonzero difference at (x_n) between
+solutions of this recurrence forces a difference of magnitude
+at least (n(n-1)/2 > n+1) at (x_{n-2}). If the top entry agrees,
+the recurrence forces agreement all the way down. The outdegree result
+follows by reversing arcs. Degree-pair reconstructibility for loopless
+digraphs from order five is already in the literature, e.g.
+[Ramachandran](https://www.tandfonline.com/doi/abs/10.1080/09728600.2022.2057259).
+The formalization here isolates the marginal with an elementary proof.
+
+`DagSourceLayer.lean` verifies reconstructibility from order four if
+a loopless digraph has at least two sources and every source points to every
+non-source. The comparable graph need not be acyclic. For acyclic originals,
+the same result allows a single source. Reverse arcs for sinks. The in-fork
+and out-fork show the bound is sharp. With multiple sources, a non-source
+has indegree at least two, so no deletion creates a new source. The cards
+with one fewer source identify the deleted source; an isomorphism of such
+cards extends by restoring exactly its required arcs. At order four the
+general degree argument is insufficient; the original's two or more
+sources and absence of indegree one rule out the ambiguity.
+
+`DagSourceTwins.lean` and `DagSourceTwinsTwo.lean` prove a broader, sharp
+theorem: a loopless digraph on at least four vertices is reconstructible
+among all digraphs if it has at least two sources and all sources have the
+same outgoing neighborhood. That neighborhood can omit some or all non-sources,
+and the residual graph need not be acyclic. The in-fork and out-fork make the
+order-four lower bound sharp. Reversing all arcs gives the sink theorem.
+
+Deleting an original source creates no new source when the original sources
+are twins. The cards with one fewer source therefore identify the deleted
+source in both graphs. To establish that the comparison graph's own sources
+are twins, split into two cases:
+
+- With at least three sources, delete a third one to compare the outgoing arcs
+  of the other two to any given non-source.
+- With exactly two, any vertex receiving an arc from a source must have at
+  least two predecessors; otherwise deleting that source would create a new
+  source. If there are at least two eligible targets, at least two non-source
+  deletions preserve the total count of sources. Indeed, a deletion that
+  creates a source can be charged injectively to a vertex of indegree one
+  for which the deleted vertex was the sole predecessor. Choose a stable
+  deletion that preserves any given target, compare the two source vertices
+  via card isomorphism, and recover their equal arcs to that target. When
+  there is at most one eligible target, the source-deleted cards determine
+  whether each surviving source has an outgoing arc; that already forces
+  both neighborhoods to agree.
+
+Finally, restore the deleted source by copying its surviving twin. The
+indegree argument at order four uses the same recurrence above: at least
+two sources leave at most two vertices in either the indegree-one or the
+indegree-two class, which rules out either sign of a nonzero change.
+
+## Acyclicity itself is recognizable from the deck
+
+`DagRecognize.lean` verifies that if a DAG on at least four vertices has
+the same vertex-deleted deck as an arbitrary digraph, that other digraph is
+also acyclic. This is not reconstruction: the theorem recognizes acyclicity
+but does not recover every DAG. The bound is sharp because the transitive
+and cyclic triangles have identical decks.
+
+At order at least five, the indegree distribution forces the comparison
+graph to have a source. Deleting it gives an acyclic card, and adding the
+source back cannot create a cycle. At order four, the two lowest vertices
+in an original topological order have indegree at most one. If the comparison
+graph had no sources, the deck recurrence would force the original to have
+at least three vertices of indegree two, contradicting those two low vertices.

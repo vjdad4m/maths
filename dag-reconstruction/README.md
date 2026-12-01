@@ -250,3 +250,22 @@ and a relabeling-invariant card signature. It applies even when the candidate
 comparison is not assumed to be a DAG, since acyclicity is recognizable
 from the deck at order four. The finite collisions are known from exhaustive
 enumeration; this result formalizes the classification in Lean.
+
+## Height-one digraphs with two emitting vertices
+
+`DagTwoTails.reconstruct_two_tails_sharp` proves that a digraph with no
+directed two-step walk and exactly two vertices that emit arcs is determined
+by its full vertex-deletion deck from order four onward. The two vertices
+can have unrelated outgoing neighborhoods. Isolated vertices are allowed,
+and the comparison graph is arbitrary. Reversing all arcs gives the dual
+two-receiving-vertex result. The in-fork and out-fork are a sharp
+three-vertex obstruction.
+
+For order at least five the deck gives the two positive outdegrees, up to
+exchange, and the number of vertices of indegree two. These reconstruct the
+four possible column types: adjacent to neither emitter, just the first,
+just the second, or both. The lack of two-step walks is visible in the deck,
+so each column type contributes the same adjacency rule in both graphs.
+At order four the complete collision classification excludes both
+obstructions for every digraph with no two-step walk, even without the
+two-emitter assumption.

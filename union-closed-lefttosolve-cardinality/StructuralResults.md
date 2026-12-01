@@ -24,6 +24,7 @@ size. They are separate from [eleven-point coverage](ElevenPointCoverage.md).
 
 | [Rank-four private modules](RankFourModules.md) | Two paired petals sharing a private core, and four four-block generators arranged as a private complete graph. Both transfer to arbitrary tied sizes. |
 | [Eight four-sets on six coordinates](RankFourDense.md) | Eight members force a weighted witness, at arbitrary order and with an arbitrary tied-block version. |
+| [Fourteen four-sets on seven coordinates](FourteenFourOnSeven.md) | Seven four-sets on six points and fourteen four-sets on seven points each force a weighted witness at arbitrary order, including unequal tied blocks. |
 | [Private cliques at arbitrary rank](PrivateClique.md) | Any number of clique generators from four onwards, with one gate per generator and private shared edges, force a weighted witness. Arbitrary tied block sizes are allowed. |
 | [Private complete bipartite modules](PrivateBipartite.md) | Both parts may have arbitrary sizes of at least four. The private edge configuration forces a weighted witness and transfers to arbitrary tied blocks. |
 | [Private complete multipartite modules](PrivateMultipartite.md) | Outputs the same witness theorem for any number of parts of size at least four, using a new product rank comparison. |

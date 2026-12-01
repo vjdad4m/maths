@@ -229,3 +229,24 @@ or untrusted computation. A generator may suggest witnesses, but no output of
 that generator is trusted without kernel checking. A plain finite computation
 for small digraphs is already known; see [McKay (2022)](https://ajc.maths.uq.edu.au/pdf/83/ajc_v83_p448.pdf).
 This is a machine-checked formalization of order five, not a new unbounded solution.
+
+## Exactly two four-vertex DAG reconstruction obstructions
+
+`DagFourExact.collision_cases` classifies every pair in which a four-vertex
+DAG has the same vertex-deletion multiset as another digraph. If the graphs
+are not isomorphic, the pair is one of the following, up to relabeling and
+swapping the two graphs:
+
+1. A three-vertex transitive tournament with an outgoing edge from its sink
+   to a fourth vertex, and its arc reversal.
+2. A directed spanning path with an extra first-to-last edge, and the directed
+   diamond.
+
+`pair39` and `pair45` check that both pairs do have the same deck and that
+neither pair is isomorphic. The mask convention assigns arc `i → j` the
+bit `j(j-1)/2+i` for `i < j`, yielding pairs `(39,53)` and `(45,51)`.
+The checked classification uses all 64 forward four-vertex adjacency masks
+and a relabeling-invariant card signature. It applies even when the candidate
+comparison is not assumed to be a DAG, since acyclicity is recognizable
+from the deck at order four. The finite collisions are known from exhaustive
+enumeration; this result formalizes the classification in Lean.

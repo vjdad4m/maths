@@ -1,0 +1,7 @@
+# Radius and the size of an outer-connected dominating set
+
+[Row 526](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L526) holds on its defined domain, and Eulerian parity is unnecessary. In any nonempty graph of diameter at most two, a minimum outer-connected dominating set has at least two vertices or is a singleton. In the first case its size bounds the radius because the diameter already does; in the second its sole vertex is universal and has eccentricity at most one. Every connected cograph has diameter at most two.
+
+For any finite graph of maximum degree two, the outer-connected domination number is exactly $n-2$ if an edge joins two vertices each having another neighbor, and $n-1$ otherwise, provided the number is defined. The connected complement of a dominating set has maximum degree one and hence at most two vertices. If precisely two remain outside, they form the identified edge; conversely such an edge can be left outside. Any original edge lets one leave an endpoint outside. The complement is required to be nonempty and connected.
+
+Build [the cograph distance lemmas](../autographforge-521/CographDistances.lean) and [the degree-two cycle package](../autographforge-479/OuterCycle.lean) with their dependencies, then check `RadiusOuter.lean`. All facts pass strict Lean 4.33.1 with only standard axioms.

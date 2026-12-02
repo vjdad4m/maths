@@ -13,3 +13,9 @@ The same row fails by an arbitrarily large amount within connected cubic triangl
 Each of the $2t$ odd branches needs four distinct incident cover edges. None of those edges can cover a ladder vertex. The ladder including its ports has $5t$ vertices and needs another $5t/2$ edges. A cover with exactly this size uses four private edges per branch (including hub-port-of-branch edges), then alternates two within-board ladder edges and one top rail link per pair of neighboring boards. The edge cover is exactly $10t+t/2$, so the excess over twice the residue is $t/2$.
 
 Lean checks throughout that the boards and inter-board links build a connected triangle-free cubic graph and proves both exact quantities. To replay `CubicCoverRing.lean`, also compile [MatchingTotal.lean](../autographforge-604/MatchingTotal.lean) into its corresponding module. All printed declarations use only standard axioms.
+
+## Sharp replacement for the failed inequality
+
+For a connected triangle-free cubic graph on $n=4r$ vertices, the girth-four case of [Henning, Löwenstein and Rautenbach, *Independent sets and matchings in subcubic graphs*](https://www.sciencedirect.com/science/article/pii/S0012365X12001094) gives $24\nu+2\geq 11n$, where $\nu$ is the maximum matching size. Extending a matching with one incident edge for each unmatched vertex gives an edge cover of size at most $n-\nu$. Thus the minimum edge-cover size is at most $\lfloor 13r/6\rfloor$ (the integer rounding follows from $24(n-\nu)\leq 52r+2$). The 24-vertex graph above attains equality, so $13/6$ cannot be reduced.
+
+`SharpCoverTranslation.lean` checks the matching-to-cover construction and the exact integer rounding. Its published matching bound is an explicit hypothesis, not a theorem re-proved in Lean in this module.

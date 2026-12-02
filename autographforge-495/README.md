@@ -1,0 +1,7 @@
+# Normalized rows 487 and 495: vertex and edge covers
+
+[Row 487](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L487) holds on all bipartite graphs: the smaller side is a vertex cover. On a regular bipartite graph of positive degree the vertex cover number is exactly half the order, as proved by the stronger lower bound on every vertex cover of every positive-degree regular graph.
+
+[Row 495](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L495) holds without connectivity on every positive-degree regular graph. A count of incidences proves Hall's condition for neighbor choices from any prescribed vertex set: every source contributes the common degree and every target can absorb at most that degree. For an independent set, the resulting distinct neighbors lie outside the set. That gives a pairing covering twice its cardinality. Add one incident edge for each vertex still uncovered. Applied to the complement of an arbitrary vertex cover, this constructs an edge cover no larger than that vertex cover.
+
+Compile [MatchingTotal.lean](../autographforge-604/MatchingTotal.lean) into its corresponding module with pinned Mathlib on `LEAN_PATH`, then check the file in this directory. The printed declarations pass strict Lean 4.33.1 with only standard axioms.

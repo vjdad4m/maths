@@ -69,3 +69,7 @@ The nine `DrawnPrisms` modules certify 25 local diagrams by exact integer orient
 ### Bound in terms of bridges
 
 A connected cubic graph with $b$ bridges has an edge cover of size at most $n/2+\lfloor b/3\rfloor$, without requiring planarity or triangle-freeness. The equivalent matching result is known from Chartrand, Kapoor, Lesniak and Schuster, *Near 1-factors in graphs* (1984); see [Theorem E and reference 2 in Chartrand et al.](https://doi.org/10.1017/S0004972700003737). Here the Lean proof assigns each odd one-edge component of a Tutte cut to a distinct bridge, bounds the deficiency by parity, and converts the resulting matching into an edge cover. `CubicSharpUniversal.cover_bound_by_bridges` uses only standard axioms.
+
+## Equality at order `30m−2`
+
+[The checked structural characterization](EXTREMAL.md) gives necessary and sufficient conditions for attaining the sharp planar edge-cover bound at the first order where each new defect is possible.

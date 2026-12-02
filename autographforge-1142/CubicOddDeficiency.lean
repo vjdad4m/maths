@@ -21,21 +21,21 @@ noncomputable def region (S : Set V) (c : CC G S) : Finset V := by
   classical
   exact c.supp.toFinset.image Subtype.val
 
-private theorem region_spec (S : Set V) (c : CC G S) (v : V) :
+theorem region_spec (S : Set V) (c : CC G S) (v : V) :
     v∈region G S c ↔ v ∈ Subtype.val '' c.supp := by
   classical
   simp [region,mem_image,Set.mem_image]
 
-private theorem region_card (S : Set V) (c : CC G S) :
+theorem region_card (S : Set V) (c : CC G S) :
     (region G S c).card=c.supp.ncard := by
   classical
   rw [region,card_image_of_injective _ Subtype.val_injective,←Set.ncard_eq_toFinset_card']
 
-private theorem region_out (S : Set V) (c : CC G S) {x : V} (hx : x∈region G S c) : x∉S := by
+theorem region_out (S : Set V) (c : CC G S) {x : V} (hx : x∈region G S c) : x∉S := by
   obtain ⟨v, _, rfl⟩ := (region_spec G S c x).mp hx
   exact v.prop.2
 
-private theorem region_near (S : Set V) (c : CC G S) {x y : V}
+theorem region_near (S : Set V) (c : CC G S) {x y : V}
     (hx : x∈region G S c) (hy : y∉S) (adj : G.Adj x y) : y∈region G S c := by
   have xh : x ∈ (Deleted G S).verts := ⟨by simp,region_out G S c hx⟩
   have yh : y ∈ (Deleted G S).verts := ⟨by simp,hy⟩
@@ -43,11 +43,11 @@ private theorem region_near (S : Set V) (c : CC G S) {x y : V}
   exact (region_spec G S c y).mpr (ConnectedComponent.mem_coe_supp_of_adj
     ((region_spec G S c x).mp hx) yh e)
 
-private theorem region_nonempty (S : Set V) (c : CC G S) : (region G S c).Nonempty := by
+theorem region_nonempty (S : Set V) (c : CC G S) : (region G S c).Nonempty := by
   obtain ⟨v,e⟩ := c.exists_rep
   exact ⟨v,(region_spec G S _ v).mpr ⟨v,(ConnectedComponent.mem_supp_iff c v).mpr e,rfl⟩⟩
 
-private theorem region_disjoint (S : Set V) {c d : CC G S} (ne : c≠d) :
+theorem region_disjoint (S : Set V) {c d : CC G S} (ne : c≠d) :
     Disjoint (region G S c) (region G S d) := by
   rw [Finset.disjoint_left]
   intro v hc hd
@@ -57,7 +57,7 @@ private theorem region_disjoint (S : Set V) {c d : CC G S} (ne : c≠d) :
   subst y
   exact ne (ConnectedComponent.eq_of_common_vertex hx hy)
 
-private theorem region_union (S : Set V) [Fintype (CC G S)] :
+theorem region_union (S : Set V) [Fintype (CC G S)] :
     (univ : Finset (CC G S)).biUnion (region G S)=(univ : Finset V)\(vertices S) := by
   classical
   ext v
@@ -71,7 +71,7 @@ private theorem region_union (S : Set V) [Fintype (CC G S)] :
     exact mem_biUnion.mpr ⟨(Deleted G S).coe.connectedComponentMk x,mem_univ _,
       (region_spec G S _ v).mpr ⟨x,by simp,rfl⟩⟩
 
-private theorem order_region (S : Set V) [Fintype (CC G S)] :
+theorem order_region (S : Set V) [Fintype (CC G S)] :
     S.ncard + (∑ c : CC G S,(region G S c).card) = Fintype.card V := by
   classical
   have h := card_sdiff_add_card_eq_card (subset_univ ((vertices S) : Finset V))
@@ -79,7 +79,7 @@ private theorem order_region (S : Set V) [Fintype (CC G S)] :
   · simpa [add_comm] using h
   · exact fun _ _ _ _ ne=>region_disjoint G S ne
 
-private theorem crossing_region (S : Set V) [Fintype (CC G S)] (c : CC G S) :
+theorem crossing_region (S : Set V) [Fintype (CC G S)] (c : CC G S) :
     crossing G (region G S c) =
       ∑ x∈region G S c,∑ y∈(vertices S),if G.Adj x y then 1 else 0 := by
   classical
@@ -94,7 +94,7 @@ private theorem crossing_region (S : Set V) [Fintype (CC G S)] (c : CC G S) :
       exact hy (region_near G S c hx hn e),e⟩,fun ⟨hy,e⟩=>⟨e,fun c=>region_out G S _ c hy⟩⟩
   rw [B,card_eq_sum_ones,sum_filter]
 
-private theorem global_cross (hG : ∀ x,G.degree x=3) (S : Set V) [Fintype (CC G S)] :
+theorem global_cross (hG : ∀ x,G.degree x=3) (S : Set V) [Fintype (CC G S)] :
     (∑ c : CC G S,crossing G (region G S c)) ≤ 3*S.ncard := by
   classical
   simp only [crossing_region G S]
@@ -110,6 +110,33 @@ private theorem global_cross (hG : ∀ x,G.degree x=3) (S : Set V) [Fintype (CC 
       exact (G.mem_neighborFinset y x).mpr (mem_filter.mp hx).2.symm
     _ = _ := by simp [hG,Nat.mul_comm]
 
+
+theorem independent_of_global_cross_eq (hG : ∀ x,G.degree x=3) (S : Set V)
+    [Fintype (CC G S)] (equal : (∑ c : CC G S,crossing G (region G S c)) = 3*S.ncard) :
+    ∀ x∈S,∀ y∈S,¬G.Adj x y := by
+  classical
+  simp only [crossing_region G S] at equal
+  rw [← sum_biUnion (fun _ _ _ _ ne=>region_disjoint G S ne),region_union G S,sum_comm] at equal
+  intro x hx y hy xy
+  have E (w : V) :
+      ((univ : Finset V) \ vertices S).filter (fun z=>G.Adj z w) ⊆ G.neighborFinset w := by
+    intro z hz
+    exact (G.mem_neighborFinset w z).mpr (mem_filter.mp hz).2.symm
+  have sub : ((univ : Finset V) \ vertices S).filter (fun z=>G.Adj z x) ⊂ G.neighborFinset x := by
+    apply ssubset_iff_subset_ne.mpr
+    refine ⟨E x,fun h=>?_⟩
+    have H := h.symm ▸ (G.mem_neighborFinset x y).mpr xy
+    exact (mem_sdiff.mp (mem_filter.mp H).1).2 ((mem_vertices S y).mpr hy)
+  have le (w : V) (_ : w∈vertices S) :
+      (∑ z∈(univ : Finset V) \ vertices S,if G.Adj z w then 1 else 0)≤G.degree w := by
+    rw [←card_neighborFinset_eq_degree,←sum_filter,←card_eq_sum_ones]
+    exact card_le_card (E w)
+  have lt : (∑ z∈(univ : Finset V) \ vertices S,if G.Adj z x then 1 else 0)<G.degree x := by
+    rw [←card_neighborFinset_eq_degree,←sum_filter,←card_eq_sum_ones]
+    exact card_lt_card sub
+  have lower := sum_lt_sum le ⟨x,(mem_vertices S x).mpr hx,lt⟩
+  have value : (∑ w∈vertices S,G.degree w)=3*S.ncard := by simp [hG,Nat.mul_comm]
+  omega
 
 def branchSize (stronger : Bool) : ℕ := if stronger then 9 else 7
 def scale (stronger : Bool) : ℕ := if stronger then 15 else 12

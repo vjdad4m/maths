@@ -15,7 +15,7 @@ private theorem pair_in_edges {a b : V} (e : G.Adj a b) :
     ({a,b}:Finset V)∈edges G :=
   mem_image.mpr ⟨s(a,b),G.mem_edgeFinset.mpr e,Sym2.toFinset_mk_eq⟩
 
-private theorem matching_from_pad {k : ℕ} {P : (padded G k).Subgraph}
+theorem matching_from_pad {k : ℕ} {P : (padded G k).Subgraph}
     (perfect : P.IsPerfectMatching) :
     ∃ M : Family V, M⊆edges G ∧ Matching M ∧ Fintype.card V≤2*M.card+k := by
   classical
@@ -112,7 +112,7 @@ theorem matching_bound (degree : ∀ x,G.degree x=3) (conn : G.Connected)
   exact ⟨M,hM,hm,by omega⟩
 
 omit [DecidableEq V] in
-private theorem incident (degree : ∀ x,G.degree x=3) (x : V) : ∃ y,G.Adj x y := by
+theorem incident (degree : ∀ x,G.degree x=3) (x : V) : ∃ y,G.Adj x y := by
   have h : 0<(G.neighborFinset x).card := by rw [card_neighborFinset_eq_degree,degree]; decide
   obtain ⟨y,hy⟩ := card_pos.mp h
   exact ⟨y,(G.mem_neighborFinset x y).mp hy⟩

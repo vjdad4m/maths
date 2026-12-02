@@ -1,3 +1,7 @@
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Algebra.Order.Floor.Ring
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
 import Mathlib.Combinatorics.SimpleGraph.Diam
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Tactic.Linarith
@@ -216,3 +220,122 @@ theorem three_more_false_bounds (S : Finset (V 5)) (hs : Dominates (corona 5) S)
 
 end CoronaSurvivors
 #print axioms CoronaSurvivors.three_more_false_bounds
+
+namespace CoronaSurvivors
+
+open Finset SimpleGraph
+open scoped BigOperators
+
+/-- An eigenvector of the usual real adjacency operator, using neighbour sums. -/
+def AdjEigen {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (lam : ℝ) : Prop :=
+  ∃ f : V → ℝ, (∃ v, f v ≠ 0) ∧ ∀ v, (∑ j ∈ univ.filter (G.Adj v), f j) = lam * f v
+
+private theorem abs_eigen_le_of_weighted_rows {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {lam C : ℝ} (h : AdjEigen G lam)
+    (w : V → ℝ) (hw : ∀ i, 0 < w i)
+    (hrow : ∀ i, (∑ j ∈ univ.filter (G.Adj i), w j) ≤ C * w i) :
+    |lam| ≤ C := by
+  classical
+  obtain ⟨f,hnz,he⟩ := h
+  obtain ⟨z,hz⟩ := hnz
+  let R : V → ℝ := fun i => |f i| / w i
+  obtain ⟨i,_,best⟩ := Finset.exists_max_image (univ : Finset V) R ⟨z,mem_univ _⟩
+  have pos : 0 < R i :=
+    (div_pos (abs_pos.mpr hz) (hw z)).trans_le (best z (mem_univ _))
+  have fe : R i * w i = |f i| := by dsimp [R]; exact div_mul_cancel₀ _ (hw i).ne'
+  have fi : 0 < |f i| := fe ▸ mul_pos pos (hw i)
+  refine le_of_mul_le_mul_right ?_ fi
+  calc
+    |lam| * |f i| = |(∑ j ∈ univ.filter (G.Adj i), f j)| := by rw [he i,abs_mul]
+    _ ≤ ∑ j ∈ univ.filter (G.Adj i), |f j| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ j ∈ univ.filter (G.Adj i), R i * w j := by
+      exact Finset.sum_le_sum (fun j _ => (div_le_iff₀ (hw j)).mp (best j (mem_univ _)))
+    _ = R i * (∑ j ∈ univ.filter (G.Adj i), w j) := by rw [Finset.mul_sum]
+    _ ≤ R i * (C * w i) := mul_le_mul_of_nonneg_left (hrow i) pos.le
+    _ = C * |f i| := by rw [←fe]; ring
+
+private def two_weights (a b : ℝ) (i : V 5) : ℝ := if i.2 then b else a
+
+private theorem uniform_rows (a b : ℝ) (i : V 5) :
+    (∑ j ∈ univ.filter ((corona 5).Adj i), two_weights a b j) =
+      if i.2 then a else 4*a+b := by
+  obtain ⟨k,s⟩ := i
+  rw [Finset.sum_filter, Fintype.sum_prod_type]
+  cases s <;> fin_cases k <;>
+    simp [Fin.sum_univ_succ,corona,two_weights] <;> ring
+
+/-- The maximum real adjacency eigenvalue is exactly 2+√5. -/
+theorem spectral_five_exact :
+    IsGreatest {lam : ℝ | AdjEigen (corona 5) lam} (2 + Real.sqrt 5) := by
+  let ρ := 2+Real.sqrt 5
+  have sr0 : 0 ≤ Real.sqrt 5 := Real.sqrt_nonneg _
+  have sr2 : (Real.sqrt 5)^2=5 := Real.sq_sqrt (by norm_num)
+  have pos : 0<ρ := by dsimp [ρ]; linarith
+  have rho_poly : 4*ρ+1=ρ*ρ := by dsimp [ρ]; nlinarith
+  let w := two_weights ρ 1
+  have wp (i : V 5) : 0<w i := by
+    obtain ⟨k,b⟩ := i
+    cases b <;> simp [w,two_weights,pos]
+  have hw (i : V 5) : (∑ j ∈ univ.filter ((corona 5).Adj i), w j) = ρ*w i := by
+    rw [uniform_rows]
+    obtain ⟨k,b⟩ := i
+    cases b <;> simp [w,two_weights,rho_poly]
+  constructor
+  · exact ⟨w,⟨(0,false),(wp _).ne'⟩,hw⟩
+  · intro lam h
+    exact (le_abs_self lam).trans
+      (abs_eigen_le_of_weighted_rows (corona 5) h w wp (fun i => (hw i).le))
+
+theorem min_degree_five_le : (corona 5).minDegree ≤ 1 := by
+  have d : (corona 5).degree (0,true) = 1 := by decide +kernel
+  exact ((corona 5).minDegree_le_degree (0,true)).trans d.le
+
+theorem two_spectral_bounds_false (S : Finset (V 5)) (hs : Dominates (corona 5) S)
+    (ρ : ℝ) (hρ : IsGreatest {lam : ℝ | AdjEigen (corona 5) lam} ρ) :
+    let G := corona 5
+    let T := (G.cliqueFinset 3).card
+    max (⌊ρ⌋ : ℝ) ((Fintype.card (V 5) : ℝ)/T) < S.card ∧
+    ((G.minDegree : ℝ)/T + ρ) < S.card := by
+  have e : ρ = 2+Real.sqrt 5 := hρ.unique spectral_five_exact
+  dsimp only
+  rw [triangle_count_five]
+  have sz : (Fintype.card (V 5) : ℝ) = 10 := by norm_num
+  rw [sz]
+  have h : (5:ℝ) ≤ S.card := by exact_mod_cast dominating_lower 5 hs
+  have hmin : ((corona 5).minDegree : ℝ) ≤ 1 := by exact_mod_cast min_degree_five_le
+  have sr0 := Real.sqrt_nonneg 5
+  have sr2 : (Real.sqrt 5)^2=5 := Real.sq_sqrt (by norm_num)
+  have hlt : ρ < 9/2 := by rw [e]; nlinarith
+  have fl : ⌊ρ⌋ < 5 := (Int.floor_lt).mpr (by push_cast; linarith)
+  have fl' : (⌊ρ⌋ : ℝ) ≤ 4 := by exact_mod_cast (show ⌊ρ⌋ ≤ 4 by omega)
+  constructor
+  · exact max_lt (by linarith) (by linarith)
+  · linarith
+
+/-- Same graph, two bounds with spectral radius itself as the target. -/
+theorem spectral_target_bounds_false (gamma : ℕ)
+    (hg : IsLeast {k : ℕ | ∃ S : Finset (V 5), Dominates (corona 5) S ∧ S.card=k} gamma)
+    (ρ : ℝ) (hρ : IsGreatest {lam : ℝ | AdjEigen (corona 5) lam} ρ) :
+    let G := corona 5
+    ((Fintype.card (V 5) : ℝ)^2) / ((gamma : ℝ)*G.maxDegree) < ρ ∧
+    ρ < min (gamma : ℝ) ((G.cliqueFinset 3).card : ℝ) := by
+  have g : IsLeast {k : ℕ | ∃ S : Finset (V 5), Dominates (corona 5) S ∧ S.card=k} 5 := by
+    refine ⟨⟨cores 5,cores_dominate 5,cores_card 5⟩,?_⟩
+    rintro k ⟨S,hs,hc⟩
+    exact hc ▸ dominating_lower 5 hs
+  have eg : gamma=5 := hg.unique g
+  have mx : (corona 5).maxDegree=5 := by
+    have d : (corona 5).degree (0,false)=5 := by decide +kernel
+    exact le_antisymm max_degree_five_le (d ▸ (corona 5).degree_le_maxDegree (0,false))
+  have er : ρ = 2+Real.sqrt 5 := hρ.unique spectral_five_exact
+  dsimp only
+  rw [eg,mx,triangle_count_five,er]
+  have sr0 := Real.sqrt_nonneg 5
+  have sr2 : (Real.sqrt 5)^2=5 := Real.sq_sqrt (by norm_num)
+  norm_num
+  constructor <;> nlinarith
+
+end CoronaSurvivors
+#print axioms CoronaSurvivors.two_spectral_bounds_false
+#print axioms CoronaSurvivors.spectral_target_bounds_false

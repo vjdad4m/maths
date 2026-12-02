@@ -67,7 +67,7 @@ theorem white_side_bound {label : V→Bool} (co : BipartiteComplete G label)
   obtain ⟨v,hv⟩ := card_pos.mp (show 0<W.card by omega)
   exact WX hv (all.symm ▸ mem_univ v)
 
-private theorem side_partition (label : V→Bool) (S : Finset V) :
+theorem side_partition (label : V→Bool) (S : Finset V) :
     (side label false\S).card + (side label true\S).card =
       ((univ : Finset V)\S).card := by
   have dj : Disjoint (side label false\S) (side label true\S) :=
@@ -88,7 +88,7 @@ private theorem pick_two (label : V→Bool) (b : Bool) (h : 2≤(side label b).c
   exact ⟨a,c,ne,(mem_side label b a).mp (sub (eq.symm ▸ mem_insert_self _ _)),
     (mem_side label b c).mp (sub (eq.symm ▸ mem_insert_of_mem (mem_singleton_self _)))⟩
 
-private theorem seed_two {label : V→Bool} (H : BipartiteComplete G label)
+theorem seed_two {label : V→Bool} (H : BipartiteComplete G label)
     (l : 2≤(side label false).card) (r : 2≤(side label true).card) :
     ∃ S : Finset V,ConnectedForces G S ∧ S.card=Fintype.card V-2 := by
   obtain ⟨a,b,ab,aL,bL⟩ := pick_two label false l
@@ -111,7 +111,7 @@ private theorem seed_two {label : V→Bool} (H : BipartiteComplete G label)
     · exact Or.inr (Or.inl (cross aL h))
   exact two_white_schedule G ab ad bd.ne ab' bv.symm (fun _ _=>vS) con
 
-private theorem maxdegree_bound : G.maxDegree≤Fintype.card V-1 := by
+theorem maxdegree_bound : G.maxDegree≤Fintype.card V-1 := by
   apply G.maxDegree_le_of_forall_degree_le
   intro v
   have sub : G.neighborFinset v⊆(univ : Finset V).erase v := by

@@ -1,0 +1,152 @@
+import Mathlib.Combinatorics.SimpleGraph.Tutte
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Algebra.BigOperators.Ring.Finset
+
+/-! Degree accounting for a single region of a triangle-free cubic graph. -/
+namespace CubicLocalCut
+open Finset SimpleGraph
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+variable (G : SimpleGraph V) [DecidableRel G.Adj]
+
+def boundary (s : Finset V) (x : V) : Finset V := G.neighborFinset x \ s
+def crossing (s : Finset V) : ℕ := ∑ x∈s,(boundary G s x).card
+
+private def inside (s : Finset V) : SimpleGraph V where
+  Adj a b := a∈s ∧ b∈s ∧ G.Adj a b
+  symm := ⟨fun _ _ h=>⟨h.2.1,h.1,h.2.2.symm⟩⟩
+  loopless := ⟨fun _ h=>G.loopless.irrefl _ h.2.2⟩
+
+private instance decInside (s : Finset V) : DecidableRel (inside G s).Adj := fun a b =>
+  inferInstanceAs (Decidable (a∈s ∧ b∈s ∧ G.Adj a b))
+
+private theorem inside_neighbors (s : Finset V) (x : V) (hx : x∈s) :
+    (inside G s).neighborFinset x=(G.neighborFinset x)∩s := by
+  ext y
+  rw [mem_neighborFinset,mem_inter,mem_neighborFinset]
+  change (x∈s ∧ y∈s ∧ G.Adj x y) ↔ G.Adj x y ∧ y∈s
+  simp [hx,and_comm]
+
+private theorem inside_zero (s : Finset V) (x : V) (hx : x∉s) : (inside G s).degree x=0 := by
+  rw [← card_neighborFinset_eq_degree]
+  have e : (inside G s).neighborFinset x=∅ := by
+    ext y
+    rw [mem_neighborFinset]
+    change (x∈s ∧ y∈s ∧ G.Adj x y) ↔ y∈(∅ : Finset V)
+    simp [hx]
+  rw [e,card_empty]
+
+private theorem per_vertex (s : Finset V) {x : V} (hx : x∈s) :
+    (boundary G s x).card + (inside G s).degree x=G.degree x := by
+  rw [← card_neighborFinset_eq_degree,inside_neighbors G s x hx,← card_neighborFinset_eq_degree G]
+  exact card_sdiff_add_card_inter _ _
+
+theorem crossing_parity (hG : ∀ x,G.degree x=3) (s : Finset V) :
+    crossing G s + 2*(inside G s).edgeFinset.card = 3*s.card := by
+  have H : ∑ x∈s,(inside G s).degree x=∑ x : V,(inside G s).degree x := by
+    apply sum_subset (subset_univ _)
+    intro x _ hx
+    exact inside_zero G s x hx
+  calc
+    _ = crossing G s + ∑ x∈s,(inside G s).degree x := by
+      rw [H,(inside G s).sum_degrees_eq_twice_card_edges]
+    _ = ∑ x∈s,((boundary G s x).card + (inside G s).degree x) := by
+      rw [crossing,sum_add_distrib]
+    _ = 3*s.card := by
+      simp only [sum_congr rfl (fun x hx=>per_vertex G s hx),hG,sum_const,smul_eq_mul,Nat.mul_comm]
+
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
+private theorem closure_reachable (s : Finset V)
+    (closed : ∀ x∈s,∀ y,G.Adj x y → y∈s)
+    {a b : V} (p : G.Walk a b) (ha : a∈s) : b∈s := by
+  induction p with
+  | nil => exact ha
+  | @cons u v w e _ ih => exact ih (closed _ ha _ e)
+
+theorem crossing_pos (cg : G.Connected) {s : Finset V} (hn : s.Nonempty)
+    (proper : s≠univ) : 0<crossing G s := by
+  classical
+  by_contra! h
+  have zero : crossing G s=0 := Nat.eq_zero_of_le_zero h
+  obtain ⟨a,ha⟩ := hn
+  have closed (x : V) (hx : x∈s) (y : V) (adj : G.Adj x y) : y∈s := by
+    by_contra hy
+    have mem : y∈boundary G s x := mem_sdiff.mpr ⟨(G.mem_neighborFinset x y).mpr adj,hy⟩
+    have p := card_pos.mpr ⟨y,mem⟩
+    have b : (boundary G s x).card≤crossing G s :=
+      single_le_sum (f:=fun a=>(boundary G s a).card) (fun _ _=>Nat.zero_le _) hx
+    omega
+  apply proper
+  exact eq_univ_of_forall (fun x=>closure_reachable G s closed (cg a x).some ha)
+
+theorem crossing_odd (hG : ∀ x,G.degree x=3) {s : Finset V}
+    (ho : Odd s.card) : Odd (crossing G s) := by
+  obtain ⟨k,hk⟩ := ho
+  have H := crossing_parity G hG s
+  exact ⟨crossing G s / 2,by omega⟩
+
+theorem seven_of_single_crossing (hG : ∀ x,G.degree x=3)
+    (tri : ∀ x y z,G.Adj x y → G.Adj x z → ¬G.Adj y z)
+    {s : Finset V} (ho : Odd s.card) (h1 : crossing G s=1) : 7≤s.card := by
+  classical
+  have exists_b : ∃ b∈s,0<(boundary G s b).card := by
+    by_contra! h
+    have Z : crossing G s=0 := by
+      unfold crossing
+      exact sum_eq_zero fun x hx=>Nat.eq_zero_of_le_zero (h x hx)
+    omega
+  obtain ⟨b,hb,hp⟩ := exists_b
+  have B : (boundary G s b).card=1 := by
+    have u : (boundary G s b).card≤crossing G s :=
+      single_le_sum (f:=fun a=>(boundary G s a).card) (fun _ _=>Nat.zero_le _) hb
+    omega
+  have zb {x : V} (hx : x∈s) (xn : x≠b) : (boundary G s x).card=0 := by
+    have xb : x∈s.erase b := mem_erase.mpr ⟨xn,hx⟩
+    have u : (boundary G s x).card≤∑ v∈s.erase b,(boundary G s v).card :=
+      single_le_sum (f:=fun a=>(boundary G s a).card) (fun _ _=>Nat.zero_le _) xb
+    have e := sum_erase_add (f:=fun a=>(boundary G s a).card) s hb
+    change _ + _ = crossing G s at e
+    omega
+  have db : (inside G s).degree b=2 := by
+    have e := per_vertex G s hb
+    rw [hG] at e
+    omega
+  have d3 {x : V} (hx : x∈s) (xn : x≠b) :
+      (inside G s).degree x=3 := by
+    have e := per_vertex G s hx
+    rw [zb hx xn,hG] at e
+    omega
+  obtain ⟨v,hv⟩ := card_pos.mp (show 0<((inside G s).neighborFinset b).card by
+    rw [card_neighborFinset_eq_degree,db]; decide)
+  have bv : (inside G s).Adj b v := ((inside G s).mem_neighborFinset b v).mp hv
+  have vS : v∈s := bv.2.1
+  let Nv := (inside G s).neighborFinset v
+  have cdv : Nv.card=3 := (card_neighborFinset_eq_degree _ _).trans (d3 vS bv.ne.symm)
+  obtain ⟨w,hw⟩ := card_pos.mp (show 0<(Nv.erase b).card by
+    have h := card_erase_add_one (((inside G s).mem_neighborFinset v b).mpr bv.symm)
+    change (Nv.erase b).card+1=Nv.card at h
+    omega)
+  obtain ⟨wn,wv⟩ := mem_erase.mp hw
+  have vw : (inside G s).Adj v w := ((inside G s).mem_neighborFinset v w).mp wv
+  have wS : w∈s := vw.2.1
+  let Nw := (inside G s).neighborFinset w
+  have cdw : Nw.card=3 := (card_neighborFinset_eq_degree _ _).trans (d3 wS wn)
+  have D : Disjoint Nv Nw := by
+    rw [Finset.disjoint_left]
+    intro x hx hy
+    have vx : (inside G s).Adj v x := ((inside G s).mem_neighborFinset v x).mp hx
+    have wx : (inside G s).Adj w x := ((inside G s).mem_neighborFinset w x).mp hy
+    exact tri v w x vw.2.2 vx.2.2 wx.2.2
+  have sub : Nv∪Nw⊆s := by
+    intro x hx
+    rcases mem_union.mp hx with hx|hx
+    · exact (((inside G s).mem_neighborFinset v x).mp hx).2.1
+    · exact (((inside G s).mem_neighborFinset w x).mp hx).2.1
+  have lower := card_le_card sub
+  rw [card_union_of_disjoint D,cdv,cdw] at lower
+  rcases ho with ⟨k,hk⟩
+  omega
+
+#print axioms crossing_parity
+#print axioms seven_of_single_crossing
+end CubicLocalCut

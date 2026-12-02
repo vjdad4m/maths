@@ -5,3 +5,7 @@
 The connected zero forcing number is at least k+6, but a total zero forcing set of five vertices works. Each triangle has two private twin vertices, so every forcing set must meet both triangles. A connected forcing set must also contain a path between the two hits; this path has length at least k+5. A total forcing set does not have to connect the two seed pairs. The smallest certified member has 10 vertices and gives ≥6 versus ≤5, and the gap is unbounded.
 
 Context: [Brimkov et al., connected zero forcing on cactus graphs](https://www.sciencedirect.com/science/article/pii/S0166218X17302743). The full formal family and numeric failure were independently replayed in strict Lean 4.33.1 with only the standard axioms.
+
+## Sharp values
+
+The additional theorems `total_exact` and `connected_exact` show the two numbers are exactly **5** and **k+6**, respectively, for the entire same family. These strengthen the earlier sufficient bounds.

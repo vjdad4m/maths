@@ -290,4 +290,170 @@ theorem normalized_273_false (k : ℕ) : ¬ connectedNumber k ≤ totalNumber k 
 
 #print axioms gap
 #print axioms normalized_273_false
+/-! Sharpness of both forcing bounds. -/
+private def tri (k : ℕ) (e : Bool) : Finset (V k) := {P k e,Q k e false,Q k e true}
+
+private theorem disjoint_tri (k : ℕ) : Disjoint (tri k false) (tri k true) := by
+  simp [tri,P,Q,Ne.symm (poles_ne k)]
+
+private theorem tri_two {k : ℕ} {S : Finset (V k)} (ht : Total (G k) S) (e : Bool) :
+    2 ≤ (S ∩ tri k e).card := by
+  obtain ⟨b,hb⟩ := twin_hit ht.1 e
+  obtain ⟨y,hy,ha⟩ := ht.2 _ hb
+  have hb' : Q k e b ∈ tri k e := by cases b <;> simp [tri]
+  have hy' : y ∈ tri k e := by
+    rcases tip_neighbor.mp ha with h|h
+    · simp [h,tri]
+    · cases b <;> simp [h,tri]
+  have hd := card_le_card (show {Q k e b,y} ⊆ S ∩ tri k e by
+    intro x h
+    rcases mem_insert.mp h with rfl|hx
+    · exact mem_inter.mpr ⟨hb,hb'⟩
+    · rw [mem_singleton.mp hx]; exact mem_inter.mpr ⟨hy,hy'⟩)
+  simpa [ha.ne] using hd
+
+private theorem close_to_pole {k : ℕ} {e : Bool} {i : I k} (h : (base k).Adj (pole k e) i) :
+    ∀ f, i ≠ pole k f := by
+  intro f hi
+  subst i
+  cases e <;> cases f
+  · exact h.ne rfl
+  · have hh := height_step (x:=P k true) (y:=P k false) (show (G k).Adj _ _ from h.symm)
+    simp [height,pole,N,d] at hh
+    omega
+  · have hh := height_step (x:=P k true) (y:=P k false) (show (G k).Adj _ _ from h)
+    simp [height,pole,N,d] at hh
+    omega
+  · exact h.ne rfl
+
+private theorem outside_core_neighbor {k : ℕ} {e : Bool} {i : I k} (h : (base k).Adj (pole k e) i) :
+    Sum.inl i ∉ tri k false ∪ tri k true := by
+  simp [tri,P,Q,close_to_pole h false,close_to_pole h true]
+
+private theorem tri_stable (k : ℕ) :
+    Stable (G k) ((tri k false ∪ tri k true : Finset _) : Set _) := by
+  intro a ha z haz hn
+  change a∈tri k false ∪ tri k true at ha
+  obtain ⟨e,he⟩ : ∃ e, a∈tri k e := by
+    rcases mem_union.mp ha with h|h
+    · exact ⟨false,h⟩
+    · exact ⟨true,h⟩
+  have includeTri (e : Bool) : tri k e ⊆ tri k false ∪ tri k true := by
+    cases e
+    · exact subset_union_left
+    · exact subset_union_right
+  have tips (e b : Bool) : Q k e b∈tri k false ∪ tri k true :=
+    includeTri e (by cases b <;> simp [tri])
+  have poles (e : Bool) : P k e∈tri k false ∪ tri k true := includeTri e (by simp [tri])
+  simp only [tri,mem_insert,mem_singleton] at he
+  rcases he with rfl|rfl|rfl
+  · rcases z with i|⟨f,c⟩
+    · change (base k).Adj (pole k e) i at haz
+      have hsub : (base k).neighborFinset (pole k e) ⊆ {i} := by
+        intro j hj
+        have h := (mem_neighborFinset _ _ _).mp hj
+        by_contra hn'
+        have hne : Sum.inl j ≠ (Sum.inl i : V k) := by simpa using hn'
+        exact outside_core_neighbor h (hn (.inl j) h hne)
+      have hd := card_le_card hsub
+      change (base k).degree (pole k e) ≤ _ at hd
+      rw [cycleGraph_degree_three_le,card_singleton] at hd
+      omega
+    · exact tips f c
+  · rcases tip_neighbor.mp haz with h|h
+    · exact h ▸ poles e
+    · exact h ▸ tips e true
+  · rcases tip_neighbor.mp haz with h|h
+    · exact h ▸ poles e
+    · exact h ▸ tips e false
+
+theorem total_exact (k : ℕ) : totalNumber k = 5 := by
+  refine le_antisymm (total_upper k) ?_
+  obtain ⟨S,hs,hS⟩ := Nat.sInf_mem (s:={n | ∃ S : Finset (V k), S.card=n ∧ Total (G k) S})
+    ⟨_,S5 k,rfl,(total_five k).1⟩
+  change S.card = totalNumber k at hs
+  rw [← hs]
+  by_contra! h
+  let A := S ∩ tri k false
+  let B := S ∩ tri k true
+  have hd : Disjoint A B := (disjoint_tri k).mono inter_subset_right inter_subset_right
+  have hun : A ∪ B ⊆ S := union_subset inter_subset_left inter_subset_left
+  have h4 : 4 ≤ (A ∪ B).card := by
+    rw [card_union_of_disjoint hd]
+    exact Nat.add_le_add (tri_two hS false) (tri_two hS true)
+  have heq : A ∪ B=S := eq_of_subset_of_card_le hun (by omega)
+  have hin : (S : Set (V k)) ⊆ ((tri k false ∪ tri k true : Finset (V k)) : Set (V k)) := by
+    intro x hx
+    change x∈S at hx
+    rw [← heq] at hx
+    rcases mem_union.mp hx with ha|hb
+    · exact mem_union_left _ (mem_inter.mp ha).2
+    · exact mem_union_right _ (mem_inter.mp hb).2
+  exact outside_core_neighbor (first_adj k) (hS.1 _ hin (tri_stable k) (.inl 1))
+
+private def coreMap (k : ℕ) : Fin (d k+1) ↪ V k :=
+  ⟨fun i => Sum.inl ⟨i.val,by have := i.isLt; dsimp [d,N] at *; omega⟩,
+   fun _ _ he => Fin.ext (congrArg (fun z : I k => z.val) (Sum.inl.inj he))⟩
+private def arc (k : ℕ) : Finset (V k) :=
+  insert (Q k false false) (insert (Q k true false) (univ.map (coreMap k)))
+
+private theorem mem_arc (k : ℕ) {i : I k} (hi : i.val ≤ d k) : Sum.inl i ∈ arc k := by
+  apply mem_insert_of_mem; apply mem_insert_of_mem
+  exact mem_map.mpr ⟨⟨i.val,by omega⟩,mem_univ _,rfl⟩
+
+private theorem arc_five (k : ℕ) : S5 k ⊆ arc k := by
+  have poles (e : Bool) : P k e∈arc k := mem_arc k (by cases e <;> simp [pole])
+  intro x hx; simp only [S5,mem_insert,mem_singleton] at hx
+  rcases hx with rfl|rfl|rfl|rfl|rfl
+  · exact poles false
+  · exact poles true
+  · simp [arc]
+  · simp [arc]
+  · exact mem_arc k (by simp [d])
+
+private theorem arc_connected (k : ℕ) : ((G k).induce (arc k : Set (V k))).Connected := by
+  let H := (G k).induce (arc k : Set (V k))
+  let r : (arc k : Set (V k)) := ⟨P k false, mem_arc k (by simp [pole])⟩
+  have reach (n : ℕ) (hn : n≤d k) :
+      ∃ (hn' : n < N k) (hx : Sum.inl (⟨n,hn'⟩ : I k) ∈ arc k),
+        H.Reachable r ⟨.inl ⟨n,hn'⟩,hx⟩ := by
+    have hn' : n<N k := by dsimp [N,d] at *; omega
+    refine ⟨hn',mem_arc k hn,?_⟩
+    induction n with
+    | zero => exact .rfl
+    | succ n ih =>
+      have hprev : n≤d k := by omega
+      obtain hreach := ih hprev (by omega)
+      apply hreach.trans
+      apply Adj.reachable
+      change (base k).Adj ⟨n,_⟩ ⟨n+1,_⟩
+      apply cycleGraph_adj'.mpr; right
+      rw [Fin.sub_val_of_le (by exact Nat.le_succ n)]
+      simp
+  have any (x : (arc k : Set (V k))) : H.Reachable r x := by
+    obtain ⟨x,hx⟩ := x
+    change x∈arc k at hx
+    simp only [arc,mem_insert,mem_map,mem_univ,true_and] at hx
+    rcases hx with rfl|rfl|⟨j,rfl⟩
+    · apply Adj.reachable
+      exact (show (G k).Adj (P k false) (Q k false false) from rfl)
+    · obtain ⟨_,_,hp⟩ := reach (d k) (le_refl _)
+      exact hp.trans (Adj.reachable (show H.Adj _ _ from (show (G k).Adj (P k true) (Q k true false) from rfl)))
+    · obtain ⟨_,_,hp⟩ := reach j.val (by have := j.isLt; omega)
+      exact hp
+  have : Nonempty (arc k : Set (V k)) := ⟨r⟩
+  exact ⟨fun a b => (any a).symm.trans (any b)⟩
+
+theorem connected_exact (k : ℕ) : connectedNumber k = d k+3 := by
+  apply le_antisymm _ (connected_bound k)
+  apply Nat.sInf_le (s:={n | ∃ S : Finset (V k), S.card=n ∧ Conn (G k) S})
+  refine ⟨arc k,?_,⟨?_,arc_connected k⟩⟩
+  · have ht (e : Bool) : Q k e false ∉ univ.map (coreMap k) := by
+      simp [coreMap,Q,Finset.mem_map]
+    simp [arc,ht]
+  · intro X hSX hX
+    exact (total_five k).1.1 X (fun x hx => hSX (arc_five k hx)) hX
+
+#print axioms total_exact
+#print axioms connected_exact
 end CactusForcing

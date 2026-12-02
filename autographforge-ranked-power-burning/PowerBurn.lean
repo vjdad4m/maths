@@ -1,3 +1,4 @@
+import Mathlib.Tactic.FinCases
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Tactic.Linarith
@@ -152,4 +153,77 @@ theorem ranked_counterexample :
 #print axioms ranked_counterexample
 #print axioms power_eq
 #print axioms burns_three
+end PowerBurn
+
+namespace PowerBurn
+open Finset SimpleGraph
+
+/-- A graph that can burn in at most two rounds has a single power-domination
+seed: the first fire sees all vertices except possibly the last ignition. -/
+theorem one_power_seed_of_burns_at_most_two {V : Type*} [DecidableEq V] {H : SimpleGraph V}
+    (hc : H.Connected) {b : ℕ} (h : BurnsIn H b) (hb : b ≤ 2) :
+    ∃ r : V, PowerDominates H {r} := by
+  obtain ⟨src,cover⟩ := h
+  have bcases : b=0 ∨ b=1 ∨ b=2 := by omega
+  rcases bcases with rfl|rfl|rfl
+  · obtain ⟨v⟩ := hc.nonempty
+    obtain ⟨i,_⟩ := cover v
+    exact Fin.elim0 i
+  · refine ⟨src 0,?_⟩
+    intro v
+    obtain ⟨i,hi⟩ := cover v
+    have e : i = 0 := Subsingleton.elim _ _
+    subst i
+    have e : v=src 0 := hc.dist_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hi)
+    exact ⟨0,Or.inl (mem_singleton.mpr e)⟩
+  · let r := src 0
+    let s := src 1
+    have focus (v : V) (hn : ¬Observed H {r} 0 v) : v=s := by
+      obtain ⟨i,hi⟩ := cover v
+      fin_cases i
+      · change H.dist v r ≤ 1 at hi
+        have hd : H.dist v r = 0 ∨ H.dist v r = 1 := by omega
+        rcases hd with hz|ho
+        · exact (hn (Or.inl (mem_singleton.mpr (hc.dist_eq_zero_iff.mp hz)))).elim
+        · exact (hn (Or.inr ⟨r,mem_singleton_self _,(H.dist_eq_one_iff_adj.mp ho).symm⟩)).elim
+      · change H.dist v s ≤ 0 at hi
+        exact hc.dist_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hi)
+    refine ⟨r,?_⟩
+    intro v
+    by_cases hobs : Observed H {r} 0 v
+    · exact ⟨0,hobs⟩
+    · have hvr : v ≠ r := fun e => hobs (Or.inl (mem_singleton.mpr e))
+      let _ : Nontrivial V := ⟨⟨v,r,hvr⟩⟩
+      obtain ⟨w,hw⟩ := hc.preconnected.exists_adj_of_nontrivial v
+      have e := focus v hobs
+      have hwo : Observed H {r} 0 w := by
+        by_contra hn
+        exact hw.ne ((focus w hn).trans e.symm |>.symm)
+      refine ⟨1,Or.inr ⟨w,hwo,hw.symm,?_⟩⟩
+      intro u _ hn
+      exact (focus u hn).trans e.symm
+
+#print axioms one_power_seed_of_burns_at_most_two
+end PowerBurn
+
+namespace PowerBurn
+open Finset SimpleGraph
+
+/-- On the twin-leaf family with at least two arms the burning number is
+exactly three, not just at most three. -/
+theorem burning_exactly_three (m : ℕ) (hm : 2 ≤ m) : burningNumber m = 3 := by
+  apply le_antisymm (burns_three m)
+  by_contra! h
+  have attainable : BurnsIn (G m) (burningNumber m) := by
+    apply Nat.sInf_mem (s:={n | BurnsIn (G m) n})
+    let e := Fintype.equivFin (V m)
+    refine ⟨_,e.symm,?_⟩
+    intro v
+    exact ⟨e v,by rw [e.symm_apply_apply,SimpleGraph.dist_self]; omega⟩
+  obtain ⟨r, hr⟩ := one_power_seed_of_burns_at_most_two (connected m) attainable (by omega)
+  have hc := power_lower hr
+  simp at hc
+  omega
+
+#print axioms burning_exactly_three
 end PowerBurn

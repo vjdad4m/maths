@@ -9,4 +9,6 @@ The six-vertex side is no accident: [`SixTwoExitRegion.lean`](SixTwoExitRegion.l
 
 [`BridgeShoreSplit.lean`](BridgeShoreSplit.lean) extracts the decomposition behind any internal bridge in an induced piece with one exit. The side away from the outer exit has exactly one exit, while the other side has exactly two. It retains both crossing edges and their endpoint uniqueness.
 
+[`BridgeShoreRoot.lean`](BridgeShoreRoot.lean) checks the marked endpoints on the two canonical types and orients their isomorphisms. [`FifteenBridgeGlue.lean`](FifteenBridgeGlue.lean) proves that the two rooted isomorphisms assemble into an isomorphism of the whole induced piece.
+
 This is an attaining witness, not a classification of all 15-vertex pieces with an internal bridge. Both files replay with Lean 4.33.1 and only standard axioms.

@@ -8,7 +8,7 @@ open Finset SimpleGraph CubicLocalCut
 variable {X : Type*} [Fintype X] [DecidableEq X]
 variable (H : SimpleGraph X) [DecidableRel H.Adj]
 
-private theorem boundary_add_induced_degree (s : Finset X) (x : s) :
+theorem boundary_add_induced_degree (s : Finset X) (x : s) :
     (boundary H s x.val).card + (H.induce (s : Set X)).degree x = H.degree x.val := by
   let I := H.induce (s : Set X)
   have E : ((I.neighborFinset x).image Subtype.val) = (H.neighborFinset x.val)∩s := by

@@ -1,3 +1,6 @@
+import Mathlib.Tactic.FinCases
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Finset.Prod
 import Mathlib.Tactic.Ring
@@ -437,4 +440,198 @@ theorem missing_edges_odd_refined [Nonempty V] {T : Finset V} (h : MinimalTotal 
 
 #print axioms private_budget_refined
 #print axioms missing_edges_odd_refined
+end TotalDominationPrivate
+
+namespace TotalDominationPrivate
+open Finset SimpleGraph
+
+theorem minimalFromPrivate {V : Type*} [DecidableEq V] (G : SimpleGraph V)
+    {S : Finset V} (h : Total G S)
+    (hp : ∀ x ∈ S, ∃ p, G.Adj p x ∧ ∀ y ∈ S, G.Adj p y → x=y) : MinimalTotal G S := by
+  refine ⟨h,?_⟩
+  intro T hT td
+  obtain ⟨x,hx,ht⟩ := Finset.exists_of_ssubset hT
+  obtain ⟨p,_,hw⟩ := hp x hx
+  obtain ⟨y,hy,ha⟩ := td p
+  have he := hw y (hT.subset hy) ha
+  exact ht (he ▸ hy)
+
+private abbrev OddV (m : ℕ) := (Fin m × Bool) ⊕ Fin 6
+
+private def gadgetAdj (i j : Fin 6) : Prop :=
+  i≠j ∧ (i=5 ∨ j=5 ∨
+    (i=0 ∧ j=1) ∨ (i=1 ∧ j=0) ∨
+    (i=1 ∧ j=2) ∨ (i=2 ∧ j=1) ∨
+    (i=0 ∧ j=3) ∨ (i=3 ∧ j=0) ∨
+    (i=2 ∧ j=4) ∨ (i=4 ∧ j=2) ∨
+    (i=3 ∧ j=4) ∨ (i=4 ∧ j=3))
+
+private instance : DecidableRel gadgetAdj := fun _ _ => inferInstanceAs (Decidable (_ ∧ _))
+
+private theorem gadgetSymm : ∀ i j : Fin 6, gadgetAdj i j → gadgetAdj j i := by
+  decide +kernel
+
+private def oddG (m : ℕ) : SimpleGraph (OddV m) where
+  Adj x y := match x,y with
+    | .inl a,.inl b => a.1=b.1 ∧ a.2≠b.2
+    | .inl _,.inr b => b=5
+    | .inr a,.inl _ => a=5
+    | .inr a,.inr b => gadgetAdj a b
+  symm := ⟨fun x y h => by
+    cases x <;> cases y
+    · exact ⟨h.1.symm,h.2.symm⟩
+    · exact h
+    · exact h
+    · exact gadgetSymm _ _ h⟩
+  loopless := ⟨fun x => by
+    cases x with
+    | inl a => exact fun h => h.2 rfl
+    | inr a => exact fun h => h.1 rfl⟩
+
+private instance (m : ℕ) : DecidableRel (oddG m).Adj := fun x y => by
+  cases x <;> cases y <;> unfold oddG <;> dsimp <;> infer_instance
+
+private def oddMember {m : ℕ} (x : OddV m) : Prop :=
+  match x with | .inl _ => True | .inr i => i.val < 3
+
+private instance (m : ℕ) : DecidablePred (@oddMember m) := fun x => by
+  cases x <;> unfold oddMember <;> infer_instance
+
+private def oddSet (m : ℕ) : Finset (OddV m) :=
+  univ.filter oddMember
+
+private theorem odd_mem_left (m : ℕ) (u : Fin m × Bool) : Sum.inl u ∈ oddSet m := by
+  simp [oddSet,oddMember]
+
+private theorem odd_mem_right (m : ℕ) (i : Fin 6) : Sum.inr i ∈ oddSet m ↔ i.val < 3 := by
+  simp [oddSet,oddMember]
+
+private theorem odd_set_card (m : ℕ) : (oddSet m).card = 2*m+3 := by
+  have hh : (oddSet m).card = ∑ x : OddV m, if oddMember x then (1:ℕ) else 0 := by
+    rw [← sum_filter]
+    simp [oddSet]
+  rw [hh,Fintype.sum_sum_type]
+  simp [oddMember,Nat.mul_comm]
+  decide +kernel
+
+private theorem odd_universal (m : ℕ) (x : OddV m) (h : x ≠ .inr 5) :
+    (oddG m).Adj x (.inr 5) := by
+  cases x with
+  | inl a => rfl
+  | inr i =>
+    have e : i ≠ 5 := fun hi => h (congrArg Sum.inr hi)
+    exact ⟨e, Or.inr (Or.inl rfl)⟩
+
+private theorem odd_connected (m : ℕ) : (oddG m).Connected := by
+  have p (a : OddV m) : (oddG m).Reachable a (.inr 5) := by
+    by_cases h : a = .inr 5
+    · subst a; exact .rfl
+    · exact (odd_universal m a h).reachable
+  exact ⟨fun a b => (p a).trans (p b).symm⟩
+
+private theorem odd_minimal (m : ℕ) : MinimalTotal (oddG m) (oddSet m) := by
+  apply minimalFromPrivate
+  · intro v
+    rcases v with ⟨i,b⟩|i
+    · exact ⟨.inl (i,!b),odd_mem_left _ _,rfl,by cases b <;> simp⟩
+    · fin_cases i
+      all_goals
+        first
+        | exact ⟨.inr 0,(odd_mem_right _ _).mpr (by decide),by change gadgetAdj _ _; decide⟩
+        | exact ⟨.inr 1,(odd_mem_right _ _).mpr (by decide),by change gadgetAdj _ _; decide⟩
+        | exact ⟨.inr 2,(odd_mem_right _ _).mpr (by decide),by change gadgetAdj _ _; decide⟩
+  · intro x hx
+    rcases x with ⟨i,b⟩|i
+    · refine ⟨.inl (i,!b),⟨rfl,by cases b <;> simp⟩,?_⟩
+      intro y hy ha
+      rcases y with ⟨j,c⟩|j
+      · have ha' : i=j ∧ (!b)≠c := ha
+        rcases ha' with ⟨rfl,ne⟩
+        cases b <;> cases c <;> simp_all
+      · have hj : j.val < 3 := (odd_mem_right _ _).mp hy
+        have eq : j=5 := ha
+        subst j; simp at hj
+    · have hlt : i.val < 3 := (odd_mem_right _ _).mp hx
+      let p : Fin 6 := if i=0 then 3 else if i=1 then 0 else 4
+      have cert : ∀ (i : Fin 6), i.val < 3 →
+          (let p : Fin 6 := if i=0 then 3 else if i=1 then 0 else 4
+           p ≠ 5 ∧ gadgetAdj p i ∧ ∀ (j : Fin 6), j.val < 3 → gadgetAdj p j → i=j) := by
+        decide +kernel
+      obtain ⟨hn,ha,hU⟩ := cert i hlt
+      refine ⟨.inr p,ha,?_⟩
+      intro y hy hyA
+      rcases y with a|j
+      · exact (hn hyA).elim
+      · exact congrArg Sum.inr (hU j ((odd_mem_right _ _).mp hy) hyA)
+
+/-- Count complement degrees of the three-vertex path plus two private
+witnesses, glued to a matching and one universal vertex. -/
+private theorem odd_edge_card (m : ℕ) :
+    2*(oddG m)ᶜ.edgeFinset.card = (2*m+3)^2+2*(2*m+3)-5 := by
+  have rightPart (i : Fin 6) :
+      (∑ j : Fin 6, if i ≠ j ∧ ¬gadgetAdj i j then (1:ℕ) else 0) = if i=5 then 0 else 2 := by
+    revert i; decide +kernel
+  have leftPart (i : Fin m) (b : Bool) :
+      ∀ a : Fin m × Bool, (oddG m)ᶜ.Adj (.inl (i,b)) (.inl a) ↔ i≠a.1 := by
+    rintro ⟨j,c⟩
+    change (Sum.inl (i,b) ≠ (Sum.inl (j,c) : OddV m) ∧ ¬(i=j ∧ b≠c)) ↔ i≠j
+    cases b <;> cases c <;> simp
+  have dr (x : OddV m) : (oddG m)ᶜ.degree x = ∑ y, if (oddG m)ᶜ.Adj x y then 1 else 0 := by
+    rw [← card_neighborFinset_eq_degree, neighborFinset_eq_filter]
+    rw [← sum_filter]
+    simp only [sum_const_nat, Nat.mul_one]
+  have dl (i : Fin m) (b : Bool) : (oddG m)ᶜ.degree (.inl (i,b)) = 2*(m-1)+5 := by
+    rw [dr,Fintype.sum_sum_type]
+    simp_rw [leftPart i b]
+    have hR : (∑ j : Fin 6, if (oddG m)ᶜ.Adj (.inl (i,b)) (.inr j) then (1:ℕ) else 0) = 5 := by
+      simp [SimpleGraph.compl_adj,oddG,Fin.sum_univ_succ]
+    rw [hR,Fintype.sum_prod_type]
+    have hinner (j : Fin m) : (∑ _b : Bool, if i ≠ j then (1:ℕ) else 0)
+        = (if i ≠ j then 2 else 0) := by
+      by_cases h : i ≠ j <;> simp [h]
+    simp_rw [hinner]
+    rw [← sum_filter]
+    simp only [sum_const_nat]
+    have hfilter : (univ.filter (fun a : Fin m => i ≠ a)).card = m-1 := by
+      rw [show (univ.filter (fun a : Fin m => i ≠ a)) = univ.erase i by ext a; simp [ne_comm]]
+      simp
+    rw [hfilter]
+    omega
+  have dg (i : Fin 6) : (oddG m)ᶜ.degree (.inr i) = if i=5 then 0 else 2*m+2 := by
+    rw [dr,Fintype.sum_sum_type]
+    have hL : (∑ j : Fin m × Bool, if (oddG m)ᶜ.Adj (.inr i) (.inl j) then (1:ℕ) else 0) =
+        if i=5 then 0 else 2*m := by
+      change (∑ j : Fin m × Bool, if _ ∧ ¬i=5 then (1:ℕ) else 0) = _
+      by_cases h : i=5 <;> simp [h,Fintype.card_prod,Nat.mul_comm]
+    have hR : (∑ j : Fin 6, if (oddG m)ᶜ.Adj (.inr i) (.inr j) then (1:ℕ) else 0) =
+        if i=5 then 0 else 2 := by
+      simpa [SimpleGraph.compl_adj, oddG] using rightPart i
+    rw [hL,hR]
+    by_cases h : i=5 <;> simp [h]
+  rw [← (oddG m)ᶜ.sum_degrees_eq_twice_card_edges,Fintype.sum_sum_type]
+  have dl' (a : Fin m × Bool) : (oddG m)ᶜ.degree (.inl a) = 2*(m-1)+5 := dl a.1 a.2
+  simp_rw [dl',dg]
+  simp only [sum_const_nat,card_univ,Fintype.card_prod,Fintype.card_fin,Fintype.card_bool]
+  simp [Fin.sum_univ_succ]
+  cases m with
+  | zero => decide +kernel
+  | succ m =>
+    have z : Nat.succ m - 1 = m := rfl
+    rw [z]
+    have he : 5 ≤ (2 * m.succ + 3)^2 + 2 * (2 * m.succ + 3) := by
+      have hx : 5 ≤ 2*m.succ+3 := by omega
+      omega
+    apply (Nat.eq_sub_of_add_eq ?_)
+    ring
+
+/-- At every odd cardinality ≥3, the refined bound is attained by a connected graph. -/
+theorem odd_bound_sharp (m : ℕ) :
+    ∃ (G : SimpleGraph (OddV m)) (S : Finset (OddV m)) (_ : DecidableRel Gᶜ.Adj),
+      G.Connected ∧ MinimalTotal G S ∧ S.card=2*m+3 ∧
+        2*Gᶜ.edgeFinset.card = S.card^2+2*S.card-5 := by
+  refine ⟨oddG m,oddSet m,inferInstance,odd_connected m,odd_minimal m,odd_set_card m,?_⟩
+  rw [odd_set_card]
+  exact odd_edge_card m
+
+#print axioms odd_bound_sharp
 end TotalDominationPrivate

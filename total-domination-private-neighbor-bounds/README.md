@@ -11,3 +11,5 @@ Lean 4.33.1 with warnings as errors; the four exported results use only `propext
 ## Refined bound
 
 Count also the reverse oriented missing edges from a vertex of S that is not itself a selected private neighbor to an inside private neighbor. There are at least `s(k − s − 1)` of this additional, disjoint class. For odd k ≥ 3 this yields the stronger Lean bound `2ē ≥ k² + 2k − 5`.
+
+The refined odd bound is **sharp at every odd k ≥ 3**, even for connected graphs. Use a matching and a three-vertex path as the designated set S. Give the two ends of the path one outside private neighbor each, join those two witnesses by an edge, and use one universal vertex to make the graph connected. The construction and the exact missing-edge count are both Lean checked.

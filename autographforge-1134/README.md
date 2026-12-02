@@ -16,4 +16,4 @@ The upper bounds are not restricted to cographs. Connected cographs have diamete
 
 All three constants are attained simultaneously on the balanced complete bipartite graph K₃,₃: triameter 6, Slater 2, Roman domination 4, legal burning 3. The three-leaf star shows all three bounds fail if regularity is simply dropped.
 
-Lean 4.33.1: check `TriameterTwo`, `ShortDomination`, `ShortBurning`, and `SharpTriameter` in dependency order. Existing modules `CographDistances` (cograph-distances), `SlaterResidue` (autographforge-95), `BurningLegalization` (autographforge-1164), and `CompleteBipartiteZ` (autographforge-1122) supply the common definitions. The audited theorems use only standard Lean axioms.
+Lean 4.33.1: check `TriameterTwo`, `ShortDomination`, `ShortBurning`, and `SharpTriameter` in dependency order. Existing modules `CographDistances` (autographforge-521), `SlaterResidue` (autographforge-95), `BurningLegalization` (autographforge-1164), and `CompleteBipartiteZ` (autographforge-1122) supply the common definitions. The audited theorems use only standard Lean axioms.

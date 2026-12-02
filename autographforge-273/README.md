@@ -9,3 +9,7 @@ Context: [Brimkov et al., connected zero forcing on cactus graphs](https://www.s
 ## Sharp values
 
 The additional theorems `total_exact` and `connected_exact` show the two numbers are exactly **5** and **k+6**, respectively, for the entire same family. These strengthen the earlier sufficient bounds.
+
+## Prior public counterexample
+
+The same family, including the 10-vertex witness, was reported by Aarush Bathula in [AutoGraphForge issue #10](https://github.com/JanPastorek/AutoGraphForge/issues/10) on November 29, 2026. This contribution is an independent Lean verification and gives the exact two invariant values for every member; it is not a new counterexample discovery.

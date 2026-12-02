@@ -43,11 +43,10 @@ theorem slater_le_subtotal (h : Defined G) : slaterNumber G ≤ subTotalNumber G
     omega
   exact ht ▸ Nat.sInf_le (s:={n | ∃ S : Finset V,S.card=n ∧ SlaterWitness G S}) ⟨T,rfl,hw⟩
 
-/-- At most one extra positive-degree vertex pays for each vertex of a Slater
-witness; if fewer remain, all positive degree mass is already enough. -/
-theorem subtotal_witness_from_slater (Gdef : Defined G) {S : Finset V}
-    (hs : SlaterWitness G S) :
-    ∃ T : Finset V, S⊆T ∧ SubTotalWitness G T ∧ T.card≤2*S.card := by
+/-- Complete a degree-threshold witness by adding positive degree vertices. -/
+theorem fill_degree_deficit (Gdef : Defined G) {S : Finset V} (k : ℕ)
+    (hs : Fintype.card V ≤ (∑ v∈S,G.degree v)+k) :
+    ∃ T : Finset V, S⊆T ∧ SubTotalWitness G T ∧ T.card≤S.card+k := by
   let B := ((univ : Finset V) \ S).filter (fun v => 0<G.degree v)
   have bd : Disjoint S B := by
     apply Finset.disjoint_left.mpr
@@ -56,18 +55,17 @@ theorem subtotal_witness_from_slater (Gdef : Defined G) {S : Finset V}
   have hp (v : V) (hv : v∈B) : 1≤G.degree v := (mem_filter.mp hv).2
   have key (A : Finset V) (ha : A⊆B) :
       Disjoint S A := bd.mono_right ha
-  by_cases enough : S.card ≤ B.card
+  by_cases enough : k ≤ B.card
   · obtain ⟨A,hA,hAc⟩ := exists_subset_card_eq enough
     have dd := key A hA
-    have hsum : S.card ≤ ∑ v∈A,G.degree v := by
+    have hsum : k ≤ ∑ v∈A,G.degree v := by
       rw [← hAc]
       simpa only [sum_const_nat,Nat.mul_one] using sum_le_sum (fun v hv => hp v (hA hv))
     refine ⟨S∪A,subset_union_left,?_,?_⟩
-    · unfold SubTotalWitness SlaterWitness at *
+    · unfold SubTotalWitness
       rw [sum_union dd]
       omega
     · rw [card_union_of_disjoint dd,hAc]
-      omega
   · refine ⟨S∪B,subset_union_left,?_,?_⟩
     · unfold SubTotalWitness
       have total : Fintype.card V ≤ ∑ v,G.degree v := Gdef
@@ -81,6 +79,15 @@ theorem subtotal_witness_from_slater (Gdef : Defined G) {S : Finset V}
       exact eq ▸ total
     · rw [card_union_of_disjoint bd]
       omega
+
+/-- A Slater witness of size s is missing at most s units of degree sum. -/
+theorem subtotal_witness_from_slater (Gdef : Defined G) {S : Finset V}
+    (hs : SlaterWitness G S) :
+    ∃ T : Finset V, S⊆T ∧ SubTotalWitness G T ∧ T.card≤2*S.card := by
+  obtain ⟨T,sub,valid,card⟩ := fill_degree_deficit G Gdef (S:=S) S.card (by
+    unfold SlaterWitness at hs
+    omega)
+  exact ⟨T,sub,valid,by omega⟩
 
 /-- Normalized AutoGraphForge row 104 on the whole defined domain. -/
 theorem normalized_104 (h : Defined G) : subTotalNumber G ≤ 2*slaterNumber G := by
@@ -134,4 +141,76 @@ theorem sharp_factor_two :
   exact ⟨H,inferInstance,hd,by omega,by omega⟩
 
 #print axioms sharp_factor_two
+end SubTotalSlater
+
+namespace SubTotalSlater
+open Finset SimpleGraph
+open scoped Classical
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+variable (G : SimpleGraph V) [DecidableRel G.Adj]
+
+def Roman (f : V→ℕ) : Prop :=
+  (∀ v, f v≤2) ∧ ∀ v, f v=0 → ∃ w, G.Adj w v ∧ f w=2
+
+noncomputable def romanNumber : ℕ :=
+  sInf {n | ∃ f : V→ℕ,(∑v,f v)=n ∧ Roman G f}
+
+omit [DecidableEq V] in
+private theorem indicator_sum (p : V→Prop) [DecidablePred p] (m : ℕ) :
+    (∑ v,if p v then m else 0) = (univ.filter p).card*m := by
+  rw [← sum_filter]
+  simp only [sum_const_nat]
+
+/-- Every Roman labeling admits a sub-total degree witness of at most the
+same weight, on the full defined domain. -/
+theorem subtotal_witness_from_roman (hd : Defined G) {f : V→ℕ} (hf : Roman G f) :
+    ∃ T : Finset V, SubTotalWitness G T ∧ T.card≤∑v,f v := by
+  let Z := (univ : Finset V).filter (fun v => f v=0)
+  let A := (univ : Finset V).filter (fun v => f v=1)
+  let S := (univ : Finset V).filter (fun v => f v=2)
+  have hz : Z.card ≤ ∑ v∈S,G.degree v := by
+    have sub : Z⊆S.biUnion (fun v => G.neighborFinset v) := by
+      intro v hv
+      obtain ⟨u,adj,hu⟩ := hf.2 v (mem_filter.mp hv).2
+      exact mem_biUnion.mpr ⟨u,mem_filter.mpr ⟨mem_univ _,hu⟩,(G.mem_neighborFinset u v).mpr adj⟩
+    exact (card_le_card sub).trans
+      (by simpa only [card_neighborFinset_eq_degree] using (card_biUnion_le (s:=S) (t:=fun v => G.neighborFinset v)))
+  have count : Fintype.card V=Z.card+A.card+S.card := by
+    have h (v : V) : (1:ℕ) =
+        (if f v=0 then 1 else 0)+(if f v=1 then 1 else 0)+(if f v=2 then 1 else 0) := by
+      have hh := hf.1 v
+      split <;> split <;> split <;> omega
+    calc
+      _ = ∑ _v : V,(1:ℕ) := by simp
+      _ = ∑ v : V,((if f v=0 then 1 else 0)+(if f v=1 then 1 else 0)+(if f v=2 then 1 else 0)) :=
+        sum_congr rfl fun v _ => h v
+      _ = _ := by
+        rw [sum_add_distrib,sum_add_distrib,indicator_sum,indicator_sum,indicator_sum]
+        simp [Z,A,S]
+  have wt : (∑ v,f v)=S.card*2+A.card := by
+    have hh (v : V) : f v=(if f v=2 then 2 else 0)+(if f v=1 then 1 else 0) := by
+      have hd := hf.1 v
+      split <;> split <;> omega
+    rw [sum_congr rfl (fun v _ => hh v),sum_add_distrib,indicator_sum,indicator_sum]
+    simp [S,A]
+  have need : Fintype.card V ≤ (∑ v∈S,G.degree v)+(S.card+A.card) := by omega
+  obtain ⟨T,_,ht,hT⟩ := fill_degree_deficit G hd _ need
+  exact ⟨T,ht,by omega⟩
+
+/-- Exact normalized AutoGraphForge row 101. -/
+theorem normalized_101 (hd : Defined G) : subTotalNumber G≤romanNumber G := by
+  let A : Set ℕ := {n | ∃ f : V→ℕ,(∑v,f v)=n ∧ Roman G f}
+  have hw : (∑ _v : V,(1:ℕ))∈A := by
+    refine ⟨fun _ => 1,rfl,?_⟩
+    exact ⟨fun _ => (show (1:ℕ)≤2 by decide),fun _ h => by change (1:ℕ)=0 at h; omega⟩
+  obtain ⟨f,hf,hR⟩ := Nat.sInf_mem (s:=A) ⟨_,hw⟩
+  change (∑ v,f v)=romanNumber G at hf
+  obtain ⟨T,hT,hcount⟩ := subtotal_witness_from_roman G hd hR
+  have hh : subTotalNumber G≤T.card := Nat.sInf_le
+    (s:={n | ∃ T : Finset V,T.card=n ∧ SubTotalWitness G T}) ⟨T,rfl,hT⟩
+  exact hh.trans (hf ▸ hcount)
+
+#print axioms subtotal_witness_from_roman
+#print axioms normalized_101
 end SubTotalSlater

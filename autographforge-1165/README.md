@@ -1,0 +1,13 @@
+# Exact matching and zero-forcing obstructions
+
+A maximal matching is deficient if it leaves at least one vertex unmatched. On finite graphs with no induced four-cycle, **every** maximal matching is perfect exactly when every connected component is a clique of even order. This is the induced-C₄-free case of the classical randomly matchable graph classification, formalized through a two-edge exchange.
+
+The exchange starts with a perfect matching containing ab and cd. If ac is an edge but bd is not, replacing the two matched edges by ac leaves precisely b and d unmatched, so the resulting matching is smaller but still maximal. If bd is an edge, switching to ac and bd instead produces a perfect matching containing the given crossing edge. With no deficient matching and no induced C₄, an edge across two matched pairs therefore forces all four crossing edges. This implies that adjacency inside a component closes along paths and that the components are even cliques. For the converse, a maximal matching cannot leave two vertices unmatched in any clique.
+
+One consequence is stronger than catalogue [row 1165](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1165): in an induced-C₄-free graph, **one** even-degree vertex suffices for a maximal matching with fewer than half as many edges as vertices. Every edge cover has at least half the order in edges, yielding a gap of at least one. An Eulerian chordal graph satisfies the hypotheses.
+
+The independent zero-forcing result classifies the exact obstruction to Z+2 ≤ twice the minimum edge cover on nontrivial graphs with an edge cover: the inequality fails precisely for complete graphs of even order. On any noncomplete graph without isolates, an edge and a nonedge sharing an endpoint let an ordinary zero-forcing process start with two white vertices. Complete graphs have exact zero-forcing number n−1; the odd-order case still satisfies the bound. This proves [row 1136](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1136).
+
+[Row 1168](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1168) is the elementary edge-cover bound n−1 on the edge-cover domain: extend a one-edge matching by one incident edge for each vertex still uncovered.
+
+Build `ChordalMatchSwap`, `ChordalEulerianCover`, `ChordalMatchClassification`, and `ForcingCoverGap` in order with Lean 4.33.1. The checked modules depend on the previously committed `SharpCoverTranslation` and `ForcingAndCover` modules. All audited theorems use only standard Lean axioms.

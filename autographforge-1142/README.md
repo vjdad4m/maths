@@ -45,3 +45,15 @@ The greedy replay also handles $n\equiv2\pmod4$ now. After the bulk degree-three
 For $n\ge22$, write $n=24k+22+2j$ with $0\le j\le11$. In the support tree above use $3k+2$ seven-vertex subdivided $K_{3,3}$ branches, plus one branch of order $7+2j$. The latter is another subdivided $K_{3,3}$ if $j=0$ and a subdivided prism otherwise. The count of edges touching private marked regions forces at least $k+4(3k+2)+(4+j)=13k+12+j$ cover edges. The universal Lean theorem gives a cover at that size, since it is exactly $\lfloor(13n+2)/24\rfloor$.
 
 `AttachmentKit.lean` and `CubicGraft.lean` formalize the construction for arbitrary suitable pointed branches, including the general lower count, so graph properties are not checked separately for each global order. `PortablePrisms.lean` and `SmallCubic.lean` supply the finite branch and small-order libraries; their local adjacency, degrees and parent certificates are kernel-checked. Build these four modules and the earlier universal theorem before checking `AllOrders.lean`. The final theorem uses only standard axioms.
+
+## Planar refinement
+
+`PlanarWitness28.lean` checks a **planar** 28-vertex counterexample to the original row: three subdivided cubes joined to one hub. Its edge cover is exactly 15, with Havel–Hakimi residue 7. The certificate checks all 42 edges and the separation of their **entire real segments**, not merely graph adjacency or a grid of sample points.
+
+The sharper upper bound holds for every connected triangle-free cubic graph containing no induced copy of the specific one-edge subdivision of $K_{3,3}$:
+[
+\gamma_e(G)\le n/2+\lfloor (n+2)/30\rfloor.
+]
+`PlanarCutBound.lean` checks the result with this explicit hypothesis. Any set of seven vertices with a one-edge boundary induces six degree-three vertices and one degree-two vertex. Choose two adjacent degree-three vertices; their disjoint neighborhoods cover six vertices. After labeling them and the remaining vertex, only eight possible adjacencies are undecided. The kernel checks all 256 combinations and confirms that every eligible one is the subdivision of $K_{3,3}$. Thus the odd one-edge blocks each have at least nine vertices under the exclusion hypothesis. The same cut, contraction and Tutte argument now uses $n\ge15d-2$.
+
+Planar graphs satisfy the exclusion by [classical nonplanarity of subdivisions of $K_{3,3}$](https://www.kurims.kyoto-u.ac.jp/EMIS/monographs/Diestel/en/GraphTheoryIII.pdf#page=108). That geometric implication is not assumed as a Lean axiom and is not proved in these files. The upper bound and the explicit 28-vertex planar witness use only standard Lean axioms. The example attains the planar upper bound at order 28.

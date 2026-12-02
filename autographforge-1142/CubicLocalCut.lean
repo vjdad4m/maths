@@ -147,6 +147,64 @@ theorem seven_of_single_crossing (hG : ∀ x,G.degree x=3)
   rcases ho with ⟨k,hk⟩
   omega
 
+private theorem inside_degree_induce {s : Finset V} (x : s) :
+    (inside G s).degree x.val=(G.induce (s : Set V)).degree x := by
+  classical
+  have E : (((G.induce (s : Set V)).neighborFinset x).image Subtype.val) =
+      (G.neighborFinset x.val)∩s := by
+    ext y
+    rw [mem_image,mem_inter,mem_neighborFinset]
+    constructor
+    · rintro ⟨u,hu,rfl⟩
+      exact ⟨((G.induce (s : Set V)).mem_neighborFinset x u).mp hu,u.prop⟩
+    · rintro ⟨a,m⟩
+      exact ⟨⟨y,m⟩,((G.induce (s : Set V)).mem_neighborFinset x ⟨y,m⟩).mpr a,rfl⟩
+  have C := congrArg Finset.card E
+  rw [card_image_of_injective _ Subtype.val_injective,card_neighborFinset_eq_degree,
+    ←inside_neighbors G s x.val x.prop,card_neighborFinset_eq_degree] at C
+  exact C.symm
+
+/-- A cubic cut of size one leaves exactly one degree-two vertex in the
+induced graph, and every other vertex keeps all three neighbors. -/
+theorem one_edge_degree_profile (hG : ∀ x,G.degree x=3)
+    {s : Finset V} (h1 : crossing G s=1) :
+    ∃ b : s,∀ a : s,(G.induce (s : Set V)).degree a=if a=b then 2 else 3 := by
+  classical
+  have exists_b : ∃ b∈s,0<(boundary G s b).card := by
+    by_contra! h
+    have Z : crossing G s=0 := by
+      unfold crossing
+      exact sum_eq_zero fun x hx=>Nat.eq_zero_of_le_zero (h x hx)
+    omega
+  obtain ⟨b,hb,hp⟩ := exists_b
+  have B : (boundary G s b).card=1 := by
+    have u : (boundary G s b).card≤crossing G s :=
+      single_le_sum (f:=fun a=>(boundary G s a).card) (fun _ _=>Nat.zero_le _) hb
+    omega
+  have zb {x : V} (hx : x∈s) (xn : x≠b) : (boundary G s x).card=0 := by
+    have xb : x∈s.erase b := mem_erase.mpr ⟨xn,hx⟩
+    have u : (boundary G s x).card≤∑ v∈s.erase b,(boundary G s v).card :=
+      single_le_sum (f:=fun a=>(boundary G s a).card) (fun _ _=>Nat.zero_le _) xb
+    have e := sum_erase_add (f:=fun a=>(boundary G s a).card) s hb
+    change _ + _ = crossing G s at e
+    omega
+  refine ⟨⟨b,hb⟩,?_⟩
+  intro a
+  rw [←inside_degree_induce]
+  have e := per_vertex G s a.prop
+  rw [hG] at e
+  by_cases eq : a.val=b
+  · have eq' : a=⟨b,hb⟩ := Subtype.ext eq
+    rw [if_pos eq']
+    rw [eq,B] at e
+    have r : (inside G s).degree a.val=(inside G s).degree b := congrArg (fun v => (inside G s).degree v) eq
+    omega
+  · have ne : a≠⟨b,hb⟩ := fun p=>eq (congrArg Subtype.val p)
+    rw [if_neg ne]
+    rw [zb a.prop eq] at e
+    omega
+
+#print axioms one_edge_degree_profile
 #print axioms crossing_parity
 #print axioms seven_of_single_crossing
 end CubicLocalCut

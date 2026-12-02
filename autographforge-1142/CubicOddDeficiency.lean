@@ -111,10 +111,15 @@ private theorem global_cross (hG : ∀ x,G.degree x=3) (S : Set V) [Fintype (CC 
     _ = _ := by simp [hG,Nat.mul_comm]
 
 
-theorem deficiency (hG : ∀ x,G.degree x=3) (conn : G.Connected)
-    (tri : ∀ x y z,G.Adj x y → G.Adj x z → ¬G.Adj y z)
-    (S : Set V) : 
-    12*(Deleted G S).coe.oddComponents.ncard ≤ Fintype.card V+12*S.ncard+2 := by
+def branchSize (stronger : Bool) : ℕ := if stronger then 9 else 7
+def scale (stronger : Bool) : ℕ := if stronger then 15 else 12
+
+theorem deficiency_scaled (stronger : Bool) (hG : ∀ x,G.degree x=3) (conn : G.Connected)
+    (small : ∀ s : Finset V,s.Nonempty → s≠univ → Odd s.card →
+      crossing G s=1 → branchSize stronger≤s.card)
+    (S : Set V) :
+    scale stronger*(Deleted G S).coe.oddComponents.ncard ≤
+      Fintype.card V+scale stronger*S.ncard+2 := by
   classical
   let : Fintype (CC G S) := Fintype.ofFinite _
   let OddC := (Deleted G S).coe.oddComponents.toFinset
@@ -153,24 +158,25 @@ theorem deficiency (hG : ∀ x,G.degree x=3) (conn : G.Connected)
       by_contra h
       have E : (Deleted G (∅ : Set V)).coe.oddComponents.ncard=1 := by omega
       exact hn (E ▸ (show Odd (1:ℕ) by decide))
-    omega
+    rw [H]; simp
   · have sNonempty : S.Nonempty := Set.nonempty_iff_ne_empty.mpr eS
     have odd (c : CC G S) (hc : c∈OddC) : Odd (region G S c).card := by
       rw [region_card]
       exact (Set.mem_toFinset (s:=(Deleted G S).coe.oddComponents)).mp hc
-    have pos (c : CC G S) : 0<crossing G (region G S c) := by
+    have proper (c : CC G S) : region G S c≠univ := by
       obtain ⟨v,hv⟩ := sNonempty
-      exact crossing_pos G conn (region_nonempty G S c)
-        (fun h=>region_out G S c (h ▸ mem_univ v) hv)
+      exact fun h=>region_out G S c (h ▸ mem_univ v) hv
+    have pos (c : CC G S) : 0<crossing G (region G S c) :=
+      crossing_pos G conn (region_nonempty G S c) (proper c)
     have hHeavy (c : CC G S) (hc : c∈Heavy) : 3≤crossing G (region G S c) := by
       obtain ⟨o,l⟩ := mem_sdiff.mp hc
       have n : crossing G (region G S c)≠1 := fun e=>l (mem_filter.mpr ⟨o,e⟩)
       obtain ⟨q,hq⟩ := crossing_odd G hG (odd c o)
       have p := pos c
       omega
-    have hLight (c : CC G S) (hc : c∈Light) : 7≤(region G S c).card := by
+    have hLight (c : CC G S) (hc : c∈Light) : branchSize stronger≤(region G S c).card := by
       obtain ⟨o,e⟩ := mem_filter.mp hc
-      exact seven_of_single_crossing G hG tri (odd c o) e
+      exact small _ (region_nonempty G S c) (proper c) (odd c o) e
     have bound_cross := global_cross G hG S
     have bound_size := order_region G S
     have sum_split (f : CC G S→ℕ) :
@@ -186,9 +192,9 @@ theorem deficiency (hG : ∀ x,G.degree x=3) (conn : G.Connected)
         sum_le_sum_of_subset (subset_univ _)
       have P := sum_split (fun c=>crossing G (region G S c))
       omega
-    have split_size : S.ncard + Heavy.card + 7*Light.card ≤ Fintype.card V := by
-      have L : 7*Light.card ≤ ∑ c∈Light,(region G S c).card := by
-        simpa [Nat.mul_comm] using (sum_le_sum (f:=fun _=>7) hLight)
+    have split_size : S.ncard + Heavy.card + branchSize stronger*Light.card ≤ Fintype.card V := by
+      have L : branchSize stronger*Light.card ≤ ∑ c∈Light,(region G S c).card := by
+        simpa [Nat.mul_comm] using (sum_le_sum (f:=fun _=>branchSize stronger) hLight)
       have H : Heavy.card ≤ ∑ c∈Heavy,(region G S c).card := by
         simpa using (sum_le_sum (f:=fun _=>1) (g:=fun c=>(region G S c).card)
           (fun c (_ : c∈Heavy)=>card_pos.mpr (region_nonempty G S c)))
@@ -196,8 +202,17 @@ theorem deficiency (hG : ∀ x,G.degree x=3) (conn : G.Connected)
         sum_le_sum_of_subset (subset_univ _)
       have P := sum_split (fun c=>(region G S c).card)
       omega
-    change 12*(Deleted G S).coe.oddComponents.ncard ≤ _
-    omega
+    change scale stronger*(Deleted G S).coe.oddComponents.ncard ≤ _
+    cases stronger <;> simp [branchSize,scale] at split_size ⊢ <;> omega
+
+theorem deficiency (hG : ∀ x,G.degree x=3) (conn : G.Connected)
+    (tri : ∀ x y z,G.Adj x y → G.Adj x z → ¬G.Adj y z)
+    (S : Set V) :
+    12*(Deleted G S).coe.oddComponents.ncard ≤ Fintype.card V+12*S.ncard+2 :=
+  deficiency_scaled G false hG conn
+    (fun s _ _ odd one=>seven_of_single_crossing G hG tri (s:=s) odd one) S
+
+#print axioms deficiency_scaled
 
 #print axioms deficiency
 end CubicOddDeficiency

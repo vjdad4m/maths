@@ -156,6 +156,38 @@ theorem sharp_bound_full_residue
   refine ⟨E,hE,?_⟩
   split <;> omega
 
+/-- The extra cut condition expected for planar triangle-free cubic graphs.
+No planarity axiom is used: a seven-vertex one-edge cut is ruled out explicitly. -/
+def NoSevenSingleBoundary : Prop :=
+  ∀ s : Finset V,s.card=7 → CubicLocalCut.crossing G s≠1
+
+theorem sharp_bound_if_no_seven
+    (degree : ∀ x,G.degree x=3) (conn : G.Connected)
+    (tri : ∀ x y z,G.Adj x y → G.Adj x z → ¬G.Adj y z)
+    (noSeven : NoSevenSingleBoundary G) :
+    ∃ E : Family V, SharpCoverTranslation.EdgeCover G E ∧
+      E.card≤Fintype.card V/2+(Fintype.card V+2)/30 := by
+  have even : Even (Fintype.card V) := by
+    have H := G.sum_degrees_eq_twice_card_edges
+    have E : (∑ v : V,G.degree v)=3*Fintype.card V := by simp [degree,Nat.mul_comm]
+    rw [E] at H
+    exact ⟨Fintype.card V/2, by omega⟩
+  have one (s : Finset V) (_ : s.Nonempty) (_ : s≠univ) (odd : Odd s.card)
+      (cross : CubicLocalCut.crossing G s=1) : CubicOddDeficiency.branchSize true≤s.card := by
+    have h := CubicLocalCut.seven_of_single_crossing G degree tri odd cross
+    have ne : s.card≠7 := fun e=>noSeven s e cross
+    obtain ⟨q,hq⟩ := odd
+    change 9≤s.card
+    omega
+  have obd := CubicOddDeficiency.deficiency_scaled G true degree conn one
+  obtain ⟨P,hP⟩ := perfect_extension_scaled G true even obd
+  obtain ⟨M,hM,hm,hcard⟩ := matching_from_pad G hP
+  obtain ⟨E,hE,H⟩ := SharpCoverTranslation.cover_extend_matching G (incident G degree) hM hm
+  obtain ⟨q,hq⟩ := even
+  simp at hcard
+  exact ⟨E,hE,by omega⟩
+
+#print axioms CubicSharpUniversal.sharp_bound_if_no_seven
 #print axioms CubicSharpUniversal.sharp_bound_full_residue
 #print axioms CubicSharpUniversal.matching_bound
 #print axioms CubicSharpUniversal.sharp_bound_by_order

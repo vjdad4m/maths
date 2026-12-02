@@ -86,11 +86,12 @@ private theorem uncut_pad_preconnected {k : ℕ} {U : Set (V ⊕ Fin k)}
     · exact fun eq=>n (congrArg Sum.inr eq)
   exact fun a b=>(link a).trans (link b).symm
 
-theorem perfect_extension [Fintype V] (even : Even (Fintype.card V))
-    (deficiency : ∀ S : Set V,12*(D G S).coe.oddComponents.ncard≤Fintype.card V+12*S.ncard+2) :
-    ∃ M : (padded G (2*((Fintype.card V+2)/24))).Subgraph,M.IsPerfectMatching := by
+theorem perfect_extension_scaled [Fintype V] (stronger : Bool) (even : Even (Fintype.card V))
+    (deficiency : ∀ S : Set V,(if stronger then 15 else 12)*(D G S).coe.oddComponents.ncard≤
+      Fintype.card V+(if stronger then 15 else 12)*S.ncard+2) :
+    ∃ M : (padded G (2*((Fintype.card V+2)/(if stronger then 30 else 24)))).Subgraph,M.IsPerfectMatching := by
   classical
-  let k := 2*((Fintype.card V+2)/24)
+  let k := 2*((Fintype.card V+2)/(if stronger then 30 else 24))
   obtain ⟨r,hr⟩ := even
   change ∃ M : (padded G k).Subgraph,M.IsPerfectMatching
   apply tutte.mpr
@@ -107,13 +108,13 @@ theorem perfect_extension [Fintype V] (even : Even (Fintype.card V))
     · obtain ⟨a,ha⟩ := q
       obtain ⟨b,hb⟩ := parity.mp ⟨a,ha⟩
       dsimp [k]
-      omega
+      cases stronger <;> simp at count ⊢ <;> omega
     · have hq : Even (D G S).coe.oddComponents.ncard := Nat.not_odd_iff_even.mp q
       obtain ⟨a,ha⟩ := hq
       have E : Even (Nat.card (D G S).verts) := Nat.not_odd_iff_even.mp (fun h=>q (parity.mpr h))
       obtain ⟨b,hb⟩ := E
       dsimp [k]
-      omega
+      cases stronger <;> simp at count ⊢ <;> omega
   · push Not at all
     obtain ⟨i,hi⟩ := all
     have pre := uncut_pad_preconnected G hi
@@ -139,5 +140,11 @@ theorem perfect_extension [Fintype V] (even : Even (Fintype.card V))
       omega
     · exact C.trans ((Set.ncard_pos U.toFinite).mpr (Set.nonempty_iff_ne_empty.mpr emp))
 
+theorem perfect_extension [Fintype V] (even : Even (Fintype.card V))
+    (deficiency : ∀ S : Set V,12*(D G S).coe.oddComponents.ncard≤Fintype.card V+12*S.ncard+2) :
+    ∃ M : (padded G (2*((Fintype.card V+2)/24))).Subgraph,M.IsPerfectMatching :=
+  perfect_extension_scaled G false even deficiency
+
+#print axioms perfect_extension_scaled
 #print axioms perfect_extension
 end TuttePadding

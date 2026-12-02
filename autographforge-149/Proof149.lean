@@ -723,3 +723,220 @@ theorem cograph_total_le_twice_burning_minus_two {V : Type*} [Fintype V] [Decida
 #print axioms one_more_round_than_components
 #print axioms cograph_total_le_twice_burning_minus_two
 end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+open scoped ENat
+
+/-- A radius-one ball may leave at most one vertex of its component uncovered. -/
+def NearCenter {V : Type*} {H : SimpleGraph V} (C : H.ConnectedComponent) : Prop :=
+  ∃ r ∈ C, ∃ s : V, ∀ v ∈ C, v=s ∨ H.edist v r ≤ 1
+
+private noncomputable def componentEquiv {V : Type*} [Finite V] (H : SimpleGraph V) :
+    H.ConnectedComponent ≃ Fin (componentCount H) := by
+  letI : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  exact (Fintype.equivFin _).trans (finCongr Nat.card_eq_fintype_card.symm)
+
+private theorem component_pos {V : Type*} [Fintype V] [Nonempty V] (H : SimpleGraph V) :
+    0 < componentCount H := by
+  obtain ⟨v⟩ := ‹Nonempty V›
+  exact Nat.zero_lt_of_lt ((componentEquiv H) (H.connectedComponentMk v)).isLt
+
+private theorem component_radius_two {V : Type*} [Fintype V] [DecidableEq V]
+    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H) (C : H.ConnectedComponent) :
+    ∃ r ∈ C, ∀ v ∈ C, H.edist v r ≤ 2 := by
+  obtain ⟨a,b,ha,_,hab,cover⟩ := component_pair hp hi C
+  refine ⟨a,ha,fun v hv => ?_⟩
+  rcases cover v hv with h|h
+  · rw [H.edist_eq_one_iff_adj.mpr h.symm]
+    decide
+  · exact (H.edist_le (.cons h.symm (.cons hab.symm .nil))).trans (by change (2:ℕ∞) ≤ 2; decide)
+
+theorem cograph_burn_le_components_plus_two {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H) :
+    burningExtended H ≤ componentCount H+2 := by
+  classical
+  choose r hr hd using fun C => component_radius_two hp hi C
+  obtain ⟨base⟩ := ‹Nonempty V›
+  let c := componentCount H
+  let e := componentEquiv H
+  let src (i : Fin (c+2)) : V := if h : i.val<c then r (e.symm ⟨i.val,h⟩) else base
+  apply Nat.sInf_le (s:={n | BurnsInExtended H n})
+  refine ⟨src,?_⟩
+  intro v
+  let C := H.connectedComponentMk v
+  let i := e C
+  let j : Fin (c+2) := ⟨i.val,by have := i.isLt; omega⟩
+  have hsrc : src j=r C := by
+    have hh : j.val<c := i.isLt
+    simp [src,hh,j,i,e]
+  have hlen : 2 ≤ c+2-1-j.val := by have := i.isLt; change i.val<c at this; dsimp [j]; omega
+  have hle : H.edist v (r C) ≤ 2 := hd C v ConnectedComponent.connectedComponentMk_mem
+  refine ⟨j,?_⟩
+  rw [hsrc]
+  exact hle.trans (by exact_mod_cast hlen)
+
+theorem cograph_burn_le_components_plus_one_of_near_center
+    {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H)
+    (C : H.ConnectedComponent) (hnear : NearCenter C) :
+    burningExtended H ≤ componentCount H+1 := by
+  classical
+  obtain ⟨r,hr,s,cover⟩ := hnear
+  choose a ha hd using fun D => component_radius_two hp hi D
+  let c := componentCount H
+  have pos : 0<c := component_pos H
+  let t : Fin c := ⟨c-1,by omega⟩
+  let e₀ := componentEquiv H
+  let e := e₀.trans (Equiv.swap (e₀ C) t)
+  have he : e C=t := by simp [e]
+  let a' (D : H.ConnectedComponent) := if D=C then r else a D
+  let src (i : Fin (c+1)) : V := if h : i.val<c then a' (e.symm ⟨i.val,h⟩) else s
+  apply Nat.sInf_le (s:={n | BurnsInExtended H n})
+  refine ⟨src,?_⟩
+  intro v
+  let D := H.connectedComponentMk v
+  let i := e D
+  let j : Fin (c+1) := ⟨i.val,by have := i.isLt; omega⟩
+  have hsrc : src j=a' D := by
+    have hh : j.val<c := i.isLt
+    simp [src,hh,j,i]
+  have hv : v ∈ D := ConnectedComponent.connectedComponentMk_mem
+  by_cases hDC : D=C
+  · have hvC : v ∈ C := hDC ▸ hv
+    rcases cover v hvC with hEq|hdl
+    · let last : Fin (c+1) := ⟨c,by omega⟩
+      have hh : ¬last.val<c := by dsimp [last]; omega
+      refine ⟨last,?_⟩
+      have es : src last=s := by simp [src,hh]
+      rw [es,hEq,SimpleGraph.edist_self]
+      exact bot_le
+    · refine ⟨j,?_⟩
+      rw [hsrc,show a' D=r by simp [a',hDC]]
+      have hj : 1 ≤ c+1-1-j.val := by have := i.isLt; change i.val<c at this; dsimp [j]; omega
+      exact hdl.trans (by exact_mod_cast hj)
+  · refine ⟨j,?_⟩
+    rw [hsrc,show a' D=a D by simp [a',hDC]]
+    have hne : i≠t := fun h => hDC (e.injective (h.trans he.symm))
+    have hlt : i.val<c-1 := by
+      by_contra! h
+      exact hne (Fin.ext (by have := i.isLt; change _=c-1; omega))
+    have hj : 2 ≤ c+1-1-j.val := by dsimp [j]; omega
+    exact (hd D v hv).trans (by exact_mod_cast hj)
+
+#print axioms cograph_burn_le_components_plus_two
+#print axioms cograph_burn_le_components_plus_one_of_near_center
+end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+open scoped ENat
+
+private theorem early_component_slots {V : Type*} [Fintype V] [Nonempty V]
+    {H : SimpleGraph V} (hi : NoIsolated H)
+    {src : Fin (componentCount H+1) → V}
+    (cover : ∀ v, ∃ i : Fin (componentCount H+1),
+      H.edist v (src i) ≤ ((componentCount H+1-1-i.val : ℕ) : ℕ∞)) :
+    Function.Bijective (fun i : Fin (componentCount H) =>
+      H.connectedComponentMk (src ⟨i.val,by have := i.isLt; omega⟩)) := by
+  let c := componentCount H
+  let last : Fin (c+1) := ⟨c,by omega⟩
+  have mkSurj : Function.Surjective (fun i : Fin c =>
+      H.connectedComponentMk (src ⟨i.val,by have := i.isLt; omega⟩)) := by
+    intro C
+    have hex : ∃ v, H.connectedComponentMk v=C ∧ v≠src last := by
+      obtain ⟨x,hx⟩ := C.connected_toSimpleGraph.nonempty
+      by_cases h : x=src last
+      · obtain ⟨y,hy⟩ := hi x
+        exact ⟨y,(ConnectedComponent.connectedComponentMk_eq_of_adj hy).symm.trans hx,
+          fun e => hy.ne (h.trans e.symm)⟩
+      · exact ⟨x,hx,h⟩
+    obtain ⟨v,hv,hn⟩ := hex
+    obtain ⟨i,hd⟩ := cover v
+    have hi' : i.val<c := by
+      by_contra! h
+      have ei : i=last := Fin.ext (by have := i.isLt; change _=c; omega)
+      subst i
+      have hz : componentCount H+1-1-last.val=0 := by simp [last,c]
+      rw [hz] at hd
+      exact hn (H.edist_eq_zero_iff.mp (by simpa using hd))
+    have reach : H.Reachable v (src i) := by
+      apply H.reachable_of_edist_ne_top
+      intro h
+      rw [h] at hd
+      exact not_le_of_gt (ENat.natCast_lt_top _) hd
+    exact ⟨⟨i.val,hi'⟩,(ConnectedComponent.sound reach).symm.trans hv⟩
+  exact ⟨(Finite.injective_iff_surjective_of_equiv (componentEquiv H).symm).mpr mkSurj,mkSurj⟩
+
+private theorem near_center_of_burning_plus_one {V : Type*} [Fintype V] [Nonempty V]
+    {H : SimpleGraph V} (hi : NoIsolated H)
+    (h : burningExtended H=componentCount H+1) :
+    ∃ C : H.ConnectedComponent, NearCenter C := by
+  let c := componentCount H
+  have cpos : 0<c := component_pos H
+  have hw := burningExtended_attained H
+  rw [h] at hw
+  obtain ⟨src,cover⟩ := hw
+  have hi' := (early_component_slots hi cover).1
+  let p : Fin c := ⟨c-1,by omega⟩
+  let t : Fin (c+1) := ⟨p.val,by have := p.isLt; omega⟩
+  let last : Fin (c+1) := ⟨c,by omega⟩
+  let r := src t
+  let s := src last
+  let C := H.connectedComponentMk r
+  refine ⟨C,r,ConnectedComponent.connectedComponentMk_mem,s,?_⟩
+  intro v hv
+  by_cases hn : v=s
+  · exact Or.inl hn
+  · right
+    obtain ⟨i,hd⟩ := cover v
+    have ih : i.val<c := by
+      by_contra! h
+      have ei : i=last := Fin.ext (by have := i.isLt; change _=c; omega)
+      subst i
+      have hz : componentCount H+1-1-last.val=0 := by simp [last,c]
+      rw [hz] at hd
+      exact hn (H.edist_eq_zero_iff.mp (by simpa [s] using hd))
+    have reach : H.Reachable v (src i) := by
+      apply H.reachable_of_edist_ne_top
+      intro h
+      rw [h] at hd
+      exact not_le_of_gt (ENat.natCast_lt_top _) hd
+    have eq : H.connectedComponentMk (src i)=H.connectedComponentMk (src t) :=
+      (ConnectedComponent.sound reach).symm.trans hv
+    have q : (⟨i.val,ih⟩ : Fin c)=p := hi' eq
+    have qval : i.val=p.val := congrArg (fun z : Fin c => z.val) q
+    have ac : i=t := Fin.ext qval
+    subst i
+    have hl : componentCount H+1-1-t.val=1 := by
+      change c+1-1-(c-1)=1
+      omega
+    rw [hl] at hd
+    exact hd
+
+/-- Exact burning number of any nonempty cograph with no isolated vertices:
+c+1 if one component permits a radius-one center missing at most one vertex,
+and c+2 otherwise. -/
+theorem cograph_exact_burning_without_isolates {V : Type*} [Fintype V] [DecidableEq V]
+    [Nonempty V] {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H) :
+    (burningExtended H = componentCount H+1 ↔ ∃ C : H.ConnectedComponent, NearCenter C) ∧
+    (burningExtended H = componentCount H+2 ↔ ∀ C : H.ConnectedComponent, ¬NearCenter C) := by
+  have hl := one_more_round_than_components hi
+  have hu := cograph_burn_le_components_plus_two hp hi
+  have first : burningExtended H = componentCount H+1 ↔ ∃ C : H.ConnectedComponent, NearCenter C := by
+    refine ⟨near_center_of_burning_plus_one hi,?_⟩
+    rintro ⟨C,hC⟩
+    exact le_antisymm (cograph_burn_le_components_plus_one_of_near_center hp hi C hC) hl
+  refine ⟨first,?_⟩
+  constructor
+  · intro h C hC
+    have hn := first.mpr ⟨C,hC⟩
+    omega
+  · intro h
+    have hn : burningExtended H ≠ componentCount H+1 := fun e => by
+      obtain ⟨C,hC⟩ := first.mp e
+      exact h C hC
+    omega
+
+#print axioms cograph_exact_burning_without_isolates
+end CographBurning

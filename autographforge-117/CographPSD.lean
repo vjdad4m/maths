@@ -1,3 +1,4 @@
+import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -582,4 +583,316 @@ theorem normalized_472 (hmax : ∀u,G.degree u≤3) :
 
 #print axioms forcing_le_psd
 #print axioms normalized_472
+end CographPSD
+
+namespace CographPSD
+open Finset SimpleGraph
+open scoped Classical
+variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+
+noncomputable def componentCost (k : ℕ) (C : G.ConnectedComponent) : ℕ :=
+  if ∃ u∈C,G.degree u≤k then 1 else 2
+
+private theorem component_options {k : ℕ} (hmax : ∀u,G.degree u≤k+1)
+    (C : G.ConnectedComponent) :
+    ∃ T : Finset V,T.card≤componentCost G k C ∧
+      ∀ X : Finset V,T⊆X → Stable G k X → ∀ v∈C,v∈X := by
+  by_cases h : ∃u∈C,G.degree u≤k
+  · obtain ⟨u,hu,low⟩ := h
+    refine ⟨{u},by simp [componentCost,show ∃u∈C,G.degree u≤k from ⟨u,hu,low⟩],?_⟩
+    intro X hTX hX v hv
+    have huX := hTX (mem_singleton_self u)
+    have hdeg : ((G.neighborFinset u)\X).card≤k := (card_le_card sdiff_subset).trans low
+    exact spreads G hmax hX (C.reachable_of_mem_supp hu hv) ⟨huX,hX u huX hdeg⟩
+  · obtain ⟨s,hs⟩ := C.nonempty_supp
+    have deg : 0<G.degree s := by
+      by_contra! h0
+      exact h ⟨s,hs,by omega⟩
+    obtain ⟨a,ha⟩ := (G.degree_pos_iff_exists_adj s).mp deg
+    refine ⟨{s,a},(card_insert_le ..).trans (by simp [componentCost,h]),?_⟩
+    intro X hTX hX v hv
+    have hsX : s∈X := hTX (by simp)
+    have haX : a∈X := hTX (by simp)
+    have hsub : (G.neighborFinset s)\X⊆(G.neighborFinset s).erase a := by
+      intro z hz
+      obtain ⟨hd,hb⟩ := mem_sdiff.mp hz
+      exact mem_erase.mpr ⟨fun h => hb (h ▸ haX),hd⟩
+    have hc := card_le_card hsub
+    rw [card_erase_of_mem ((G.mem_neighborFinset s a).mpr ha)] at hc
+    change _≤G.degree s-1 at hc
+    have hi := hmax s
+    exact spreads G hmax hX (C.reachable_of_mem_supp hs hv) ⟨hsX,hX s hsX (by omega)⟩
+
+private theorem local_lower {k : ℕ} {S : Finset V} (hs : Forces G k S)
+    (C : G.ConnectedComponent) : componentCost G k C≤(S.filter (fun x => x∈C)).card := by
+  classical
+  let A := S.filter (fun x => x∈C)
+  let X := (univ : Finset V).filter (fun x => x∉C ∨ x∈S)
+  have incl : S⊆X := fun x hx => mem_filter.mpr ⟨mem_univ _,Or.inr hx⟩
+  have outside {u : V} (hu : u∉C) : G.neighborFinset u⊆X := by
+    intro v hv
+    have h := (G.mem_neighborFinset u v).mp hv
+    exact mem_filter.mpr ⟨mem_univ _,Or.inl (fun hc => hu (C.mem_supp_of_adj_mem_supp hc h.symm))⟩
+  by_cases hl : ∃u∈C,G.degree u≤k
+  · rw [componentCost,if_pos hl]
+    by_contra! hn
+    change A.card<1 at hn
+    have no : ∀u∈C,u∉S := by
+      intro u hu hS
+      have e : A=∅ := card_eq_zero.mp (by omega)
+      have hm : u∈A := mem_filter.mpr ⟨hS,hu⟩
+      rw [e] at hm
+      exact notMem_empty _ hm
+    have st : Stable G k X := by
+      intro u hu hcard
+      rcases (mem_filter.mp hu).2 with ho|hu'
+      · exact outside ho
+      · exact outside (fun hc => no u hc hu')
+    have eq := hs X incl st
+    obtain ⟨u,hu⟩ := C.nonempty_supp
+    have h : u∈X := eq.symm ▸ mem_univ u
+    exact ((mem_filter.mp h).2).elim (fun h => h hu) (no u hu)
+  · rw [componentCost,if_neg hl]
+    by_contra! hsmall
+    change A.card<2 at hsmall
+    have sole : ∀a∈A,∀b∈A,a=b := card_le_one.mp (by omega : A.card≤1)
+    have not_mem (u v : V) (hu : u∈C) (hsu : u∈S) (ha : G.Adj u v) : v∉X := by
+      intro hV
+      have hv := C.mem_supp_of_adj_mem_supp hu ha
+      rcases (mem_filter.mp hV).2 with h|h
+      · exact h hv
+      · exact ha.ne (sole u (mem_filter.mpr ⟨hsu,hu⟩) v (mem_filter.mpr ⟨h,hv⟩))
+    have st : Stable G k X := by
+      intro u hu hcard
+      by_cases ho : u∈C
+      · have hS : u∈S := ((mem_filter.mp hu).2).resolve_left (not_not.mpr ho)
+        have eq : G.neighborFinset u\X=G.neighborFinset u := by
+          ext v
+          constructor
+          · exact fun h => (mem_sdiff.mp h).1
+          · intro h
+            exact mem_sdiff.mpr ⟨h,not_mem u v ho hS ((G.mem_neighborFinset u v).mp h)⟩
+        rw [eq,card_neighborFinset_eq_degree] at hcard
+        exact (hl ⟨u,ho,hcard⟩).elim
+      · exact outside ho
+    have eq := hs X incl st
+    obtain ⟨u,hu⟩ := C.nonempty_supp
+    have h : u∈X := eq.symm ▸ mem_univ u
+    have huS : u∈S := ((mem_filter.mp h).2).resolve_left (not_not.mpr hu)
+    have deg : 0<G.degree u := by
+      by_contra! hz
+      exact hl ⟨u,hu,by omega⟩
+    obtain ⟨v,hv⟩ := (G.degree_pos_iff_exists_adj u).mp deg
+    exact not_mem u v hu huS hv (eq.symm ▸ mem_univ v)
+
+/-- Exact component formula for graphs of maximum degree at most k+1:
+one per component with a degree-at-most-k vertex, two per other component. -/
+theorem forcing_eq_component_cost {k : ℕ} (hmax : ∀u,G.degree u≤k+1) :
+    forcingNumber G k =
+      letI : Fintype G.ConnectedComponent := Fintype.ofFinite _
+      ∑ C : G.ConnectedComponent,componentCost G k C := by
+  let _ : Fintype G.ConnectedComponent := Fintype.ofFinite _
+  change forcingNumber G k=∑ C : G.ConnectedComponent,componentCost G k C
+  let A : Set ℕ := {n | ∃ S : Finset V,S.card=n ∧ Forces G k S}
+  have hw : (univ : Finset V).card∈A :=
+    ⟨univ,rfl,fun T h _ => eq_univ_of_forall (fun v=>h (mem_univ v))⟩
+  obtain ⟨S,hS,hF⟩ := Nat.sInf_mem (s:=A) ⟨_,hw⟩
+  change S.card=forcingNumber G k at hS
+  have low : (∑ C : G.ConnectedComponent,componentCost G k C)≤forcingNumber G k := by
+    rw [← hS]
+    calc
+      _ ≤ ∑ C : G.ConnectedComponent,(S.filter (fun x => x∈C)).card :=
+        sum_le_sum (fun C _=>local_lower G hF C)
+      _ = S.card := by
+        change (∑ C : G.ConnectedComponent,(S.filter (fun x=>G.connectedComponentMk x=C)).card)=S.card
+        simpa using
+          (sum_card_fiberwise_eq_card_filter S (univ : Finset G.ConnectedComponent) G.connectedComponentMk)
+  choose T hsize hcover using fun C => component_options G hmax C
+  let U := univ.biUnion T
+  have hU : Forces G k U := by
+    intro X hUX hX
+    apply eq_univ_of_forall
+    intro v
+    exact hcover (G.connectedComponentMk v) X
+      (fun z hz => hUX (mem_biUnion.mpr ⟨_,mem_univ _,hz⟩)) hX v rfl
+  have hi : forcingNumber G k≤U.card := Nat.sInf_le (s:=A) ⟨U,rfl,hU⟩
+  have hup : U.card≤∑ C : G.ConnectedComponent,componentCost G k C := by
+    calc
+      _ ≤ ∑ C,(T C).card := card_biUnion_le
+      _ ≤ _ := sum_le_sum (fun C _=>hsize C)
+  exact le_antisymm (hi.trans hup) low
+
+#print axioms forcing_eq_component_cost
+end CographPSD
+
+namespace CographPSD
+open Finset SimpleGraph
+open scoped Classical
+variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+
+theorem regular_k_forcing {k : ℕ} (h : ∀u,G.degree u=k+1) :
+    forcingNumber G k=2*Nat.card G.ConnectedComponent := by
+  let _ : Fintype G.ConnectedComponent := Fintype.ofFinite _
+  rw [forcing_eq_component_cost G (fun u=>(h u).le)]
+  simp [componentCost,h,Nat.card_eq_fintype_card,Nat.mul_comm]
+
+theorem connected_regular_k_forcing {k : ℕ} (conn : G.Connected) (h : ∀u,G.degree u=k+1) :
+    forcingNumber G k=2 := by
+  let _ : Fintype G.ConnectedComponent := Fintype.ofFinite _
+  obtain ⟨v⟩ := conn.nonempty
+  have one (C : G.ConnectedComponent) : C=G.connectedComponentMk v := by
+    obtain ⟨u,hu⟩ := C.exists_rep
+    rw [← hu]
+    exact ConnectedComponent.sound (conn.preconnected u v)
+  let _ : Unique G.ConnectedComponent := ⟨⟨G.connectedComponentMk v⟩,one⟩
+  rw [regular_k_forcing G h,Nat.card_eq_fintype_card,Fintype.card_unique]
+
+def TotalForces (S : Finset V) : Prop :=
+  Forces G 1 S ∧ ∀ u∈S,∃ v∈S,G.Adj u v
+
+noncomputable def totalForcingNumber : ℕ :=
+  sInf {n | ∃ S : Finset V,S.card=n ∧ TotalForces G S}
+
+theorem total_forcing_defined :
+    (∃ S : Finset V,TotalForces G S) ↔ (∀u,∃v,G.Adj u v) := by
+  constructor
+  · rintro ⟨S,hF,hTot⟩ u
+    by_contra! h
+    have hu : u∈S := by
+      by_contra hs
+      let X := (univ : Finset V).erase u
+      have sub : S⊆X := fun v hv => mem_erase.mpr ⟨fun e => hs (e ▸ hv),mem_univ _⟩
+      have st : Stable G 1 X := by
+        intro v hv hcard z hz
+        have hAdj := (G.mem_neighborFinset v z).mp hz
+        exact mem_erase.mpr ⟨fun e => h v (e ▸ hAdj.symm),mem_univ _⟩
+      have e := hF X sub st
+      exact (notMem_erase u _) (e.symm ▸ mem_univ u)
+    obtain ⟨v,hv,hadj⟩ := hTot u hu
+    exact h v hadj
+  · intro h
+    refine ⟨univ,fun X sub _ => eq_univ_of_forall (fun v => sub (mem_univ v)),?_⟩
+    intro u _
+    obtain ⟨v,ha⟩ := h u
+    exact ⟨v,mem_univ _,ha⟩
+
+private theorem two_seeds_of_total {S : Finset V} (hs : TotalForces G S)
+    (C : G.ConnectedComponent) : 2≤(S.filter (fun v=>v∈C)).card := by
+  have h := local_lower G hs.1 C
+  have cpos : 1≤componentCost G 1 C := by unfold componentCost; split <;> decide
+  obtain ⟨u,hu⟩ := card_pos.mp (cpos.trans h)
+  obtain ⟨hS,hC⟩ := mem_filter.mp hu
+  obtain ⟨v,hv,ha⟩ := hs.2 u hS
+  have hvC := C.mem_supp_of_adj_mem_supp hC ha
+  have sub : ({u,v} : Finset V)⊆S.filter (fun v=>v∈C) := by
+    intro x hx
+    rcases mem_insert.mp hx with rfl|hx
+    · exact hu
+    · obtain rfl := mem_singleton.mp hx
+      exact mem_filter.mpr ⟨hv,hvC⟩
+  have q := card_le_card sub
+  simpa [ha.ne] using q
+
+/-- On graphs of maximum degree two and with no isolated vertices, total
+forcing uses exactly two seeds per connected component. -/
+theorem total_forcing_degree_two (hi : ∀u,∃v,G.Adj u v) (hd : ∀u,G.degree u≤2) :
+    totalForcingNumber G=2*Nat.card G.ConnectedComponent := by
+  let _ : Fintype G.ConnectedComponent := Fintype.ofFinite _
+  let m := Fintype.card G.ConnectedComponent
+  have options (C : G.ConnectedComponent) : ∃ a b,a∈C ∧ b∈C ∧ G.Adj a b := by
+    obtain ⟨a,ha⟩ := C.nonempty_supp
+    obtain ⟨b,hb⟩ := hi a
+    exact ⟨a,b,ha,C.mem_supp_of_adj_mem_supp ha hb,hb⟩
+  choose a b ha hb hadj using options
+  let T (C : G.ConnectedComponent) : Finset V := {a C,b C}
+  let U := univ.biUnion T
+  have seed (C : G.ConnectedComponent) : T C⊆U :=
+    fun v hv=>mem_biUnion.mpr ⟨C,mem_univ _,hv⟩
+  have hUF : TotalForces G U := by
+    constructor
+    · intro X hUX st
+      apply eq_univ_of_forall
+      intro v
+      let C := G.connectedComponentMk v
+      have hA : a C∈X := hUX (seed C (by simp [T]))
+      have hB : b C∈X := hUX (seed C (by simp [T]))
+      have hsub : (G.neighborFinset (a C))\X⊆(G.neighborFinset (a C)).erase (b C) := by
+        intro t ht
+        obtain ⟨hn,hh⟩ := mem_sdiff.mp ht
+        exact mem_erase.mpr ⟨fun e=>hh (e ▸ hB),hn⟩
+      have hD := card_le_card hsub
+      rw [card_erase_of_mem ((G.mem_neighborFinset _ _).mpr (hadj C))] at hD
+      change ((G.neighborFinset (a C))\X).card≤G.degree (a C)-1 at hD
+      have hat := hd (a C)
+      exact spreads G (k:=1) hd st (C.reachable_of_mem_supp (ha C) (by exact rfl))
+        ⟨hA,st _ hA (by omega)⟩
+    · intro v hv
+      obtain ⟨C,_,hv⟩ := mem_biUnion.mp hv
+      change v∈({a C,b C}:Finset V) at hv
+      rcases mem_insert.mp hv with rfl|hh
+      · exact ⟨b C,seed C (by simp [T]),hadj C⟩
+      · obtain rfl := mem_singleton.mp hh
+        exact ⟨a C,seed C (by simp [T]),(hadj C).symm⟩
+  have card : U.card≤2*m := by
+    calc
+      _ ≤ ∑ C,(T C).card := card_biUnion_le
+      _ ≤ ∑ _C : G.ConnectedComponent,(2:ℕ) := sum_le_sum (fun C _=>card_le_two)
+      _ = _ := by simp [m,Nat.mul_comm]
+  let A : Set ℕ := {n | ∃ S : Finset V,S.card=n ∧ TotalForces G S}
+  have hw : U.card∈A := ⟨U,rfl,hUF⟩
+  have upper : totalForcingNumber G≤2*m := (Nat.sInf_le hw).trans card
+  obtain ⟨S,hS,hT⟩ := Nat.sInf_mem (s:=A) ⟨_,hw⟩
+  change S.card=totalForcingNumber G at hS
+  have lower : 2*m≤S.card := by
+    calc
+      _ = ∑ _C : G.ConnectedComponent,(2:ℕ) := by simp [m,Nat.mul_comm]
+      _ ≤ ∑ C : G.ConnectedComponent,(S.filter (fun v=>v∈C)).card :=
+        sum_le_sum (fun C _=>two_seeds_of_total G hT C)
+      _ = _ := by
+        change (∑ C : G.ConnectedComponent,(S.filter (fun v=>G.connectedComponentMk v=C)).card)=S.card
+        simpa using
+          (sum_card_fiberwise_eq_card_filter S (univ : Finset G.ConnectedComponent) G.connectedComponentMk)
+  rw [Nat.card_eq_fintype_card]
+  exact le_antisymm upper (hS ▸ lower)
+
+def ClawFree : Prop :=
+  ∀ v a b c,G.Adj v a → G.Adj v b → G.Adj v c →
+    a≠b → a≠c → b≠c → G.Adj a b ∨ G.Adj a c ∨ G.Adj b c
+
+def TriangleFree : Prop :=
+  ∀ v a b,G.Adj v a → G.Adj v b → ¬G.Adj a b
+
+omit [DecidableEq V] in
+private theorem degree_two_of_claw_and_triangle_free (hc : ClawFree G) (ht : TriangleFree G) :
+    ∀ v,G.degree v≤2 := by
+  intro v
+  by_contra! h
+  have hh : 2<(G.neighborFinset v).card := by rwa [card_neighborFinset_eq_degree]
+  obtain ⟨a,ha,b,hb,c,hc',hab,hac,hbc⟩ := Finset.two_lt_card.mp hh
+  have e := (G.mem_neighborFinset _ _).mp ha
+  have f := (G.mem_neighborFinset _ _).mp hb
+  have g := (G.mem_neighborFinset _ _).mp hc'
+  rcases hc v a b c e f g hab hac hbc with h|h|h
+  · exact ht v a b e f h
+  · exact ht v a c e g h
+  · exact ht v b c f g h
+
+/-- The two inequalities in normalized rows 490 and 491 hold as an equality
+on the entire defined domain. -/
+theorem normalized_490_491 (hc : ClawFree G) (ht : TriangleFree G)
+    (hi : ∀u,∃v,G.Adj u v) : totalForcingNumber G=2*forcingNumber G 2 := by
+  have hd := degree_two_of_claw_and_triangle_free G hc ht
+  have hT := total_forcing_degree_two G hi hd
+  let _ : Fintype G.ConnectedComponent := Fintype.ofFinite _
+  have f : forcingNumber G 2=Nat.card G.ConnectedComponent := by
+    rw [forcing_eq_component_cost G (fun u=>(hd u).trans (by decide))]
+    have hC (C : G.ConnectedComponent) : componentCost G 2 C=1 := by
+      obtain ⟨v,hv⟩ := C.nonempty_supp
+      rw [componentCost,if_pos ⟨v,hv,hd v⟩]
+    simp [hC,Nat.card_eq_fintype_card]
+  rw [hT,f]
+
+#print axioms regular_k_forcing
+#print axioms connected_regular_k_forcing
+#print axioms normalized_490_491
 end CographPSD

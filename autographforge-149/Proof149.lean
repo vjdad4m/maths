@@ -280,3 +280,227 @@ theorem power_add_one_le_burning {V : Type*} [Fintype V] [DecidableEq V] [Nontri
 
 #print axioms power_add_one_le_burning
 end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+
+def UniversalVertex {V : Type*} (H : SimpleGraph V) (x : V) : Prop :=
+  ∀ y, x≠y → H.Adj x y
+
+/-- Two vertices from different complement components have adjacent open
+neighborhoods collectively covering the entire graph, including both seeds. -/
+theorem cograph_open_cover {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
+    {H : SimpleGraph V} (hc : H.Connected) (hp : Cograph H) :
+    ∃ a b : V, H.Adj a b ∧ ∀ v, H.Adj a v ∨ H.Adj b v := by
+  classical
+  obtain ⟨a,b,hn⟩ := complement_disconnected hc hp
+  refine ⟨a,b,reach_consequence hn,?_⟩
+  intro v
+  by_cases hv : Hᶜ.Reachable a v
+  · have hh : ¬ Hᶜ.Reachable b v := fun h => hn (hv.trans h.symm)
+    exact Or.inr (reach_consequence hh)
+  · exact Or.inl (reach_consequence hv)
+
+def DomSet {V : Type*} (H : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ v, v∈S ∨ ∃ u∈S, H.Adj u v
+
+def TotalDomSet {V : Type*} (H : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ v, ∃ u∈S, H.Adj u v
+
+noncomputable def domination {V : Type*} [DecidableEq V] (H : SimpleGraph V) : ℕ :=
+  sInf {s | ∃ S : Finset V, S.card=s ∧ DomSet H S}
+
+noncomputable def totalDomination {V : Type*} [DecidableEq V] (H : SimpleGraph V) : ℕ :=
+  sInf {s | ∃ S : Finset V, S.card=s ∧ TotalDomSet H S}
+
+def SlaterWitness {V : Type*} [Fintype V] (H : SimpleGraph V)
+    [DecidableRel H.Adj] (S : Finset V) : Prop :=
+  Fintype.card V ≤ S.card+∑ v∈S, H.degree v
+
+noncomputable def slater {V : Type*} [Fintype V] [DecidableEq V] (H : SimpleGraph V)
+    [DecidableRel H.Adj] : ℕ :=
+  sInf {s | ∃ S : Finset V, S.card=s ∧ SlaterWitness H S}
+
+def RadBound {V : Type*} (H : SimpleGraph V) (r : ℕ) : Prop :=
+  ∃ x : V, ∀ v, H.dist x v ≤ r
+
+noncomputable def radius {V : Type*} (H : SimpleGraph V) : ℕ :=
+  sInf {r | RadBound H r}
+
+private theorem dom_bounds {V : Type*} [DecidableEq V] [Nonempty V]
+    {H : SimpleGraph V} {a b : V} (hab : H.Adj a b) (cover : ∀ v, H.Adj a v ∨ H.Adj b v) :
+    1 ≤ domination H ∧ domination H ≤ 2 ∧
+      (domination H=1 ↔ ∃ x, UniversalVertex H x) := by
+  let A : Set ℕ := {s | ∃ S : Finset V, S.card=s ∧ DomSet H S}
+  have hw : 2 ∈ A := by
+    refine ⟨{a,b},by simp [hab.ne],?_⟩
+    intro v
+    rcases cover v with h|h
+    · exact Or.inr ⟨a,by simp,h⟩
+    · exact Or.inr ⟨b,by simp,h⟩
+  obtain ⟨S,hS,hD⟩ := Nat.sInf_mem (s:=A) ⟨2,hw⟩
+  change S.card = domination H at hS
+  have hn : 1 ≤ domination H := by
+    obtain ⟨v⟩ := ‹Nonempty V›
+    rcases hD v with h|⟨j,h,_⟩
+    · exact hS ▸ card_pos.mpr ⟨v,h⟩
+    · exact hS ▸ card_pos.mpr ⟨j,h⟩
+  refine ⟨hn,Nat.sInf_le hw,?_⟩
+  constructor
+  · intro h
+    obtain ⟨x,e⟩ := card_eq_one.mp (hS.trans h)
+    subst S
+    refine ⟨x,?_⟩
+    intro y hxy
+    rcases hD y with h|⟨j,h,ha⟩
+    · exact (hxy (mem_singleton.mp h).symm).elim
+    · obtain rfl := mem_singleton.mp h
+      exact ha
+  · rintro ⟨x,hx⟩
+    have hg : 1 ∈ A := by
+      refine ⟨{x},card_singleton _,?_⟩
+      intro y
+      by_cases e : y=x
+      · exact Or.inl (mem_singleton.mpr e)
+      · exact Or.inr ⟨x,mem_singleton_self _,hx y (Ne.symm e)⟩
+    exact le_antisymm (Nat.sInf_le hg) hn
+
+private theorem slater_bounds {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+    {H : SimpleGraph V} [DecidableRel H.Adj] {a b : V} (hab : H.Adj a b)
+    (cover : ∀ v, H.Adj a v ∨ H.Adj b v) :
+    1 ≤ slater H ∧ slater H ≤ 2 ∧ (slater H=1 ↔ ∃ x, UniversalVertex H x) := by
+  let A : Set ℕ := {s | ∃ S : Finset V, S.card=s ∧ SlaterWitness H S}
+  have huv : H.neighborFinset a ∪ H.neighborFinset b = univ := by
+    apply eq_univ_of_forall
+    intro v
+    simpa [mem_union,mem_neighborFinset] using cover v
+  have hdeg : Fintype.card V ≤ H.degree a+H.degree b := by
+    have h := Finset.card_union_le (H.neighborFinset a) (H.neighborFinset b)
+    simpa [huv,card_neighborFinset_eq_degree] using h
+  have hw : 2 ∈ A := by
+    refine ⟨{a,b},by simp [hab.ne],?_⟩
+    simp [SlaterWitness,hab.ne]
+    omega
+  obtain ⟨S,hS,hW⟩ := Nat.sInf_mem (s:=A) ⟨2,hw⟩
+  change S.card = slater H at hS
+  have hpos : 0 < Fintype.card V := Fintype.card_pos
+  have hn : 1 ≤ slater H := by
+    by_contra! h
+    have e : S=∅ := card_eq_zero.mp (by omega)
+    simp [SlaterWitness,e] at hW
+  refine ⟨hn,Nat.sInf_le hw,?_⟩
+  constructor
+  · intro h
+    obtain ⟨x,e⟩ := card_eq_one.mp (hS.trans h)
+    subst S
+    have hxd : Fintype.card V ≤ 1+H.degree x := by simpa [SlaterWitness] using hW
+    have hov : H.neighborFinset x ⊆ (univ : Finset V).erase x := by
+      intro y hy
+      rw [mem_neighborFinset] at hy
+      exact mem_erase.mpr ⟨hy.ne.symm,mem_univ _⟩
+    have hrev : H.neighborFinset x = (univ : Finset V).erase x := by
+      apply eq_of_subset_of_card_le hov
+      rw [card_erase_of_mem (mem_univ _),card_univ,card_neighborFinset_eq_degree]
+      omega
+    refine ⟨x,fun y hxy => ?_⟩
+    have he : y∈H.neighborFinset x := hrev.symm ▸ (mem_erase.mpr ⟨hxy.symm,mem_univ _⟩)
+    rwa [mem_neighborFinset] at he
+  · rintro ⟨x,hx⟩
+    have he : H.neighborFinset x = (univ : Finset V).erase x := by
+      ext y
+      simp only [mem_neighborFinset,mem_erase,mem_univ,and_true]
+      exact ⟨fun h => h.ne.symm,fun h => hx y h.symm⟩
+    have hxd : Fintype.card V ≤ 1+H.degree x := by
+      rw [← card_neighborFinset_eq_degree,he,card_erase_of_mem (mem_univ _),card_univ]
+      omega
+    have hmem : 1 ∈ A := ⟨{x},card_singleton _,by simpa [SlaterWitness] using hxd⟩
+    exact le_antisymm (Nat.sInf_le hmem) hn
+
+private theorem radius_bounds {V : Type*} [Nontrivial V] {H : SimpleGraph V}
+    (hc : H.Connected) {a b : V} (hab : H.Adj a b) (cover : ∀ v, H.Adj a v ∨ H.Adj b v) :
+    1 ≤ radius H ∧ radius H ≤ 2 ∧ (radius H=1 ↔ ∃ x, UniversalVertex H x) := by
+  let A : Set ℕ := {s | RadBound H s}
+  have hw : 2∈A := by
+    refine ⟨a,fun v => ?_⟩
+    rcases cover v with h|h
+    · exact (H.dist_eq_one_iff_adj.mpr h).le.trans (by decide)
+    · exact (SimpleGraph.dist_le (SimpleGraph.Walk.cons hab (SimpleGraph.Walk.cons h .nil))).trans
+        (by change 2 ≤ 2; decide)
+  obtain ⟨x,hx⟩ := Nat.sInf_mem (s:=A) ⟨2,hw⟩
+  have hdist (v : V) : H.dist x v ≤ radius H := hx v
+  have hn : 1 ≤ radius H := by
+    by_contra! h
+    obtain ⟨u,v,he⟩ := exists_pair_ne V
+    have same (y : V) : x=y := hc.dist_eq_zero_iff.mp (by have := hdist y; omega)
+    exact he ((same u).symm.trans (same v))
+  refine ⟨hn,Nat.sInf_le hw,?_⟩
+  constructor
+  · intro he
+    refine ⟨x,fun y hxy => H.dist_eq_one_iff_adj.mp ?_⟩
+    have hh := hdist y
+    have hz : H.dist x y ≠ 0 := fun h => hxy (hc.dist_eq_zero_iff.mp h)
+    omega
+  · rintro ⟨y,hy⟩
+    have hmem : 1∈A := by
+      refine ⟨y,fun v => ?_⟩
+      by_cases e : y=v
+      · subst v; simp
+      · exact (H.dist_eq_one_iff_adj.mpr (hy v e)).le
+    exact le_antisymm (Nat.sInf_le hmem) hn
+
+/-- Exact normalized rows 140 and 143: the three invariants agree, and the
+common value is one precisely in the presence of a universal vertex. -/
+theorem cograph_radius_domination_slater {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
+    {H : SimpleGraph V} [DecidableRel H.Adj] (hc : H.Connected) (hp : Cograph H) :
+    domination H = slater H ∧ radius H = slater H ∧
+      (slater H=1 ↔ ∃ x, UniversalVertex H x) := by
+  classical
+  obtain ⟨a,b,hab,cover⟩ := cograph_open_cover hc hp
+  obtain ⟨hd0,hd2,hd⟩ := dom_bounds hab cover
+  obtain ⟨hs0,hs2,hs⟩ := slater_bounds hab cover
+  obtain ⟨hr0,hr2,hr⟩ := radius_bounds hc hab cover
+  refine ⟨?_,?_,hs⟩
+  · by_cases h : slater H=1
+    · exact (hd.mpr (hs.mp h)).trans h.symm
+    · have h' : domination H ≠ 1 := fun h' => h (hs.mpr (hd.mp h'))
+      omega
+  · by_cases h : slater H=1
+    · exact (hr.mpr (hs.mp h)).trans h.symm
+    · have h' : radius H ≠ 1 := fun h' => h (hs.mpr (hr.mp h'))
+      omega
+
+#print axioms cograph_radius_domination_slater
+end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+
+/-- The open-cover pair is minimum, since no singleton can totally dominate
+its own seed in a loopless graph. -/
+theorem cograph_total_domination_eq_two {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
+    {H : SimpleGraph V} (hc : H.Connected) (hp : Cograph H) :
+    totalDomination H = 2 := by
+  obtain ⟨a,b,hab,cover⟩ := cograph_open_cover hc hp
+  let A : Set ℕ := {s | ∃ S : Finset V, S.card=s ∧ TotalDomSet H S}
+  have hw : 2∈A := by
+    refine ⟨{a,b},by simp [hab.ne],?_⟩
+    intro v
+    rcases cover v with h|h
+    · exact ⟨a,by simp,h⟩
+    · exact ⟨b,by simp,h⟩
+  obtain ⟨S,hS,hT⟩ := Nat.sInf_mem (s:=A) ⟨2,hw⟩
+  change S.card = totalDomination H at hS
+  have hn : 2 ≤ S.card := by
+    obtain ⟨u,hu,_⟩ := hT a
+    obtain ⟨v,hv,hvu⟩ := hT u
+    have q : ({v,u} : Finset V) ⊆ S := by
+      intro x hx
+      rcases mem_insert.mp hx with rfl|e
+      · exact hv
+      · exact (mem_singleton.mp e).symm ▸ hu
+    have c : ({v,u} : Finset V).card = 2 := by simp [hvu.ne]
+    exact c ▸ card_le_card q
+  exact le_antisymm (Nat.sInf_le hw) (hS ▸ hn)
+
+#print axioms cograph_total_domination_eq_two
+end CographBurning

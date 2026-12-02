@@ -1,0 +1,5 @@
+# Normalized rows 937 and 1145: extending singleton rainbow labels
+
+[Row 937](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L937) holds sharply on claw-free graphs: \(\Gamma_3\le2\Gamma_2\). More generally if every open neighborhood has independence number at most \(d\), then \(k\Gamma_{k+1}\le(k+d)\Gamma_k\) for \(k>0\). Add a new color on a maximal independent subset of the originally blank vertices. It gives the new color to every vertex still blank. Each newly colored vertex had neighbors in all \(k\) old colors; each old colored vertex can contribute to at most \(d\) newly colored vertices. The 4-cycle has exact values \(\Gamma_2=2,\Gamma_3=4\).
+
+The extension also costs at most \(\alpha(G)\) new labels, and is valid without a neighborhood hypothesis. Induction gives \(\Gamma_k\le k\alpha\) and proves [row 1145](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1145). Both use the literal one-color-per-vertex convention. Strict Lean 4.33.1 audits use only the standard axioms.

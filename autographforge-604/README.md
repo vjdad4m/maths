@@ -15,3 +15,9 @@ For every connected nontrivial graph, more generally \(\mu^*+|V|\le |E|+1+\gamma
 ## Diameter
 
 [Row 918](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L918) holds on every connected graph: \(\operatorname{diam}\le3\mu^*\). On a geodesic, at most two positions belong to each matching edge. Every unmatched noninitial position has a matched predecessor, because the endpoints of a maximal matching cover every graph edge. Two unmatched positions cannot be charged to one edge: their predecessors would be consecutive on the geodesic. The \((3k+1)\)-vertex paths attain equality with saturation \(k\).
+
+## Radius
+
+[Row 1171](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1171) holds: the radius is at most \(\lceil 3\mu^*/2\rceil\). Pick a spanning tree retaining a smallest maximal matching. The same matching is maximal in the tree. The sharp diameter bound applies there, its diametral midpoint has eccentricity at most half the tree diameter rounded up, and distances can only get smaller in the original graph. The paths on \(3k+1\) vertices attain equality.
+
+[Row 263](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L263) also holds: the radius is at most ordinary maximum matching size. Take any spanning tree, and match alternate edges of a diametral path in that tree. Its midpoint witnesses the radius bound in the original graph.

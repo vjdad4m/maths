@@ -1,4 +1,6 @@
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Combinatorics.SimpleGraph.Paths
+import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
 import Mathlib.Combinatorics.SimpleGraph.Diam
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
@@ -688,4 +690,266 @@ theorem diam_matching_sharp (k : ℕ) :
   omega
 
 #print axioms diam_matching_sharp
+
+omit [DecidableEq V] [Fintype V] [DecidableRel G.Adj] in
+private theorem geodesic_split {u v : V} (hc : G.Connected) {p : G.Walk u v}
+    (hp : p.length=G.dist u v) (i : ℕ) (hi : i≤p.length) :
+    G.dist u (p.getVert i)=i ∧ G.dist (p.getVert i) v=p.length-i := by
+  have ha := G.dist_le (p.take i)
+  have hb := G.dist_le (p.drop i)
+  rw [Walk.take_length,Nat.min_eq_left hi] at ha
+  rw [Walk.drop_length] at hb
+  have hh := hc.dist_triangle (u:=u) (v:=p.getVert i) (w:=v)
+  omega
+
+omit [DecidableRel G.Adj] in
+/-- The midpoint of a diametral path in a tree has the classical center
+bound. If neither endpoint-to-vertex path met it, concatenate and shorten
+them to obtain a different diametral path avoiding the midpoint. -/
+theorem midpoint_bound (ht : G.IsTree) :
+    ∃ c : V, ∀ w, G.dist c w≤(G.diam+1)/2 := by
+  let : Nonempty V := ht.connected.nonempty
+  obtain ⟨a,b,dab⟩ := G.exists_dist_eq_diam
+  obtain ⟨p,hp,plen⟩ := (ht.connected a b).exists_path_of_dist
+  let i := p.length/2
+  let c := p.getVert i
+  have dlen : p.length=G.diam := plen.trans dab
+  refine ⟨c,?_⟩
+  have ⟨aC,cB⟩ := geodesic_split G ht.connected plen i (by dsimp [i]; omega)
+  have bC : G.dist b c=p.length-i := by rw [dist_comm]; exact cB
+  have midpoint_min : p.length/2 ≤ G.dist a c ∧ p.length/2≤G.dist b c := by
+    constructor
+    · exact aC.ge
+    · rw [bC]; dsimp [i]; omega
+  have radius_from {u w : V} {q : G.Walk u w}
+      (hq : q.length=G.dist u w) (hm : c∈q.support) (hl : p.length/2≤G.dist u c) :
+      G.dist c w≤(G.diam+1)/2 := by
+    obtain ⟨j,hj,hjl⟩ := Walk.mem_support_iff_exists_getVert.mp hm
+    have ⟨he,hf⟩ := geodesic_split G ht.connected hq j hjl
+    rw [hj] at he hf
+    have hw : G.dist u w≤G.diam := G.dist_le_diam (G.connected_iff_ediam_ne_top.mp ht.connected)
+    omega
+  intro w
+  obtain ⟨q,hq,hql⟩ := (ht.connected a w).exists_path_of_dist
+  obtain ⟨r,hr,hrl⟩ := (ht.connected b w).exists_path_of_dist
+  by_cases he : c∈q.support
+  · exact radius_from hql he midpoint_min.1
+  by_cases hf : c∈r.support
+  · exact radius_from hrl hf midpoint_min.2
+  let s := q.append r.reverse
+  have hPath : (⟨p,hp⟩ : G.Path a b) = s.toPath := (ht.isAcyclic.subsingleton_path a b).elim _ _
+  have hs : p = (s.toPath : G.Walk a b) := congrArg Subtype.val hPath
+  have hm : c∈(s.toPath : G.Walk a b).support := hs ▸ p.getVert_mem_support i
+  have hm' := s.support_toPath_subset_support hm
+  rcases (Walk.mem_support_append_iff q r.reverse).mp hm' with h|h
+  · exact (he h).elim
+  · exact (hf (by simpa using h)).elim
+
+private theorem matching_spanning_tree (hc : G.Connected) {M : Family V}
+    (hM : MaxMatching (edges G) M) :
+    ∃ T : SimpleGraph V, T≤G ∧ T.IsTree ∧
+      ∀ [DecidableRel T.Adj], MaxMatching (edges T) M := by
+  classical
+  let H : SimpleGraph V := {
+    Adj := fun x y => x≠y ∧ ({x,y}:Finset V)∈M
+    symm := ⟨by
+      intro x y h
+      refine ⟨h.1.symm,?_⟩
+      rw [pair_comm]
+      exact h.2⟩
+    loopless := ⟨fun _ h => h.1 rfl⟩ }
+  have leG : H≤G := by
+    intro x y h
+    obtain ⟨a,b,e,eq⟩ := (edge_iff G _).mp (hM.1 h.2)
+    have hxa : x∈({a,b}:Finset V) := eq ▸ mem_insert_self ..
+    have hyb : y∈({a,b}:Finset V) := eq ▸ mem_insert_of_mem (mem_singleton_self _)
+    simp only [mem_insert,mem_singleton] at hxa hyb
+    rcases hxa with xx|xx <;> rcases hyb with yy|yy
+    · exact (h.1 (xx.trans yy.symm)).elim
+    · rwa [xx,yy]
+    · rw [xx,yy]
+      exact e.symm
+    · exact (h.1 (xx.trans yy.symm)).elim
+  have unique_nb {x y z : V} (hy : H.Adj x y) (hz : H.Adj x z) : y=z := by
+    by_contra hn
+    have hs : ({x,y}:Finset V)≠{x,z} := by
+      intro eq
+      have m : y∈({x,z}:Finset V) := eq ▸ mem_insert_of_mem (mem_singleton_self _)
+      rcases mem_insert.mp m with h2|h2
+      · exact hy.1 h2.symm
+      · exact hn (mem_singleton.mp h2)
+    have h := hM.2.1 _ hy.2 _ hz.2 hs
+    exact Finset.disjoint_left.mp h (mem_insert_self ..) (mem_insert_self ..)
+  have acyc : H.IsAcyclic := by
+    apply isAcyclic_iff_forall_adj_isBridge.mpr
+    intro x y adj
+    apply isBridge_iff.mpr
+    rintro ⟨w⟩
+    cases w with
+    | nil => exact adj.ne rfl
+    | @cons _ z _ ew _ =>
+      obtain ⟨hh,hno⟩ := deleteEdges_adj.mp ew
+      have ez := unique_nb hh adj
+      subst z
+      exact hno (Set.mem_singleton _)
+  obtain ⟨T,ht,hg,tree⟩ := hc.exists_isTree_le_of_le_of_isAcyclic leG acyc
+  refine ⟨T,hg,tree,?_⟩
+  intro inst
+  have sm : M⊆edges T := by
+    intro e he
+    obtain ⟨x,y,h,rfl⟩ := (edge_iff G _).mp (hM.1 he)
+    exact (edge_iff T _).mpr ⟨x,y,ht ⟨h.ne,he⟩,rfl⟩
+  have subT : edges T⊆edges G := by
+    intro e he
+    obtain ⟨x,y,h,rfl⟩ := (edge_iff T _).mp he
+    exact (edge_iff G _).mpr ⟨x,y,hg h,rfl⟩
+  exact ⟨sm,hM.2.1,fun e he => hM.2.2 e (subT he)⟩
+
+/-- Row 1171 in integer form. Choose a spanning tree keeping a smallest
+maximal matching. Its midpoint bounds the original graph radius too. -/
+theorem normalized_1171 (hc : G.Connected) :
+    G.radius ≤ (((3*minMaxMatch G+1)/2 : ℕ) : ℕ∞) := by
+  classical
+  have hn : ∀ e∈edges G, e.Nonempty := by
+    intro e he
+    obtain ⟨x,_,_,rfl⟩ := (edge_iff G _).mp he
+    exact insert_nonempty x _
+  obtain ⟨M,_,hm⟩ := extend (edges G) ∅ hn (empty_subset _) (by simp [Matching])
+  let A := {n | ∃ M : Family V, MaxMatching (edges G) M ∧ M.card=n}
+  obtain ⟨M,hM,he⟩ := Nat.sInf_mem (s:=A) ⟨_,M,hm,rfl⟩
+  change M.card=minMaxMatch G at he
+  obtain ⟨T,hTG,hT,keep⟩ := matching_spanning_tree G hc hM
+  have mm : minMaxMatch T≤M.card := Nat.sInf_le (s:={n | ∃ N : Family V,
+    MaxMatching (edges T) N ∧ N.card=n}) ⟨M,keep,rfl⟩
+  have td := normalized_918 T hT.connected
+  obtain ⟨c,hcT⟩ := midpoint_bound T hT
+  apply (G.radius_le_eccent (u:=c)).trans
+  unfold SimpleGraph.eccent
+  apply iSup_le
+  intro w
+  have h := edist_anti (u:=c) (v:=w) hTG
+  rw [← (hT.connected c w).coe_dist_eq_edist] at h
+  apply h.trans
+  have bd : T.dist c w≤(3*minMaxMatch G+1)/2 := by
+    have := hcT w
+    omega
+  exact_mod_cast bd
+
+#print axioms midpoint_bound
+#print axioms matching_spanning_tree
+#print axioms normalized_1171
+
+theorem radius_matching_sharp (k : ℕ) :
+    (pathGraph (3*k+1)).radius = (((3*k+1)/2 : ℕ) : ℕ∞) := by
+  let T := pathGraph (3*k+1)
+  let : Nonempty (Fin (3*k+1)) := ⟨0⟩
+  have hc : T.Connected := pathGraph_connected (3*k)
+  have ⟨hd,hm⟩ := diam_matching_sharp k
+  change T.diam=3*k at hd
+  change minMaxMatch T=k at hm
+  have upper := normalized_1171 T hc
+  rw [hm] at upper
+  change T.radius = _
+  apply le_antisymm upper
+  let r := T.radius.toNat
+  have hr : (r:ℕ∞)=T.radius := ENat.natCast_toNat ((T.radius_ne_top_iff).mpr hc)
+  have hD : ((T.diam:ℕ):ℕ∞)=T.ediam :=
+    ENat.natCast_toNat ((T.connected_iff_ediam_ne_top).mp hc)
+  have asN : T.diam≤2*r := by
+    have H := T.ediam_le_two_mul_radius
+    rw [← hD,← hr] at H
+    exact_mod_cast H
+  have H : (3*k+1)/2≤r := by omega
+  rw [← hr]
+  exact_mod_cast H
+
+#print axioms radius_matching_sharp
+
+noncomputable def maxMatch : ℕ := by
+  classical
+  exact ((edges G).powerset.filter Matching).sup Finset.card
+
+private theorem matching_le_max {M : Family V} (hs : M⊆edges G) (hm : Matching M) :
+    M.card ≤ maxMatch G := by
+  classical
+  exact le_sup (f:=Finset.card) (mem_filter.mpr ⟨mem_powerset.mpr hs,hm⟩)
+
+private theorem geodesic_alternate_edges {H : SimpleGraph V} (hle : H≤G)
+    {u v : V} {p : H.Walk u v} (hp : p.length=H.dist u v) :
+    (p.length+1)/2≤maxMatch G := by
+  classical
+  let k := (p.length+1)/2
+  let I := Fin (p.length+1)
+  let z (i : I) := p.getVert i.val
+  have inj : Function.Injective z := by
+    intro i j h
+    let a : H.Walk (z i) (z j) := Walk.nil.copy rfl h
+    let b : H.Walk (z j) (z i) := Walk.nil.copy rfl h.symm
+    have th₁ := geodesic_index_gap H hp i j a
+    have th₂ := geodesic_index_gap H hp j i b
+    simp [a,b] at th₁ th₂
+    exact Fin.ext (by omega)
+  let a (j : Fin k) : I := ⟨2*j.val,by have := j.isLt; dsimp [k] at *; omega⟩
+  let b (j : Fin k) : I := ⟨2*j.val+1,by have := j.isLt; dsimp [k] at *; omega⟩
+  let A (j : Fin k) : Finset V := {z (a j),z (b j)}
+  let M := (univ : Finset (Fin k)).image A
+  have allowed (j : Fin k) : A j∈edges G := by
+    have h : (a j).val < p.length := by have := (b j).isLt; change 2*j.val+1 < p.length+1 at this; dsimp [a]; omega
+    exact (edge_iff G _).mpr ⟨_,_,hle (p.adj_getVert_succ h),rfl⟩
+  have disjoint {i j : Fin k} (hn : i≠j) : Disjoint (A i) (A j) := by
+    apply Finset.disjoint_left.mpr
+    intro x h₁ h₂
+    simp only [A,mem_insert,mem_singleton] at h₁ h₂
+    rcases h₁ with e₁|e₁ <;> rcases h₂ with e₂|e₂ <;>
+      have h := congrArg Fin.val (inj (e₁.symm.trans e₂))
+    all_goals
+      first
+      | change 2*i.val=2*j.val at h; exact hn (Fin.ext (by omega))
+      | change 2*i.val=2*j.val+1 at h; omega
+      | change 2*i.val+1=2*j.val at h; omega
+      | change 2*i.val+1=2*j.val+1 at h; exact hn (Fin.ext (by omega))
+  have cardM : M.card=k := by
+    have hh : Function.Injective A := by
+      intro i j eq
+      by_contra hn
+      have hh := disjoint hn
+      have ha : z (a i)∈A i := mem_insert_self ..
+      exact Finset.disjoint_left.mp hh ha (eq ▸ ha)
+    change ((univ : Finset (Fin k)).image A).card = k
+    rw [card_image_of_injective _ hh]
+    simp
+  have edgesM : M⊆edges G := by
+    intro e he
+    obtain ⟨i,_,rfl⟩ := mem_image.mp he
+    exact allowed i
+  have matchM : Matching M := by
+    intro e he f hf ne
+    obtain ⟨i,_,rfl⟩ := mem_image.mp he
+    obtain ⟨j,_,rfl⟩ := mem_image.mp hf
+    exact disjoint (fun h => ne (congrArg A h))
+  have ll := matching_le_max G edgesM matchM
+  rwa [cardM] at ll
+
+/-- Row 263: the radius is at most the ordinary maximum matching number.
+A diameter path in a spanning tree supplies the needed matching. -/
+theorem normalized_263 (hc : G.Connected) :
+    G.radius ≤ (maxMatch G : ℕ∞) := by
+  classical
+  let : Nonempty V := hc.nonempty
+  obtain ⟨T,leG,hT⟩ := hc.exists_isTree_le
+  obtain ⟨u,v,dd⟩ := T.exists_dist_eq_diam
+  obtain ⟨p,hp⟩ := hT.connected.exists_walk_length_eq_dist u v
+  have mm := geodesic_alternate_edges G leG hp
+  rw [hp,dd] at mm
+  obtain ⟨c,hcT⟩ := midpoint_bound T hT
+  apply (G.radius_le_eccent (u:=c)).trans
+  unfold SimpleGraph.eccent
+  apply iSup_le
+  intro w
+  have hh := edist_anti (u:=c) (v:=w) leG
+  rw [← (hT.connected c w).coe_dist_eq_edist] at hh
+  apply hh.trans
+  exact_mod_cast (hcT w).trans mm
+
+#print axioms normalized_263
 end MatchingTotal

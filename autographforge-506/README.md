@@ -5,3 +5,5 @@ Both [row 506](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447c
 Label every even-indexed vertex, alternating the two colors, and leave all odd-indexed vertices blank. In any valid labeling an uncolored vertex must have two differently colored neighbors, so it has a colored predecessor. Those predecessors are distinct, giving the matching lower bound. Path distances are index differences, and the triameter is twice the endpoint distance.
 
 The implementation matches the [pinned GraphCalc triameter over distinct triples](https://github.com/RandyRDavila/GraphCalc/blob/ce66ac7390d945885e33f372e29c896fa32e9bc4/src/graphcalc/graphs/invariants/classics.py) and the same singleton colors used by the catalogue. Both disproofs and the exact values are checked by strict Lean 4.33.1 with only the standard axioms.
+
+See also the [sharp companion diameter theorem](../autographforge-285).

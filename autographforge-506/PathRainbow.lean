@@ -2,6 +2,8 @@ import Mathlib.Combinatorics.SimpleGraph.Diam
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Order.Lattice.Nat
 import Mathlib.Tactic.Linarith
@@ -257,4 +259,164 @@ theorem witness :
 #print axioms normalized_506_disproof
 #print axioms normalized_1140_disproof
 
+
+omit [Fintype V] in
+private theorem levels_exist {G : SimpleGraph V} (hcon : G.Connected) {x y : V}
+    {i : ℕ} (hi : i ≤ G.dist x y) : ∃ v, G.dist x v = i := by
+  obtain ⟨p,hp⟩ := hcon.exists_walk_length_eq_dist x y
+  let v := p.getVert i
+  have ha := G.dist_le (p.take i)
+  have hb := G.dist_le (p.drop i)
+  rw [Walk.take_length,hp,Nat.min_eq_left hi] at ha
+  rw [Walk.drop_length,hp] at hb
+  have ht := hcon.dist_triangle (u:=x) (v:=v) (w:=y)
+  change G.dist x v ≤ i at ha
+  change G.dist v y ≤ G.dist x y - i at hb
+  exact ⟨v,by omega⟩
+
+omit [Fintype V] in
+private theorem adjacent_levels {G : SimpleGraph V} (hc : G.Connected) {x v w : V}
+    (h : G.Adj v w) : G.dist x w ≤ G.dist x v + 1 ∧ G.dist x v ≤ G.dist x w + 1 := by
+  have ht := hc.dist_triangle (u:=x) (v:=v) (w:=w)
+  have hu := hc.dist_triangle (u:=x) (v:=w) (w:=v)
+  have h1 : G.dist v w = 1 := dist_eq_one_iff_adj.mpr h
+  have h2 : G.dist w v = 1 := dist_eq_one_iff_adj.mpr h.symm
+  omega
+
+/-- Domination with two distinct selected neighbors gives a strong diameter bound.
+It is enough to count colored vertices in each distance layer of a diametral root. -/
+theorem diameter_two_dom_layer_bound (G : SimpleGraph V) (hc : G.Connected)
+    (S : Finset V) (hS : ∀ x ∉ S, ∃ u ∈ S, ∃ v ∈ S, u ≠ v ∧ G.Adj x u ∧ G.Adj x v) :
+    G.diam + 2 ≤ 2*S.card := by
+  classical
+  let : Nonempty V := hc.nonempty
+  obtain ⟨x,y,hxy⟩ := G.exists_dist_eq_diam
+  let d := G.diam
+  have xBound (z : V) : G.dist x z ≤ d := G.dist_le_diam (G.connected_iff_ediam_ne_top.mp hc)
+  let A (i : ℕ) := (S.filter fun z => G.dist x z = i).card
+  let left (i : ℕ) := if i=0 then 0 else A (i-1)
+  let B (i : ℕ) := left i + 2*A i + A (i+1)
+  let R := range (d+1)
+  have size : ∑ i ∈ R, A i = S.card := by
+    exact (card_eq_sum_card_fiberwise (s:=S) (t:=R) (f:=G.dist x)
+      (fun z _ => mem_range.mpr (by have := xBound z; omega))).symm
+  have emptyAfter : A (d+1)=0 := by
+    apply card_eq_zero.mpr
+    apply eq_empty_iff_forall_notMem.mpr
+    intro z hz
+    have e := (mem_filter.mp hz).2
+    have := xBound z
+    omega
+  have localBound : ∀ i∈R, 2≤B i := by
+    intro i hi
+    have hi' : i≤G.dist x y := by rw [hxy]; exact Nat.le_of_lt_succ (mem_range.mp hi)
+    obtain ⟨z,hz⟩ := levels_exist hc hi'
+    by_cases hpos : 0 < A i
+    · change 2 ≤ left i + 2*A i + A (i+1)
+      omega
+    have hzS : z∉S := by
+      intro hh
+      exact hpos (card_pos.mpr ⟨z,mem_filter.mpr ⟨hh,hz⟩⟩)
+    obtain ⟨u,hu,v,hv,huv,eu,ev⟩ := hS z hzS
+    have slot (w : V) (hw : w∈S) (he : G.Adj z w) :
+        (i≠0 ∧ G.dist x w=i-1) ∨ G.dist x w=i+1 := by
+      have ⟨h1,h2⟩ := adjacent_levels hc he (x:=x)
+      have ne : G.dist x w≠i := by
+        intro e
+        exact hpos (card_pos.mpr ⟨w,mem_filter.mpr ⟨hw,e⟩⟩)
+      omega
+    have one {j : ℕ} {w : V} (hw : w∈S) (h : G.dist x w=j) :
+        1 ≤ A j := card_pos.mpr ⟨w,mem_filter.mpr ⟨hw,h⟩⟩
+    have two {j : ℕ} (h1 : G.dist x u=j) (h2 : G.dist x v=j) :
+        2 ≤ A j := one_lt_card.mpr ⟨u,mem_filter.mpr ⟨hu,h1⟩,v,mem_filter.mpr ⟨hv,h2⟩,huv⟩
+    change 2 ≤ left i + 2*A i + A (i+1)
+    rcases slot u hu eu with ⟨hiz,e1⟩|e1 <;> rcases slot v hv ev with ⟨hiz',e2⟩|e2
+    · have h := two e1 e2
+      simp only [left,if_neg hiz] 
+      omega
+    · have h1 := one hu e1
+      have h2 := one hv e2
+      simp only [left,if_neg hiz]
+      omega
+    · have h1 := one hu e1
+      have h2 := one hv e2
+      simp only [left,if_neg hiz']
+      omega
+    · have h := two e1 e2
+      omega
+  have pre : (∑ i∈R, left i)+A d = S.card := by
+    have hp : (∑ i∈R, left i) = ∑ i∈range d, A i := by
+      change (∑ i∈range (d+1), left i) = _
+      rw [sum_range_succ']
+      simp [left]
+    rw [hp,← sum_range_succ]
+    exact size
+  have post : (∑ i∈R, A (i+1))+A 0 = S.card := by
+    have hz : (∑ i∈range (d+2), A i) = S.card := by
+      rw [show d+2=d+1+1 by omega,sum_range_succ,emptyAfter,add_zero]
+      exact size
+    rw [show d+2=d+1+1 by omega,sum_range_succ'] at hz
+    exact hz
+  have sumB : (∑ i∈R, B i)+A d+A 0 = 4*S.card := by
+    have he : (∑ i∈R, B i) = (∑ i∈R, left i)+2*(∑ i∈R, A i)+(∑ i∈R, A (i+1)) := by
+      simp only [B,sum_add_distrib,← mul_sum]
+    rw [he,size]
+    omega
+  have low : 2*(d+1) ≤ ∑ i∈R, B i := by
+    calc 2*(d+1) = ∑ _i∈R, 2 := by simp [R,Nat.mul_comm]
+    _ ≤ _ := sum_le_sum localBound
+  have strict : 2*(d+1) < 4*S.card := by
+    by_cases hx : x∈S
+    · have ha : 0<A 0 := card_pos.mpr ⟨x,mem_filter.mpr ⟨hx,by simp⟩⟩
+      omega
+    · obtain ⟨u,hu,v,hv,huv,eu,ev⟩ := hS x hx
+      have e1 : G.dist x u=1 := dist_eq_one_iff_adj.mpr eu
+      have e2 : G.dist x v=1 := dist_eq_one_iff_adj.mpr ev
+      have ha : 2≤A 1 := one_lt_card.mpr ⟨u,mem_filter.mpr ⟨hu,e1⟩,v,mem_filter.mpr ⟨hv,e2⟩,huv⟩
+      have h1 : 1∈R := mem_range.mpr (by have := xBound u; omega)
+      have hB : 2<B 1 := by
+        change 2<left 1+2*A 1+A (1+1)
+        omega
+      have hsum : (∑ _i∈R, 2) < ∑ i∈R, B i :=
+        sum_lt_sum localBound ⟨1,h1,hB⟩
+      have ee : (∑ _i∈R, 2) = 2*(d+1) := by simp [R,Nat.mul_comm]
+      rw [ee] at hsum
+      omega
+  exact (show d+2≤2*S.card by omega)
+
+theorem normalized_285 (G : SimpleGraph V) (hc : G.Connected) :
+    G.diam + 2 ≤ 2*rainbowNumber G := by
+  have top : Rainbow G (fun _ => some false) := by simp [Rainbow]
+  obtain ⟨f,hf,he⟩ := Nat.sInf_mem (s:={n | ∃ f : V → Option Bool,
+    Rainbow G f ∧ (colors f).card=n}) ⟨_,_,top,rfl⟩
+  have hd : ∀ x ∉ colors f, ∃ u∈colors f, ∃ v∈colors f,
+      u≠v ∧ G.Adj x u ∧ G.Adj x v := by
+    intro x hx
+    have hz : f x=none := by simpa [colors] using hx
+    obtain ⟨u,hu,eu⟩ := hf x hz false
+    obtain ⟨v,hv,ev⟩ := hf x hz true
+    refine ⟨u,by simp [colors,eu],v,by simp [colors,ev],?_,hu,hv⟩
+    intro ee
+    rw [ee,ev] at eu
+    contradiction
+  change (colors f).card=rainbowNumber G at he
+  rw [← he]
+  exact diameter_two_dom_layer_bound G hc (colors f) hd
+
+theorem normalized_285_sharp (m : ℕ) :
+    (pathGraph (2*m+1)).diam + 2 = 2*rainbowNumber (pathGraph (2*m+1)) := by
+  let G := pathGraph (2*m+1)
+  let a : Fin (2*m+1) := ⟨0,by omega⟩
+  let b : Fin (2*m+1) := ⟨2*m,by omega⟩
+  have hc : G.Connected := path_connected (by omega)
+  have he : G.dist a b = 2*m := dist_forward a b (by change 0 ≤ 2*m; omega)
+  have hd : G.dist a b ≤ G.diam := G.dist_le_diam (G.connected_iff_ediam_ne_top.mp hc)
+  have hu := normalized_285 G hc
+  change G.diam+2=2*rainbowNumber G
+  have hr : rainbowNumber G=m+1 := path_rainbowExact m
+  omega
+
+#print axioms normalized_285_sharp
+#print axioms diameter_two_dom_layer_bound
+#print axioms normalized_285
 end PathRainbow

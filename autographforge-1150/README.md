@@ -1,0 +1,7 @@
+# Three-point distances in bipartite chordal graphs
+
+[Normalized catalogue row 1150](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1150) is proved under the catalogue's singleton convention. More generally, in any finite forest and for any number of colors at least three, every sum of the three pairwise distances is at most twice the minimum singleton rainbow-domination weight. For disconnected forests the formal distance is Mathlib's `dist`, assigning zero between different components. In particular the statement holds for connected graphs without conventions about infinite distances.
+
+A shortest path between the first two vertices, together with a shortest arm from the third vertex to the path, spans a subtree. Its order minus one is at least half the sum of the three distances. Apart from the attachment vertex, every uncolored vertex of this subtree has at most two neighbors inside it, so it has at least one colored neighbor outside it. Each outside neighbor can serve only one inside vertex, since two links would form a cycle. The inside colored vertices pay for themselves, and the number of colored vertices is at least the subtree order minus one.
+
+The bound is sharp already on the claw: the three leaves have total pairwise distance six and singleton three-rainbow weight three. `ThreeSpan.lean`, `TreeRainbowTriameter.lean` and `RainbowTriameterSharp.lean` use only standard Lean axioms. The proof uses the earlier `ForestDegree` and `RainbowPSD` modules.

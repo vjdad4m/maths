@@ -1,4 +1,7 @@
-import NinePortNormalize
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Combinatorics.SimpleGraph.Finite
+import Mathlib.Combinatorics.SimpleGraph.Maps
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.Nodup
 import Mathlib.Tactic.FinCases

@@ -1,4 +1,10 @@
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Combinatorics.SimpleGraph.Diam
+import Mathlib.Combinatorics.SimpleGraph.Hasse
+import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+import Mathlib.Combinatorics.SimpleGraph.Clique
+import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Powerset
@@ -230,4 +236,456 @@ theorem normalized_218 (hiso : ∀ v, ∃ w, G.Adj v w) :
   omega
 
 #print axioms normalized_218
+
+/- The walk to the root supplies a strictly shallower neighbor. -/
+omit [DecidableEq V] [Fintype V] [DecidableRel G.Adj] in
+private theorem shallower_exists (hT : G.IsTree) {r v : V} (h : v≠r) :
+    ∃ p, G.Adj v p ∧ G.dist r p < G.dist r v := by
+  obtain ⟨q,hq⟩ := hT.connected.exists_walk_length_eq_dist v r
+  cases q with
+  | nil => exact (h rfl).elim
+  | @cons v p r e w =>
+    refine ⟨p,e,?_⟩
+    rw [Walk.length_cons,dist_comm] at hq
+    have low := G.dist_le w
+    rw [dist_comm] at low
+    omega
+
+/- In a tree all shallower neighbors lie at the same unique parent. -/
+omit [Fintype V] [DecidableRel G.Adj] in
+private theorem shallower_unique (hT : G.IsTree) (r v : V) {a b : V}
+    (ea : G.Adj v a) (eb : G.Adj v b)
+    (ha : G.dist r a < G.dist r v) (hb : G.dist r b < G.dist r v) : a=b := by
+  obtain ⟨p,hp,hplen⟩ := (hT.connected r v).exists_path_of_dist
+  have H (w : V) (ew : G.Adj v w) (hshort : G.dist r w < G.dist r v) : p.penultimate=w := by
+    obtain ⟨q,hq,hqlen⟩ := (hT.connected r w).exists_path_of_dist
+    have hmem : w∈p.support := by
+      by_contra hn
+      have hh := hT.isAcyclic.mem_support_of_ne_mem_support_of_adj_of_isPath hq hp ew.symm hn
+      have ee := hT.isAcyclic.path_concat hp hq ew hh
+      rw [← hplen,← hqlen,ee,Walk.length_concat] at hshort
+      omega
+    rw [hT.isAcyclic.path_concat hq hp ew.symm hmem,Walk.penultimate_concat]
+  exact (H a ea ha).symm.trans (H b eb hb)
+
+def Dominates (D : Finset V) : Prop := ∀ v, v∈D ∨ ∃ d∈D, G.Adj v d
+
+/-- Every dominating set of a nontrivial tree produces an edge-dominating set
+of no larger size, by taking the parent edge of each of its vertices. -/
+theorem tree_edge_dom_from_vertex_dom (hn : 2≤Fintype.card V) (hT : G.IsTree)
+    (D : Finset V) (hD : Dominates G D) :
+    ∃ F : Family V, F⊆edges G ∧ Hits F (edges G) ∧ F.card≤D.card := by
+  classical
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hn
+  obtain ⟨r⟩ := hT.connected.nonempty
+  have pick (v : V) : ∃ p, G.Adj v p ∧ (v≠r → G.dist r p < G.dist r v) := by
+    by_cases h : v=r
+    · obtain ⟨w,hw⟩ := exists_ne v
+      obtain ⟨p⟩ := hT.connected.preconnected v w
+      cases p with
+      | nil => exact (hw rfl).elim
+      | cons e _ => exact ⟨_,e,fun hh => (hh h).elim⟩
+    · obtain ⟨p,hp,hs⟩ := shallower_exists G hT h
+      exact ⟨p,hp,fun _ => hs⟩
+  choose p ep hp using pick
+  let f (v : V) : Finset V := {v,p v}
+  let F := D.image f
+  have hsub : F⊆edges G := by
+    intro e he
+    obtain ⟨v,hv,rfl⟩ := mem_image.mp he
+    exact (edge_iff G _).mpr ⟨_,_,ep v,rfl⟩
+  have hF (v) (hv : v∈D) : f v∈F := mem_image_of_mem f hv
+  have hit {q : V} {e : Finset V} (hv : q∈D) (he : q∈e) :
+      ∃ s∈F, ¬Disjoint e s := ⟨f q,hF q hv,not_disjoint_iff.mpr ⟨q,he,mem_insert_self ..⟩⟩
+  have oriented {v w : V} (evw : G.Adj v w) (hab : G.dist r v < G.dist r w) :
+      ∃ s∈F, ¬Disjoint ({v,w}:Finset V) s := by
+    rcases hD w with hw|⟨d,hd,ed⟩
+    · exact hit hw (mem_insert_of_mem (mem_singleton_self _))
+    by_cases eq : d=v
+    · exact hit (eq ▸ hd) (mem_insert_self ..)
+    have hwd : G.dist r w < G.dist r d := by
+      rcases hT.dist_eq_dist_add_one_of_adj r ed with h|h
+      · have ee : d=v := shallower_unique G hT r w ed evw.symm (by omega) hab
+        exact (eq ee).elim
+      · omega
+    have hdroot : d≠r := by
+      intro ee
+      subst d
+      simp only [dist_self] at hwd
+      omega
+    have heq : p d=w := shallower_unique G hT r d (ep d) ed.symm (hp d hdroot) hwd
+    refine ⟨f d,hF d hd,not_disjoint_iff.mpr ⟨w,mem_insert_of_mem (mem_singleton_self _),?_⟩⟩
+    simp [f,heq]
+  refine ⟨F,hsub,?_,card_image_le⟩
+  intro e he
+  obtain ⟨a,b,ab,rfl⟩ := (edge_iff G _).mp he
+  rcases hT.dist_eq_dist_add_one_of_adj r ab with h|h
+  · rw [pair_comm]
+    exact oriented ab.symm (by omega)
+  · exact oriented ab (by omega)
+
+noncomputable def dominationNumber := sInf {n | ∃ D : Finset V, Dominates G D ∧ D.card=n}
+
+theorem tree_saturation_le_domination (hn : 2≤Fintype.card V) (hT : G.IsTree) :
+    minMaxMatch G≤dominationNumber G := by
+  have hd : Dominates G univ := fun _ => Or.inl (mem_univ _)
+  obtain ⟨D,hD,he⟩ := Nat.sInf_mem (s:={n | ∃ D : Finset V,Dominates G D ∧ D.card=n})
+    ⟨_,univ,hd,rfl⟩
+  obtain ⟨F,hsub,hdF,hφ⟩ := tree_edge_dom_from_vertex_dom G hn hT D hD
+  obtain ⟨M,hM,hsize⟩ := matching_of_edge_dom (edges G) F (fun _ he=>pair_card G he) hsub hdF
+  have hm : minMaxMatch G ≤ M.card :=
+    Nat.sInf_le (s:={n | ∃ M : Family V, MaxMatching (edges G) M ∧ M.card=n}) ⟨M,hM,rfl⟩
+  exact hm.trans (hsize.trans (hφ.trans he.le))
+
+noncomputable def independentDominationNumber :=
+  sInf {n | ∃ D : Finset V, Dominates G D ∧ G.IsIndepSet (↑D : Set V) ∧ D.card=n}
+
+theorem tree_saturation_le_independent_domination (hn : 2≤Fintype.card V) (hT : G.IsTree) :
+    minMaxMatch G ≤ independentDominationNumber G := by
+  classical
+  obtain ⟨S,hS⟩ := G.maximumIndepSet_exists
+  have hD : Dominates G S := by
+    intro v
+    by_contra hv
+    push Not at hv
+    have hInd : G.IsIndepSet (↑(insert v S) : Set V) := by
+      intro x hx y hy nxy hxy
+      change x∈insert v S at hx
+      change y∈insert v S at hy
+      rcases mem_insert.mp hx with hxv|hxs <;> rcases mem_insert.mp hy with hyv|hys
+      · exact nxy (hxv.trans hyv.symm)
+      · rw [hxv] at hxy
+        exact hv.2 y hys hxy
+      · rw [hyv] at hxy
+        exact hv.2 x hxs hxy.symm
+      · exact hS.isIndepSet hxs hys nxy hxy
+    have lb := hInd.card_le_indepNum
+    rw [card_insert_of_notMem hv.1,G.maximumIndepSet_card_eq_indepNum S hS] at lb
+    omega
+  obtain ⟨D,hD,_,he⟩ := Nat.sInf_mem (s:={n | ∃ D : Finset V, Dominates G D ∧
+    G.IsIndepSet (↑D : Set V) ∧ D.card=n}) ⟨_,S,hD,hS.isIndepSet,rfl⟩
+  have bd : dominationNumber G ≤ D.card :=
+    Nat.sInf_le (s:={n | ∃ D : Finset V, Dominates G D ∧ D.card=n}) ⟨D,hD,rfl⟩
+  exact (tree_saturation_le_domination G hn hT).trans (bd.trans he.le)
+
+#print axioms tree_edge_dom_from_vertex_dom
+#print axioms tree_saturation_le_domination
+#print axioms tree_saturation_le_independent_domination
+
+omit [Fintype V] [DecidableRel G.Adj] in
+/-- Keep one edge from each outside vertex to its chosen dominator, then extend
+the resulting star forest to a spanning tree. -/
+theorem domination_spanning_tree (hc : G.Connected) (D : Finset V) (hD : Dominates G D) :
+    ∃ T : SimpleGraph V, T≤G ∧ T.IsTree ∧ Dominates T D := by
+  classical
+  have pick (x : V) : ∃ p, x∉D → p∈D ∧ G.Adj x p := by
+    rcases hD x with hx|⟨p,hp,e⟩
+    · exact ⟨x,fun h => (h hx).elim⟩
+    · exact ⟨p,fun _ => ⟨hp,e⟩⟩
+  choose p hp using pick
+  let H : SimpleGraph V := {
+    Adj := fun x y => (x∉D ∧ p x=y) ∨ (y∉D ∧ p y=x)
+    symm := ⟨fun _ _ h => h.symm⟩
+    loopless := ⟨by
+      intro x h
+      rcases h with ⟨hx,e⟩|⟨hx,e⟩ <;> exact hx (e ▸ (hp x hx).1)⟩ }
+  have leG : H≤G := by
+    intro a b h
+    rcases h with ⟨ha,rfl⟩|⟨hb,rfl⟩
+    · exact (hp a ha).2
+    · exact (hp b hb).2.symm
+  have only {x z : V} (hx : x∉D) (he : H.Adj x z) : z=p x := by
+    rcases he with ⟨_,h⟩|⟨hz,h⟩
+    · exact h.symm
+    · exact (hx (h ▸ (hp z hz).1)).elim
+  have noReach {x y : V} (hx : x∉D) (he : H.Adj x y) :
+      ¬ (H.deleteEdges {s(x,y)}).Reachable x y := by
+    rintro ⟨w⟩
+    cases w with
+    | nil => exact he.ne rfl
+    | @cons _ z _ ew _ =>
+      obtain ⟨hh,hno⟩ := deleteEdges_adj.mp ew
+      have ez : z=y := (only hx hh).trans (only hx he).symm
+      subst z
+      exact hno (Set.mem_singleton _)
+  have acyc : H.IsAcyclic := by
+    apply isAcyclic_iff_forall_adj_isBridge.mpr
+    intro x y he
+    rcases he with h|h
+    · exact isBridge_iff.mpr (noReach h.1 (Or.inl h))
+    · have h₁ := isBridge_iff.mpr (noReach h.1 (Or.inl h))
+      exact Sym2.eq_swap ▸ h₁
+  obtain ⟨T,leT,leGT,hT⟩ := hc.exists_isTree_le_of_le_of_isAcyclic leG acyc
+  refine ⟨T,leGT,hT,?_⟩
+  intro x
+  by_cases hx : x∈D
+  · exact Or.inl hx
+  · exact Or.inr ⟨p x,(hp x hx).1,leT (Or.inl ⟨hx,rfl⟩)⟩
+
+private theorem edge_count_exact : (edges G).card=G.edgeFinset.card := by
+  apply card_image_of_injective
+  intro a b h
+  apply Sym2.ext
+  intro x
+  rw [← Sym2.mem_toFinset,← Sym2.mem_toFinset,h]
+
+/-- Every connected nontrivial graph satisfies saturation at most ordinary
+domination plus the cyclomatic number. -/
+theorem domination_cyclomatic (hn : 2≤Fintype.card V) (hc : G.Connected) :
+    minMaxMatch G+Fintype.card V ≤ G.edgeFinset.card+1+dominationNumber G := by
+  classical
+  have hw : Dominates G univ := fun _ => Or.inl (mem_univ _)
+  obtain ⟨D,hD,he⟩ := Nat.sInf_mem (s:={n | ∃ D : Finset V,Dominates G D ∧ D.card=n})
+    ⟨_,univ,hw,rfl⟩
+  obtain ⟨T,hTG,hT,hdT⟩ := domination_spanning_tree G hc D hD
+  obtain ⟨F,hF,hHit,hSize⟩ := tree_edge_dom_from_vertex_dom T hn hT D hdT
+  have tsub : edges T⊆edges G := by
+    intro e he
+    obtain ⟨x,y,h,rfl⟩ := (edge_iff T e).mp he
+    exact (edge_iff G _).mpr ⟨x,y,hTG h,rfl⟩
+  let A := F ∪ (edges G \ edges T)
+  have aSub : A⊆edges G := union_subset_iff.mpr ⟨hF.trans tsub,sdiff_subset⟩
+  have aHits : Hits A (edges G) := by
+    intro e he
+    by_cases h : e∈edges T
+    · obtain ⟨p,hp,hh⟩ := hHit e h
+      exact ⟨p,mem_union.mpr (Or.inl hp),hh⟩
+    · refine ⟨e,mem_union.mpr (Or.inr (mem_sdiff.mpr ⟨he,h⟩)),?_⟩
+      have e_nonempty : e.Nonempty := by
+        obtain ⟨x,_,_,rfl⟩ := (edge_iff G e).mp he
+        exact insert_nonempty _ _
+      obtain ⟨x,hx⟩ := e_nonempty
+      exact not_disjoint_iff.mpr ⟨x,hx,hx⟩
+  obtain ⟨M,hM,hSize'⟩ := matching_of_edge_dom (edges G) A
+    (fun _ h => pair_card G h) aSub aHits
+  have hm : minMaxMatch G≤M.card :=
+    Nat.sInf_le (s:={n | ∃ M : Family V,MaxMatching (edges G) M ∧ M.card=n}) ⟨M,hM,rfl⟩
+  have ACard : A.card ≤ F.card+(edges G \ edges T).card := card_union_le _ _
+  have rank := card_sdiff_add_card_eq_card tsub
+  rw [edge_count_exact,edge_count_exact] at rank
+  have tcard := hT.card_edgeFinset
+  change D.card=dominationNumber G at he
+  omega
+
+#print axioms domination_spanning_tree
+#print axioms domination_cyclomatic
+
+omit [DecidableEq V] [Fintype V] [DecidableRel G.Adj] in
+private theorem geodesic_index_gap {u v : V} {p : G.Walk u v}
+    (hp : p.length=G.dist u v) (i j : Fin (p.length+1))
+    (q : G.Walk (p.getVert i.val) (p.getVert j.val)) :
+    j.val ≤ i.val+q.length := by
+  let w := (p.take i.val).append (q.append (p.drop j.val))
+  have h := G.dist_le w
+  rw [← hp] at h
+  change p.length ≤ ((p.take i.val).append (q.append (p.drop j.val))).length at h
+  simp only [Walk.length_append,Walk.take_length,Walk.drop_length] at h
+  rw [Nat.min_eq_left (by have := i.isLt; omega)] at h
+  have := j.isLt
+  omega
+
+private theorem matching_path_bound {M : Family V} (hM : MaxMatching (edges G) M)
+    {u v : V} {p : G.Walk u v} (hp : p.length=G.dist u v) :
+    p.length ≤ 3*M.card := by
+  classical
+  let I := Fin (p.length+1)
+  let z (i : I) := p.getVert i.val
+  let D := M.biUnion id
+  let On := (univ : Finset I).filter fun i => z i∈D
+  let Off := (univ : Finset I).filter fun i => z i∉D ∧ 0 < i.val
+  have zInj : Function.Injective z := by
+    intro i j h
+    let a : G.Walk (z i) (z j) := Walk.nil.copy rfl h
+    let b : G.Walk (z j) (z i) := Walk.nil.copy rfl h.symm
+    have h₁ := geodesic_index_gap G hp i j a
+    have h₂ := geodesic_index_gap G hp j i b
+    simp [a,b] at h₁ h₂
+    exact Fin.ext (by omega)
+  have OnSmall : On.card≤D.card := by
+    let f (i : On) : D := ⟨z i.val,(mem_filter.mp i.2).2⟩
+    have e : Function.Injective f := fun _ _ h => Subtype.ext (zInj (congrArg Subtype.val h))
+    simpa using Fintype.card_le_of_injective f e
+  have DSmall : D.card≤2*M.card := by
+    calc D.card ≤ ∑ e∈M,(id e).card := card_biUnion_le
+      _ = ∑ _e∈M,2 := sum_congr rfl fun e he => pair_card G (hM.1 he)
+      _ = 2*M.card := by simp [Nat.mul_comm]
+  let prev (i : Off) : I := ⟨i.val.val-1, by have := i.val.isLt; omega⟩
+  have cover {a b : V} (h : G.Adj a b) : a∈D ∨ b∈D := by
+    have he : ({a,b}:Finset V)∈edges G := (edge_iff G _).mpr ⟨a,b,h,rfl⟩
+    obtain ⟨e,hm,hit⟩ := hM.2.2 _ he
+    obtain ⟨x,hx,hxe⟩ := not_disjoint_iff.mp hit
+    simp only [mem_insert,mem_singleton] at hx
+    rcases hx with rfl|rfl
+    · exact Or.inl (mem_biUnion.mpr ⟨e,hm,hxe⟩)
+    · exact Or.inr (mem_biUnion.mpr ⟨e,hm,hxe⟩)
+  have next (i : Off) : (prev i).val+1=i.val.val := by
+    have h := (mem_filter.mp i.2).2.2
+    change i.val.val-1+1=i.val.val
+    omega
+  have prevOn (i : Off) : z (prev i)∈D := by
+    have hh := i.val.isLt
+    have hs : (prev i).val < p.length := by have := next i; omega
+    have ad := p.adj_getVert_succ hs
+    rw [next i] at ad
+    exact (cover ad).resolve_right (mem_filter.mp i.2).2.1
+  have select (i : Off) : ∃ e∈M,z (prev i)∈e := by
+    simpa [D] using (mem_biUnion.mp (prevOn i))
+  choose f mf hf using select
+  let q (i : Off) : M := ⟨f i,mf i⟩
+  have same_pair {e : Finset V} (he : e∈edges G) {a b : V} (ha : a∈e) (hb : b∈e) :
+      a=b ∨ G.Adj a b := by
+    obtain ⟨x,y,h,rfl⟩ := (edge_iff G e).mp he
+    simp only [mem_insert,mem_singleton] at ha hb
+    rcases ha with ha|ha <;> rcases hb with hb|hb
+    · exact Or.inl (ha.trans hb.symm)
+    · exact Or.inr (ha.symm ▸ hb.symm ▸ h)
+    · exact Or.inr (ha.symm ▸ hb.symm ▸ h.symm)
+    · exact Or.inl (ha.trans hb.symm)
+  have qinj : Function.Injective q := by
+    intro i j h
+    have e : f i=f j := congrArg Subtype.val h
+    have hx : z (prev j)∈f i := e.symm ▸ hf j
+    rcases same_pair (hM.1 (mf i)) (hf i) hx with he|ha
+    · have hpv := congrArg Fin.val (zInj he)
+      have := next i
+      have := next j
+      exact Subtype.ext (Fin.ext (by omega))
+    · let a : G.Walk (z (prev i)) (z (prev j)) := .cons ha .nil
+      let b : G.Walk (z (prev j)) (z (prev i)) := .cons ha.symm .nil
+      have g₁ := geodesic_index_gap G hp (prev i) (prev j) a
+      have g₂ := geodesic_index_gap G hp (prev j) (prev i) b
+      simp only [a,b,Walk.length_cons,Walk.length_nil,zero_add] at g₁ g₂
+      have neq : (prev i).val ≠ (prev j).val := by
+        intro he
+        exact ha.ne (congrArg z (Fin.ext he))
+      have near : (prev i).val=(prev j).val+1 ∨ (prev j).val=(prev i).val+1 := by omega
+      rcases near with l|l
+      · have ep : prev i=j.val := Fin.ext (l.trans (next j))
+        exact ((mem_filter.mp j.2).2.1 (ep ▸ prevOn i)).elim
+      · have ep : prev j=i.val := Fin.ext (l.trans (next i))
+        exact ((mem_filter.mp i.2).2.1 (ep ▸ prevOn j)).elim
+  have OffSmall : Off.card≤M.card := by
+    simpa using Fintype.card_le_of_injective q qinj
+  let zero : I := ⟨0,by omega⟩
+  have all : (univ.erase zero) ⊆ On∪Off := by
+    intro i hi
+    have neq : i.val ≠ 0 := fun h => (mem_erase.mp hi).1 (Fin.ext h)
+    by_cases h : z i∈D
+    · exact mem_union.mpr (Or.inl (mem_filter.mpr ⟨mem_univ _,h⟩))
+    · exact mem_union.mpr (Or.inr (mem_filter.mpr ⟨mem_univ _,h,by omega⟩))
+  have ll := card_le_card all
+  have rr := card_union_le On Off
+  have ee : (univ.erase zero).card=p.length := by
+    rw [card_erase_of_mem (mem_univ _)]
+    simp [I]
+  rw [ee] at ll
+  omega
+
+/-- Row 918: a geodesic pays at most three positions per matching edge. -/
+theorem normalized_918 (hc : G.Connected) :
+    G.diam ≤ 3*minMaxMatch G := by
+  classical
+  let : Nonempty V := hc.nonempty
+  have hn : ∀ e∈edges G, e.Nonempty := by
+    intro e he
+    obtain ⟨x,_,_,rfl⟩ := (edge_iff G _).mp he
+    exact insert_nonempty x _
+  obtain ⟨M,_,hm⟩ := extend (edges G) ∅ hn (empty_subset _) (by simp [Matching])
+  let A := {n | ∃ M : Family V, MaxMatching (edges G) M ∧ M.card=n}
+  obtain ⟨M,hM,he⟩ := Nat.sInf_mem (s:=A) ⟨_,M,hm,rfl⟩
+  obtain ⟨u,v,hh⟩ := G.exists_dist_eq_diam
+  obtain ⟨p,hp⟩ := hc.exists_walk_length_eq_dist u v
+  have h := matching_path_bound G hM hp
+  change M.card=minMaxMatch G at he
+  rwa [hp,hh,he] at h
+
+#print axioms normalized_918
+
+private theorem monotone_walk {n : ℕ} {u v : Fin n} (p : (pathGraph n).Walk u v) :
+    v.val≤u.val+p.length := by
+  induction p with
+  | nil => simp
+  | @cons a b c e w ih =>
+    obtain h|h := pathGraph_adj.mp e <;> simp only [Walk.length_cons] <;> omega
+
+noncomputable local instance pathGraphAdjDecidable (n : ℕ) :
+    DecidableRel (pathGraph n).Adj := Classical.decRel _
+
+/-- All paths with 3k+1 vertices attain the sharp factor three. -/
+theorem diam_matching_sharp (k : ℕ) :
+    (pathGraph (3*k+1)).diam=3*k ∧ minMaxMatch (pathGraph (3*k+1))=k := by
+  let T := pathGraph (3*k+1)
+  let a : Fin (3*k+1) := ⟨0,by omega⟩
+  let b : Fin (3*k+1) := ⟨3*k,by omega⟩
+  let : Nonempty (Fin (3*k+1)) := ⟨a⟩
+  have hc : T.Connected := pathGraph_connected (3*k)
+  have he : T.dist a b≤T.diam := T.dist_le_diam (T.connected_iff_ediam_ne_top.mp hc)
+  obtain ⟨p,hp⟩ := hc.exists_walk_length_eq_dist a b
+  have hl := monotone_walk p
+  change 3*k≤0+p.length at hl
+  have diamLower : 3*k≤T.diam := by omega
+  let L (i : Fin k) : Fin (3*k+1) := ⟨3*i.val+1,by have := i.isLt; omega⟩
+  let R (i : Fin k) : Fin (3*k+1) := ⟨3*i.val+2,by have := i.isLt; omega⟩
+  let E (i : Fin k) : Finset (Fin (3*k+1)) := {L i,R i}
+  let M := (univ : Finset (Fin k)).image E
+  have adjE (i : Fin k) : T.Adj (L i) (R i) := pathGraph_adj.mpr (Or.inl rfl)
+  have E_disjoint {i j : Fin k} (hn : i≠j) : Disjoint (E i) (E j) := by
+    apply Finset.disjoint_left.mpr
+    intro w h₁ h₂
+    simp only [E,mem_insert,mem_singleton] at h₁ h₂
+    rcases h₁ with e₁|e₁ <;> rcases h₂ with e₂|e₂ <;>
+      have h := congrArg Fin.val (e₁.symm.trans e₂)
+    all_goals
+      change (_ : ℕ)=_ at h
+      first
+      | change 3*i.val+1=3*j.val+1 at h; exact hn (Fin.ext (by omega))
+      | change 3*i.val+1=3*j.val+2 at h; omega
+      | change 3*i.val+2=3*j.val+1 at h; omega
+      | change 3*i.val+2=3*j.val+2 at h; exact hn (Fin.ext (by omega))
+  have cardM : M.card=k := by
+    have inj : Function.Injective E := by
+      intro i j h
+      by_contra hn
+      have hh := E_disjoint hn
+      have hL : L i∈E i := mem_insert_self ..
+      exact Finset.disjoint_left.mp hh hL (h ▸ hL)
+    change ((univ : Finset (Fin k)).image E).card = k
+    rw [card_image_of_injective _ inj]
+    simp
+  have fwd {x y : Fin (3*k+1)} (hxy : x.val+1=y.val) :
+      ∃ s∈M, ¬Disjoint ({x,y}:Finset (Fin (3*k+1))) s := by
+    let j : Fin k := ⟨x.val/3,by have := y.isLt; omega⟩
+    refine ⟨E j,mem_image_of_mem E (mem_univ _),?_⟩
+    have jl : (L j).val=3*(x.val/3)+1 := rfl
+    have jr : (R j).val=3*(x.val/3)+2 := rfl
+    rcases (show x.val%3=0 ∨ x.val%3=1 ∨ x.val%3=2 by omega) with h|h|h
+    · have eq : y=L j := Fin.ext (by omega)
+      exact not_disjoint_iff.mpr ⟨y,mem_insert_of_mem (mem_singleton_self _),
+        (show y∈E j by rw [eq]; exact mem_insert_self ..)⟩
+    · have eq : x=L j := Fin.ext (by omega)
+      exact not_disjoint_iff.mpr ⟨x,mem_insert_self ..,by rw [eq]; exact mem_insert_self ..⟩
+    · have eq : x=R j := Fin.ext (by omega)
+      exact not_disjoint_iff.mpr ⟨x,mem_insert_self ..,by rw [eq]; exact mem_insert_of_mem (mem_singleton_self _)⟩
+  have hM : MaxMatching (edges T) M := by
+    refine ⟨?_,?_,?_⟩
+    · intro e he
+      obtain ⟨i,_,rfl⟩ := mem_image.mp he
+      exact (edge_iff T _).mpr ⟨_,_,adjE i,rfl⟩
+    · intro e he r hr hne
+      obtain ⟨i,_,rfl⟩ := mem_image.mp he
+      obtain ⟨j,_,rfl⟩ := mem_image.mp hr
+      exact E_disjoint (fun h => hne (congrArg E h))
+    · intro e he
+      obtain ⟨x,y,ed,rfl⟩ := (edge_iff T _).mp he
+      rcases pathGraph_adj.mp ed with h|h
+      · exact fwd h
+      · rw [pair_comm]
+        exact fwd h
+  have mm : minMaxMatch T≤k := Nat.sInf_le (s:={n | ∃ M : Family (Fin (3*k+1)),
+    MaxMatching (edges T) M ∧ M.card=n}) ⟨M,hM,cardM⟩
+  have dd := normalized_918 T hc
+  change T.diam=3*k ∧ minMaxMatch T=k
+  omega
+
+#print axioms diam_matching_sharp
 end MatchingTotal

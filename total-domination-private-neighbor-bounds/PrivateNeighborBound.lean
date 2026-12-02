@@ -635,3 +635,152 @@ theorem odd_bound_sharp (m : ℕ) :
 
 #print axioms odd_bound_sharp
 end TotalDominationPrivate
+
+namespace TotalDominationPrivate
+open Finset SimpleGraph
+
+private abbrev EvenV (m : ℕ) := (Fin m × Bool) ⊕ Unit
+
+private def evenG (m : ℕ) : SimpleGraph (EvenV m) where
+  Adj u v := match u,v with
+    | .inl a,.inl b => a.1=b.1 ∧ a.2≠b.2
+    | .inr _,.inr _ => False
+    | _,_ => True
+  symm := ⟨fun u v h => by
+    cases u <;> cases v
+    · exact ⟨h.1.symm,h.2.symm⟩
+    · exact trivial
+    · exact trivial
+    · exact h⟩
+  loopless := ⟨fun u => by cases u <;> simp⟩
+
+private instance (m : ℕ) : DecidableRel (evenG m).Adj := fun u v => by
+  cases u <;> cases v <;> unfold evenG <;> dsimp <;> infer_instance
+
+private def evenS (m : ℕ) : Finset (EvenV m) :=
+  Finset.univ.map ⟨Sum.inl,Sum.inl_injective⟩
+
+private theorem even_set_card (m : ℕ) : (evenS m).card = 2*m := by
+  simp [evenS,Nat.mul_comm]
+
+private theorem left_in_even (m : ℕ) (u : Fin m × Bool) : Sum.inl u ∈ evenS m := by
+  exact mem_map.mpr ⟨u,mem_univ _,rfl⟩
+
+private theorem hub_not_in_even (m : ℕ) (u : Unit) : Sum.inr u ∉ evenS m := by
+  intro h
+  obtain ⟨a,_,he⟩ := mem_map.mp h
+  have hbad : (Sum.inl a : EvenV m) = Sum.inr u := he
+  cases hbad
+
+private theorem even_connected (m : ℕ) : (evenG m).Connected := by
+  have ha (u : EvenV m) : (evenG m).Reachable u (.inr ()) := by
+    cases u with
+    | inl a => exact (show (evenG m).Adj (.inl a) (.inr ()) from trivial).reachable
+    | inr u => cases u; exact .rfl
+  exact ⟨fun u v => (ha u).trans (ha v).symm⟩
+
+private theorem even_minimal (m : ℕ) (hm : 0 < m) : MinimalTotal (evenG m) (evenS m) := by
+  apply minimalFromPrivate
+  · intro v
+    rcases v with ⟨i,b⟩|u
+    · exact ⟨.inl (i,!b),left_in_even _ _,rfl,by cases b <;> simp⟩
+    · exact ⟨.inl (⟨0,hm⟩,false),left_in_even _ _, trivial⟩
+  · intro x hx
+    rcases x with ⟨i,b⟩|u
+    · refine ⟨.inl (i,!b),⟨rfl,by cases b <;> simp⟩,?_⟩
+      intro y hy ha
+      rcases y with ⟨j,c⟩|u
+      · have ha' : i=j ∧ (!b)≠c := ha
+        rcases ha' with ⟨rfl,ne⟩
+        cases b <;> cases c <;> simp_all
+      · exact (hub_not_in_even m u hy).elim
+    · exact (hub_not_in_even m u hx).elim
+
+private theorem even_edge_card (m : ℕ) (hm : 0<m) :
+    2*(evenG m)ᶜ.edgeFinset.card = (2*m)*(2*m-2) := by
+  have leftPart (i : Fin m) (b : Bool) :
+      ∀ a : Fin m × Bool, (evenG m)ᶜ.Adj (.inl (i,b)) (.inl a) ↔ i≠a.1 := by
+    rintro ⟨j,c⟩
+    change (Sum.inl (i,b) ≠ (Sum.inl (j,c) : EvenV m) ∧ ¬(i=j ∧ b≠c)) ↔ i≠j
+    cases b <;> cases c <;> simp
+  have dr (x : EvenV m) : (evenG m)ᶜ.degree x = ∑ y, if (evenG m)ᶜ.Adj x y then 1 else 0 := by
+    rw [← card_neighborFinset_eq_degree, neighborFinset_eq_filter, ← sum_filter]
+    simp only [sum_const_nat,Nat.mul_one]
+  have dl (i : Fin m) (b : Bool) : (evenG m)ᶜ.degree (.inl (i,b)) = 2*(m-1) := by
+    rw [dr,Fintype.sum_sum_type]
+    simp_rw [leftPart i b]
+    have hR : (∑ j : Unit, if (evenG m)ᶜ.Adj (.inl (i,b)) (.inr j) then (1:ℕ) else 0) = 0 := by
+      simp [SimpleGraph.compl_adj,evenG]
+    rw [hR,add_zero,Fintype.sum_prod_type]
+    have hinner (j : Fin m) : (∑ _b : Bool, if i ≠ j then (1:ℕ) else 0)
+        = (if i ≠ j then 2 else 0) := by
+      by_cases h : i ≠ j <;> simp [h]
+    simp_rw [hinner]
+    rw [← sum_filter]
+    simp only [sum_const_nat]
+    have hfilter : (univ.filter (fun a : Fin m => i ≠ a)).card = m-1 := by
+      rw [show (univ.filter (fun a : Fin m => i ≠ a)) = univ.erase i by ext a; simp [ne_comm]]
+      simp
+    rw [hfilter,Nat.mul_comm]
+  have dg (i : Unit) : (evenG m)ᶜ.degree (.inr i) = 0 := by
+    cases i
+    rw [dr,Fintype.sum_sum_type]
+    simp [SimpleGraph.compl_adj,evenG]
+  rw [← (evenG m)ᶜ.sum_degrees_eq_twice_card_edges,Fintype.sum_sum_type]
+  have dl' (a : Fin m × Bool) : (evenG m)ᶜ.degree (.inl a) = 2*(m-1) := dl a.1 a.2
+  simp_rw [dl',dg]
+  simp [Fintype.card_prod,Nat.mul_comm]
+  left
+  omega
+
+/-- At every even cardinality ≥2, the general lower bound is attained by a
+connected graph: take a disjoint matching plus one universal vertex. -/
+theorem even_bound_sharp (m : ℕ) (hm : 0 < m) :
+    ∃ (G : SimpleGraph (EvenV m)) (S : Finset (EvenV m)) (_ : DecidableRel Gᶜ.Adj),
+      G.Connected ∧ MinimalTotal G S ∧ S.card=2*m ∧
+        2*Gᶜ.edgeFinset.card = S.card*(S.card-2) := by
+  refine ⟨evenG m,evenS m,inferInstance,even_connected m,even_minimal m hm,even_set_card m,?_⟩
+  rw [even_set_card]
+  exact even_edge_card m hm
+
+#print axioms even_bound_sharp
+end TotalDominationPrivate
+
+namespace TotalDominationPrivate
+open Finset SimpleGraph
+
+/-- Twice the exact minimum complement size for a minimal total dominating set
+of cardinality k ≥ 2. Using twice the answer keeps the statement division-free. -/
+def doubledMinimum (k : ℕ) : ℕ :=
+  if k % 2 = 0 then k*(k-2) else k^2+2*k-5
+
+theorem doubledMinimum_lower {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+    (G : SimpleGraph V) [DecidableRel Gᶜ.Adj] {S : Finset V} (h : MinimalTotal G S) :
+    doubledMinimum S.card ≤ 2*Gᶜ.edgeFinset.card := by
+  unfold doubledMinimum
+  split
+  · exact missing_edges_of_minimal_total G (at_least_two_of_total G h.1) h
+  · rename_i ho
+    have hodd : Odd S.card := ⟨S.card/2, by omega⟩
+    exact missing_edges_odd_refined G h hodd
+
+theorem doubledMinimum_attained (k : ℕ) (hk : 2 ≤ k) :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V)
+      (G : SimpleGraph V) (S : Finset V) (_ : DecidableRel Gᶜ.Adj),
+      G.Connected ∧ MinimalTotal G S ∧ S.card=k ∧
+        2*Gᶜ.edgeFinset.card = doubledMinimum k := by
+  by_cases he : k%2=0
+  · have eq : k=2*(k/2) := by omega
+    obtain ⟨G,S,dec,hc,hm,hs,hh⟩ := even_bound_sharp (k/2) (by omega)
+    rw [← eq] at hs
+    refine ⟨EvenV (k/2),inferInstance,inferInstance,G,S,dec,hc,hm,hs,?_⟩
+    rw [hh,hs,doubledMinimum,if_pos he]
+  · have eq : k=2*((k-3)/2)+3 := by omega
+    obtain ⟨G,S,dec,hc,hm,hs,hh⟩ := odd_bound_sharp ((k-3)/2)
+    rw [← eq] at hs
+    refine ⟨OddV ((k-3)/2),inferInstance,inferInstance,G,S,dec,hc,hm,hs,?_⟩
+    rw [hh,hs,doubledMinimum,if_neg he]
+
+#print axioms doubledMinimum_lower
+#print axioms doubledMinimum_attained
+end TotalDominationPrivate

@@ -11,7 +11,7 @@ open scoped Sym2
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-private theorem pair_info (e : Finset V) (he : e∈edges G) :
+theorem pair_info (e : Finset V) (he : e∈edges G) :
     e.card=2 ∧ ∀ x∈e,∀ y∈e,x≠y → G.Adj x y := by
   obtain ⟨p,hp,rfl⟩ := mem_image.mp he
   induction p using Sym2.inductionOn with

@@ -73,3 +73,5 @@ A connected cubic graph with $b$ bridges has an edge cover of size at most $n/2+
 ## Equality at order `30m−2`
 
 [The checked structural characterization](EXTREMAL.md) gives necessary and sufficient conditions for attaining the sharp planar edge-cover bound at the first order where each new defect is possible.
+
+[At the next even order](EXTREMAL-30.md), a second, unicyclic separator profile is possible; the two profiles characterize equality at order `30m`.

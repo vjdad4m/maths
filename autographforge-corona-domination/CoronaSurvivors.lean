@@ -1,3 +1,5 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Algebra.BigOperators.Fin
@@ -339,3 +341,175 @@ theorem spectral_target_bounds_false (gamma : ℕ)
 end CoronaSurvivors
 #print axioms CoronaSurvivors.two_spectral_bounds_false
 #print axioms CoronaSurvivors.spectral_target_bounds_false
+
+namespace CoronaSurvivors
+open Finset
+
+theorem core_clique (m : ℕ) : (corona m).IsNClique m (cores m) := by
+  refine ⟨?_, cores_card m⟩
+  intro i hi j hj h
+  obtain ⟨a,_,rfl⟩ := mem_image.mp hi
+  obtain ⟨b,_,rfl⟩ := mem_image.mp hj
+  exact Or.inl ⟨rfl,rfl,fun e => h (Prod.ext e rfl)⟩
+
+theorem gamma_exact (m : ℕ) :
+    IsLeast {k : ℕ | ∃ S : Finset (V m), Dominates (corona m) S ∧ S.card=k} m := by
+  refine ⟨⟨cores m,cores_dominate m,cores_card m⟩,?_⟩
+  rintro k ⟨S,hs,hc⟩
+  exact hc ▸ dominating_lower m hs
+
+/-- Falsifiers for pilot entries 29, 191, and 206. -/
+theorem three_other_spectral_bounds_false (gamma : ℕ)
+    (hg : IsLeast {k : ℕ | ∃ S : Finset (V 5), Dominates (corona 5) S ∧ S.card=k} gamma)
+    (ρ : ℝ) (hρ : IsGreatest {lam : ℝ | AdjEigen (corona 5) lam} ρ) :
+    let G := corona 5
+    let T := (G.cliqueFinset 3).card
+    (G.indepNum : ℝ)/T + ρ - 1 < gamma ∧
+    ρ < min (gamma : ℝ) ((1/4:ℝ)*(G.cliqueNum : ℝ)^2) ∧
+    ρ < -(G.minDegree : ℝ)/T + gamma := by
+  have eg : gamma=5 := hg.unique (gamma_exact 5)
+  have er : ρ = 2+Real.sqrt 5 := hρ.unique spectral_five_exact
+  dsimp only
+  rw [eg,triangle_count_five,er]
+  have ha : ((corona 5).indepNum : ℝ) ≤ 5 := by exact_mod_cast independence_five_le
+  have hw : (5:ℝ) ≤ (corona 5).cliqueNum := by
+    exact_mod_cast ((core_clique 5).card_eq ▸ (core_clique 5).isClique.card_le_cliqueNum)
+  have hd : ((corona 5).minDegree : ℝ) ≤ 1 := by exact_mod_cast min_degree_five_le
+  have sr0 := Real.sqrt_nonneg 5
+  have sr2 : (Real.sqrt 5)^2=5 := Real.sq_sqrt (by norm_num)
+  have hlt : Real.sqrt 5 < (5/2:ℝ) := by nlinarith
+  have hs : (25:ℝ) ≤ ((corona 5).cliqueNum : ℝ)^2 := by nlinarith
+  constructor
+  · linarith
+  constructor
+  · exact lt_min (by norm_num; linarith) (by linarith)
+  · linarith
+
+/-- A matching of size k is a family of k edges with distinct endpoints. -/
+def MatchingSize {α : Type*} (G : SimpleGraph α) (k : ℕ) : Prop :=
+  ∃ f : Fin k × Bool → α, Function.Injective f ∧ ∀ i, G.Adj (f (i,false)) (f (i,true))
+
+theorem matching_exact (m : ℕ) : IsGreatest {k : ℕ | MatchingSize (corona m) k} m := by
+  refine ⟨⟨id,fun _ _ h => h,fun _ => Or.inr ⟨rfl,Bool.noConfusion⟩⟩,?_⟩
+  rintro k ⟨f,hf,_⟩
+  have h := Fintype.card_le_of_injective f hf
+  simp at h
+  omega
+
+/-- Falsifier for pilot entry 262. -/
+theorem matching_bound_false (nu gamma : ℕ)
+    (hn : IsGreatest {k : ℕ | MatchingSize (corona 6) k} nu)
+    (hg : IsLeast {k : ℕ | ∃ S : Finset (V 6), Dominates (corona 6) S ∧ S.card=k} gamma) :
+    (nu : ℝ) < min ((gamma : ℝ) + 1) ((1/2:ℝ)*((corona 6).cliqueFinset 3).card : ℝ) := by
+  have h : ((corona 6).cliqueFinset 3).card = 20 := by decide +kernel
+  rw [hn.unique (matching_exact 6), hg.unique (gamma_exact 6), h]
+  norm_num
+
+end CoronaSurvivors
+#print axioms CoronaSurvivors.three_other_spectral_bounds_false
+#print axioms CoronaSurvivors.matching_bound_false
+namespace CoronaSurvivors
+open Finset
+open scoped ENat
+
+theorem chromatic_nine : (corona 9).chromaticNumber = 9 := by
+  apply le_antisymm
+  · apply SimpleGraph.Colorable.chromaticNumber_le
+    refine ⟨SimpleGraph.Coloring.mk (fun v : V 9 => if v.2 then v.1 + 1 else v.1) ?_⟩
+    rintro ⟨i,b⟩ ⟨j,c⟩ h
+    change (b = false ∧ c = false ∧ i ≠ j) ∨ (i = j ∧ b ≠ c) at h
+    rcases h with ⟨rfl,rfl,h⟩ | ⟨rfl,h⟩
+    · simpa using h
+    · cases b <;> cases c
+      · exact (h rfl).elim
+      · change i ≠ i+1
+        exact (show ∀ x : Fin 9, x ≠ x + 1 by decide +kernel) i
+      · change i+1 ≠ i
+        exact Ne.symm ((show ∀ x : Fin 9, x ≠ x + 1 by decide +kernel) i)
+      · exact (h rfl).elim
+  · apply SimpleGraph.le_chromaticNumber_iff_colorable.mpr
+    rintro m ⟨c⟩
+    have hc : Function.Injective (fun i : Fin 9 => c (i,false)) := by
+      intro i j h
+      by_contra hn
+      exact (c.valid (show (corona 9).Adj (i,false) (j,false) from Or.inl ⟨rfl,rfl,hn⟩)) h
+    simpa using Fintype.card_le_of_injective _ hc
+
+theorem clique_nine : (corona 9).cliqueNum = 9 := by
+  apply le_antisymm
+  · exact_mod_cast ((corona 9).cliqueNum_le_chromaticNumber.trans (le_of_eq chromatic_nine))
+  · have hc : (corona 9).IsNClique 9 (cores 9) := by
+      refine ⟨?_, cores_card 9⟩
+      intro i hi j hj h
+      obtain ⟨a,_,rfl⟩ := mem_image.mp hi
+      obtain ⟨b,_,rfl⟩ := mem_image.mp hj
+      exact Or.inl ⟨rfl,rfl,fun e => h (Prod.ext e rfl)⟩
+    exact hc.card_eq ▸ hc.isClique.card_le_cliqueNum
+
+theorem power_bound_false :
+    ∃ G : SimpleGraph (V 9), G.Connected ∧
+      ∃ (chi omega : ℕ), G.chromaticNumber = chi ∧ G.cliqueNum = omega ∧
+        ∀ S : Finset (V 9), Dominates G S →
+          ((Fintype.card (V 9) : ℝ) / chi) ^ Real.sqrt omega < (S.card : ℝ) := by
+  refine ⟨corona 9, connected 9, 9, 9, chromatic_nine, clique_nine, ?_⟩
+  intro S hs
+  have hd : (9 : ℝ) ≤ S.card := by exact_mod_cast dominating_lower 9 hs
+  have hz : Real.sqrt (↑(9 : ℕ)) = 3 := by
+    rw [show (↑(9 : ℕ) : ℝ) = (3:ℝ)^2 by norm_num,Real.sqrt_sq (by norm_num : 0 ≤ (3:ℝ))]
+  rw [hz, show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  norm_num [Fintype.card_prod] at *
+  linarith
+
+#print axioms power_bound_false
+end CoronaSurvivors
+
+namespace CoronaSurvivors
+open Finset
+
+/-- An eigenvalue of the real graph Laplacian D-A. -/
+def LaplEigen {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (lam : ℝ) : Prop :=
+  ∃ f : V → ℝ, (∃ i, f i ≠ 0) ∧
+    ∀ i, (∑ j ∈ univ.filter (G.Adj i), (f i-f j)) = lam*f i
+
+theorem lapl_eigen_nonneg {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {lam : ℝ} (h : LaplEigen G lam) : 0 ≤ lam := by
+  obtain ⟨f,⟨j,hj⟩,he⟩ := h
+  obtain ⟨i,_,best⟩ := Finset.exists_max_image (univ : Finset V) (fun u => |f u|) ⟨j,mem_univ _⟩
+  have pos : 0 < |f i| := (abs_pos.mpr hj).trans_le (best j (mem_univ _))
+  have hi : f i ≠ 0 := abs_pos.mp pos
+  rcases lt_or_gt_of_ne hi with hn|hp
+  · have hs : (∑ u ∈ univ.filter (G.Adj i), (f i-f u)) ≤ 0 := by
+      apply Finset.sum_nonpos
+      intro u _
+      have h := (abs_le.mp (best u (mem_univ _))).1
+      rw [abs_of_neg hn,neg_neg] at h
+      exact sub_nonpos.mpr h
+    rw [he i] at hs
+    by_contra! h
+    exact (not_lt_of_ge hs) (mul_pos_of_neg_of_neg h hn)
+  · have hs : 0 ≤ (∑ u ∈ univ.filter (G.Adj i), (f i-f u)) := by
+      apply Finset.sum_nonneg
+      intro u _
+      have h := (abs_le.mp (best u (mem_univ _))).2
+      rw [abs_of_pos hp] at h
+      exact sub_nonneg.mpr h
+    rw [he i] at hs
+    by_contra! h
+    exact (not_lt_of_ge hs) (mul_neg_of_neg_of_pos h hp)
+
+/-- For pilot 199 every Laplacian eigenvalue already violates the claimed bound. -/
+theorem algebraic_connectivity_bound_false (gamma : ℕ)
+    (hg : IsLeast {k : ℕ | ∃ S : Finset (V 5), Dominates (corona 5) S ∧ S.card=k} gamma)
+    (ρ σ : ℝ) (hρ : IsGreatest {lam : ℝ | AdjEigen (corona 5) lam} ρ)
+    (hσ : LaplEigen (corona 5) σ) :
+    ρ < min (gamma : ℝ) (σ+((corona 5).cliqueFinset 3).card) := by
+  have hs := lapl_eigen_nonneg hσ
+  rw [hg.unique (gamma_exact 5), hρ.unique spectral_five_exact, triangle_count_five]
+  have sr0 := Real.sqrt_nonneg 5
+  have sr2 : (Real.sqrt 5)^2=5 := Real.sq_sqrt (by norm_num)
+  have he : Real.sqrt 5 < (5/2:ℝ) := by nlinarith
+  exact lt_min (by norm_num; linarith) (by norm_num; linarith)
+
+end CoronaSurvivors
+#print axioms CoronaSurvivors.algebraic_connectivity_bound_false

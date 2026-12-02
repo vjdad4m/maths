@@ -5,3 +5,7 @@
 A shortest path between the first two vertices, together with a shortest arm from the third vertex to the path, spans a subtree. Its order minus one is at least half the sum of the three distances. Apart from the attachment vertex, every uncolored vertex of this subtree has at most two neighbors inside it, so it has at least one colored neighbor outside it. Each outside neighbor can serve only one inside vertex, since two links would form a cycle. The inside colored vertices pay for themselves, and the number of colored vertices is at least the subtree order minus one.
 
 The bound is sharp already on the claw: the three leaves have total pairwise distance six and singleton three-rainbow weight three. `ThreeSpan.lean`, `TreeRainbowTriameter.lean` and `RainbowTriameterSharp.lean` use only standard Lean axioms. The proof uses the earlier `ForestDegree` and `RainbowPSD` modules.
+
+## The singleton convention matters
+
+`RainbowSetCounterexample.lean` gives a nine-vertex path with set-valued rainbow weight seven, while the summed distance of vertices 0, 4 and 8 is at least sixteen. Thus the coefficient two is false for the ordinary set-valued convention. The normalized catalogue's singleton version is unaffected.

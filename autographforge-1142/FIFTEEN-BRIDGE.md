@@ -7,4 +7,6 @@ The lower bound of 15 vertices from [`planar_small_leaf_no_bridge`](../cubic-bri
 
 The six-vertex side is no accident: [`SixTwoExitRegion.lean`](SixTwoExitRegion.lean) proves that every six-vertex induced piece with two exits in a triangle-free cubic graph is K₃,₃ minus one edge. The proof reduces a degree-three pivot to a seven-bit board, verifies the six legal assignments, and checks their isomorphisms.
 
+[`BridgeShoreSplit.lean`](BridgeShoreSplit.lean) extracts the decomposition behind any internal bridge in an induced piece with one exit. The side away from the outer exit has exactly one exit, while the other side has exactly two. It retains both crossing edges and their endpoint uniqueness.
+
 This is an attaining witness, not a classification of all 15-vertex pieces with an internal bridge. Both files replay with Lean 4.33.1 and only standard axioms.

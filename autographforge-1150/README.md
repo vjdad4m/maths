@@ -9,3 +9,9 @@ The bound is sharp already on the claw: the three leaves have total pairwise dis
 ## The singleton convention matters
 
 `RainbowSetCounterexample.lean` gives a nine-vertex path with set-valued rainbow weight seven, while the summed distance of vertices 0, 4 and 8 is at least sixteen. Thus the coefficient two is false for the ordinary set-valued convention. The normalized catalogue's singleton version is unaffected.
+
+### Sharp factor for the set-valued convention
+
+The optimal universal coefficient for set-valued three-rainbow domination of forests is **8/3**. `SetRainbowTriameter.upper` proves that three times the three-point distance sum is at most eight times the labeling weight. It combines two counts: every uncolored span vertex except the branch point needs three color occurrences, and each such vertex also needs either an outside color or a multicolored inside neighbor. Ordinary vertices of the span can supply at most two other span vertices, whereas outside vertices can supply at most one. The branch-point allowance cancels with the excluded vertex in the span order.
+
+`SetRainbowSharpness.no_smaller_constant` rules out every smaller nonnegative rational coefficient. A path of order $4m+1$ has a valid periodic labeling of weight $3m+1$ and a three-point distance sum of at least $8m$. Both proofs pass strict Lean with standard axioms only.

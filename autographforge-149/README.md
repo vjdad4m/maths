@@ -21,3 +21,9 @@ The absence of isolated vertices is the [defined domain of GraphCalc total domin
 ## Exact burning number without isolated vertices
 
 For a nonempty cograph with no isolated vertices and **c** components, burning is **c+1** if some component admits a radius-one ball leaving at most one vertex of that component uncovered, and **c+2** otherwise. Every component has a radius-two center, giving the c+2 schedule. To use c+1 rounds the first c ignitions must be in distinct components. The last of those components receives a radius-one ball, and the final ignition only has radius zero. This is possible exactly when that component has the stated near-center property. Both directions are checked by `cograph_exact_burning_without_isolates`.
+
+## Claw-free cographs
+
+[Normalized row 280](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L280) also holds at every finite order: **burning ≤ power domination + 1**. The proof allows disconnected graphs and isolated vertices. In a connected claw-free cograph, every lone power-domination seed misses at most one vertex in its closed neighborhood. To show this, restrict to its component of the complement. That induced graph in the original graph is disconnected; each of its connected components is a clique, or a vertex outside it would see three independent neighbors. Any two initially unseen vertices then stop all subsequent forces. Applying this componentwise, if power domination uses exactly one seed per component, the graph can burn in at most c+1 rounds; otherwise the universal c+2 bound suffices.
+
+Combining rows 149 and 280 gives **burning = power domination + 1** on every nontrivial connected claw-free cograph. The Lean file checks the equivalence between the ordinary and extended distance definitions on connected graphs; all results use only the standard axioms.

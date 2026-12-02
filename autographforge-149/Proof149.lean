@@ -743,20 +743,33 @@ private theorem component_pos {V : Type*} [Fintype V] [Nonempty V] (H : SimpleGr
   exact Nat.zero_lt_of_lt ((componentEquiv H) (H.connectedComponentMk v)).isLt
 
 private theorem component_radius_two {V : Type*} [Fintype V] [DecidableEq V]
-    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H) (C : H.ConnectedComponent) :
+    {H : SimpleGraph V} (hp : Cograph H) (C : H.ConnectedComponent) :
     ∃ r ∈ C, ∀ v ∈ C, H.edist v r ≤ 2 := by
-  obtain ⟨a,b,ha,_,hab,cover⟩ := component_pair hp hi C
-  refine ⟨a,ha,fun v hv => ?_⟩
-  rcases cover v hv with h|h
-  · rw [H.edist_eq_one_iff_adj.mpr h.symm]
-    decide
-  · exact (H.edist_le (.cons h.symm (.cons hab.symm .nil))).trans (by change (2:ℕ∞) ≤ 2; decide)
+  classical
+  let _ : Fintype C := Fintype.ofFinite C
+  have hc : C.toSimpleGraph.Connected := C.connected_toSimpleGraph
+  rcases subsingleton_or_nontrivial C with hs|ht
+  · obtain ⟨r,hr⟩ := hc.nonempty
+    refine ⟨r,hr,fun v hv => ?_⟩
+    have e : v=r := congrArg Subtype.val (hs.elim (⟨v,hv⟩ : C) ⟨r,hr⟩)
+    simp [e]
+  · have hpc : Cograph C.toSimpleGraph := by
+      intro a b c d ab bc cd ac bd
+      exact hp a b c d ab bc cd ac bd
+    obtain ⟨a,b,hab,cover⟩ := cograph_open_cover hc hpc
+    refine ⟨a,a.2,fun v hv => ?_⟩
+    have hcov : H.Adj a v ∨ H.Adj b v := cover ⟨v,hv⟩
+    have hab' : H.Adj a b := hab
+    rcases hcov with h|h
+    · rw [H.edist_eq_one_iff_adj.mpr h.symm]
+      decide
+    · exact (H.edist_le (.cons h.symm (.cons hab'.symm .nil))).trans (by change (2:ℕ∞) ≤ 2; decide)
 
 theorem cograph_burn_le_components_plus_two {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
-    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H) :
+    {H : SimpleGraph V} (hp : Cograph H) :
     burningExtended H ≤ componentCount H+2 := by
   classical
-  choose r hr hd using fun C => component_radius_two hp hi C
+  choose r hr hd using fun C => component_radius_two hp C
   obtain ⟨base⟩ := ‹Nonempty V›
   let c := componentCount H
   let e := componentEquiv H
@@ -778,12 +791,12 @@ theorem cograph_burn_le_components_plus_two {V : Type*} [Fintype V] [DecidableEq
 
 theorem cograph_burn_le_components_plus_one_of_near_center
     {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
-    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H)
+    {H : SimpleGraph V} (hp : Cograph H)
     (C : H.ConnectedComponent) (hnear : NearCenter C) :
     burningExtended H ≤ componentCount H+1 := by
   classical
   obtain ⟨r,hr,s,cover⟩ := hnear
-  choose a ha hd using fun D => component_radius_two hp hi D
+  choose a ha hd using fun D => component_radius_two hp D
   let c := componentCount H
   have pos : 0<c := component_pos H
   let t : Fin c := ⟨c-1,by omega⟩
@@ -922,11 +935,11 @@ theorem cograph_exact_burning_without_isolates {V : Type*} [Fintype V] [Decidabl
     (burningExtended H = componentCount H+1 ↔ ∃ C : H.ConnectedComponent, NearCenter C) ∧
     (burningExtended H = componentCount H+2 ↔ ∀ C : H.ConnectedComponent, ¬NearCenter C) := by
   have hl := one_more_round_than_components hi
-  have hu := cograph_burn_le_components_plus_two hp hi
+  have hu := cograph_burn_le_components_plus_two hp
   have first : burningExtended H = componentCount H+1 ↔ ∃ C : H.ConnectedComponent, NearCenter C := by
     refine ⟨near_center_of_burning_plus_one hi,?_⟩
     rintro ⟨C,hC⟩
-    exact le_antisymm (cograph_burn_le_components_plus_one_of_near_center hp hi C hC) hl
+    exact le_antisymm (cograph_burn_le_components_plus_one_of_near_center hp C hC) hl
   refine ⟨first,?_⟩
   constructor
   · intro h C hC
@@ -939,4 +952,280 @@ theorem cograph_exact_burning_without_isolates {V : Type*} [Fintype V] [Decidabl
     omega
 
 #print axioms cograph_exact_burning_without_isolates
+end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+open scoped ENat
+
+/-- Literal claw exclusion from the pinned AutoGraphForge definitions. -/
+def ClawFree {V : Type*} (H : SimpleGraph V) : Prop :=
+  ∀ v a b c : V, H.Adj v a → H.Adj v b → H.Adj v c →
+    a ≠ b → a ≠ c → b ≠ c → H.Adj a b ∨ H.Adj a c ∨ H.Adj b c
+
+private theorem component_adj_outside {V : Type*} {H : SimpleGraph V}
+    {C : Hᶜ.ConnectedComponent} {a b : V} (ha : a ∉ C) (hb : b ∈ C) : H.Adj a b :=
+  reach_consequence (fun h => ha ((ConnectedComponent.sound h).trans hb))
+
+private theorem complement_restrict_eq {V : Type*} {H : SimpleGraph V}
+    (C : Hᶜ.ConnectedComponent) : (H.induce C.supp)ᶜ = C.toSimpleGraph := by
+  ext a b
+  simp [SimpleGraph.compl_adj,ConnectedComponent.toSimpleGraph,Subtype.ext_iff]
+
+private theorem disjoint_internal_components {V : Type*} [Fintype V] [DecidableEq V]
+    {H : SimpleGraph V} (hp : Cograph H) (C : Hᶜ.ConnectedComponent) [Nontrivial C] :
+    ∃ a b : C, ¬ (H.induce C.supp).Reachable a b := by
+  classical
+  let _ : Fintype C := Fintype.ofFinite C
+  let K := H.induce C.supp
+  have hc : Kᶜ.Connected := by
+    change (H.induce C.supp)ᶜ.Connected
+    rw [complement_restrict_eq]
+    exact C.connected_toSimpleGraph
+  by_contra! h
+  have hk : K.Connected := ⟨h⟩
+  have hkp : Cograph K := fun a b c d ab bc cd ac bd => hp a b c d ab bc cd ac bd
+  obtain ⟨a,b,hn⟩ := complement_disconnected hk hkp
+  exact hn (hc.preconnected a b)
+
+/-- A lone power seed on a connected claw-free cograph is adjacent to
+every vertex except possibly one other vertex. -/
+theorem one_power_seed_near_universal {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
+    {H : SimpleGraph V} (hc : H.Connected) (hp : Cograph H) (hcl : ClawFree H)
+    {r : V} (hpow : PowerDominates H {r}) :
+    ∃ s : V, ∀ v, v=s ∨ v=r ∨ H.Adj r v := by
+  classical
+  by_contra! h
+  obtain ⟨a,har,_,hadj⟩ := h r
+  obtain ⟨b,hba,hbr,hbadj⟩ := h a
+  let C := Hᶜ.connectedComponentMk r
+  have hrC : r∈C := ConnectedComponent.connectedComponentMk_mem
+  have haC : a∈C := C.mem_supp_of_adj_mem_supp hrC ⟨har.symm,hadj⟩
+  have hbC : b∈C := C.mem_supp_of_adj_mem_supp hrC ⟨hbr.symm,hbadj⟩
+  let _ : Nontrivial C := ⟨⟨⟨a,haC⟩,⟨b,hbC⟩,fun e => hba (congrArg Subtype.val e).symm⟩⟩
+  let K := H.induce C.supp
+  obtain ⟨y,z,hyz⟩ := disjoint_internal_components hp C
+  have elsewhere (u : C) : ∃ w : C, ¬ K.Reachable u w := by
+    by_cases h : K.Reachable u y
+    · exact ⟨z,fun hz => hyz (h.symm.trans hz)⟩
+    · exact ⟨y,h⟩
+  obtain ⟨x,hx⟩ : ∃ x : V, x∉C := by
+    obtain ⟨u,v,hn⟩ := complement_disconnected hc hp
+    by_cases hu : u∈C
+    · refine ⟨v,fun hv => ?_⟩
+      exact hn (C.reachable_of_mem_supp hu hv)
+    · exact ⟨u,hu⟩
+  have paired (u v : C) (hr : K.Reachable u v) (hne : u≠v) : K.Adj u v := by
+    obtain ⟨w,hnuw⟩ := elsewhere u
+    have hnvw : ¬K.Reachable v w := fun h => hnuw (hr.trans h)
+    have huw : (u : V)≠w := fun he => hnuw (Subtype.ext he ▸ .rfl)
+    have hvw : (v : V)≠w := fun he => hnvw (Subtype.ext he ▸ .rfl)
+    have huv : (u : V)≠v := fun he => hne (Subtype.ext he)
+    have Hx (j : C) : H.Adj x j := component_adj_outside hx j.2
+    rcases hcl x u v w (Hx u) (Hx v) (Hx w) huv huw hvw with e|e|e
+    · exact e
+    · exact (hnuw ((show K.Adj u w from e).reachable)).elim
+    · exact (hnvw ((show K.Adj v w from e).reachable)).elim
+  have initial (v : V) : Observed H {r} 0 v ↔ v=r ∨ H.Adj r v := by
+    simp [Observed]
+  have no_link {u v : V} (hu : u∈C) (hv : v∈C)
+      (obs : Observed H {r} 0 u) (no : ¬Observed H {r} 0 v) : ¬ H.Adj u v := by
+    intro huv
+    let rr : C := ⟨r,hrC⟩
+    let uu : C := ⟨u,hu⟩
+    let vv : C := ⟨v,hv⟩
+    have hvne : rr≠vv := fun he => no ((initial v).mpr (Or.inl (congrArg Subtype.val he).symm))
+    have reach : K.Reachable rr uu := by
+      rcases (initial u).mp obs with hEq|hAd
+      · have he : uu=rr := Subtype.ext hEq
+        rw [he]
+      · exact (show K.Adj rr uu from hAd).reachable
+    have hw : K.Reachable rr vv := reach.trans ((show K.Adj uu vv from huv).reachable)
+    exact no ((initial v).mpr (Or.inr (paired rr vv hw hvne)))
+  have stay (t : ℕ) : ∀ v, Observed H {r} t v → Observed H {r} 0 v := by
+    induction t with
+    | zero => intro v hv; exact hv
+    | succ t ih =>
+      intro v ho
+      rcases ho with ho|⟨u,hu,huv,force⟩
+      · exact ih v ho
+      · by_contra no
+        have hvC : v∈C := by
+          by_contra hh
+          exact no ((initial v).mpr (Or.inr (component_adj_outside hh hrC).symm))
+        by_cases huC : u∈C
+        · exact no_link huC hvC (ih u hu) no huv
+        · have hbNo : ¬Observed H {r} t b := fun he => ((initial b).mp (ih b he)).elim hbr hbadj
+          have haNo : ¬Observed H {r} t a := fun he => ((initial a).mp (ih a he)).elim har hadj
+          exact hba ((force b (component_adj_outside huC hbC) hbNo).trans
+            (force a (component_adj_outside huC haC) haNo).symm)
+  obtain ⟨t,ht⟩ := hpow a
+  exact ((initial a).mp (stay t a ht)).elim har hadj
+
+#print axioms one_power_seed_near_universal
+end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+open scoped ENat
+
+/-- An observation process restricts to any component, with no cross-component
+forces. This version assumes that the initial seed set has one seed there. -/
+private theorem observed_component_single {V : Type*} [DecidableEq V] {H : SimpleGraph V}
+    {S : Finset V} (C : H.ConnectedComponent) (r : C)
+    (only : ∀ u : C, (u : V)∈S ↔ u=r) :
+    ∀ t (v : C), Observed H S t v ↔ Observed C.toSimpleGraph {r} t v := by
+  intro t
+  induction t with
+  | zero =>
+    intro v
+    constructor
+    · intro h
+      rcases h with hv|⟨u,hu,ha⟩
+      · exact Or.inl (mem_singleton.mpr ((only v).mp hv))
+      · let uu : C := ⟨u,C.mem_supp_of_adj_mem_supp v.2 ha.symm⟩
+        exact Or.inr ⟨uu,mem_singleton.mpr ((only uu).mp hu),ha⟩
+    · intro h
+      rcases h with hv|⟨u,hu,ha⟩
+      · exact Or.inl ((only v).mpr (mem_singleton.mp hv))
+      · exact Or.inr ⟨u,(only u).mpr (mem_singleton.mp hu),ha⟩
+  | succ t ih =>
+    intro v
+    constructor
+    · intro h
+      rcases h with hv|⟨u,hu,ha,hunique⟩
+      · exact Or.inl ((ih v).mp hv)
+      · let uu : C := ⟨u,C.mem_supp_of_adj_mem_supp v.2 ha.symm⟩
+        refine Or.inr ⟨uu,(ih uu).mp hu,ha,?_⟩
+        intro w hadj unobs
+        have hn : ¬Observed H S t w := fun ho => unobs ((ih w).mp ho)
+        exact Subtype.ext (hunique w hadj hn)
+    · intro h
+      rcases h with hv|⟨u,hu,ha,hunique⟩
+      · exact Or.inl ((ih v).mpr hv)
+      · refine Or.inr ⟨(u:V),(ih u).mpr hu,ha,?_⟩
+        intro w hadj unobs
+        let ww : C := ⟨w,C.mem_supp_of_adj_mem_supp u.2 hadj⟩
+        have he : ¬Observed C.toSimpleGraph {r} t ww := fun h => unobs ((ih ww).mpr h)
+        exact congrArg Subtype.val (hunique ww hadj he)
+
+private theorem component_near_of_single_seed {V : Type*} [Fintype V] [DecidableEq V]
+    {H : SimpleGraph V} (hp : Cograph H) (hcl : ClawFree H) {S : Finset V}
+    (hs : PowerDominates H S) (C : H.ConnectedComponent) (r : C)
+    (only : ∀ u : C, (u : V)∈S ↔ u=r) : NearCenter C := by
+  classical
+  let _ : Fintype C := Fintype.ofFinite C
+  rcases subsingleton_or_nontrivial C with hsub|hn
+  · refine ⟨r,r.2,r,fun v hv => Or.inl ?_⟩
+    exact congrArg Subtype.val (hsub.elim (⟨v,hv⟩ : C) r)
+  · let K := C.toSimpleGraph
+    have hk : K.Connected := C.connected_toSimpleGraph
+    have hkP : Cograph K := fun a b c d ab bc cd ac bd => hp a b c d ab bc cd ac bd
+    have hkC : ClawFree K := by
+      intro v a b c va vb vc ab ac bc
+      exact hcl v a b c va vb vc (fun h => ab (Subtype.ext h))
+        (fun h => ac (Subtype.ext h)) (fun h => bc (Subtype.ext h))
+    have hpow : PowerDominates K {r} := fun v => by
+      obtain ⟨t,ht⟩ := hs v
+      exact ⟨t,(observed_component_single C r only t v).mp ht⟩
+    obtain ⟨s,hcover⟩ := one_power_seed_near_universal hk hkP hkC hpow
+    refine ⟨r,r.2,s,fun v hv => ?_⟩
+    rcases hcover ⟨v,hv⟩ with e|e|e
+    · exact Or.inl (congrArg Subtype.val e)
+    · have h : v=(r:V) := congrArg Subtype.val e
+      exact Or.inr (by simp [h])
+    · exact Or.inr ((H.edist_eq_one_iff_adj.mpr (show H.Adj r v from e).symm).le)
+
+private theorem all_components_near_when_power_eq_components
+    {V : Type*} [Fintype V] [DecidableEq V] {H : SimpleGraph V}
+    (hp : Cograph H) (hcl : ClawFree H) (eq : power H=componentCount H) :
+    ∀ C : H.ConnectedComponent, NearCenter C := by
+  classical
+  let _ : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  let A : Set ℕ := {s | ∃ T : Finset V, T.card=s ∧ PowerDominates H T}
+  have hw : (univ : Finset V).card∈A := ⟨univ,rfl,fun v => ⟨0,Or.inl (mem_univ v)⟩⟩
+  obtain ⟨S,hS,hP⟩ := Nat.sInf_mem (s:=A) ⟨_,hw⟩
+  change S.card=power H at hS
+  have pick (C : H.ConnectedComponent) : ∃ v : S, H.connectedComponentMk v=C := by
+    by_contra! hnone
+    obtain ⟨v,hv⟩ := C.connected_toSimpleGraph.nonempty
+    obtain ⟨t,ht⟩ := hP v
+    exact component_missed C (fun u hu => hnone ⟨u,hu⟩) t v hv ht
+  choose p ht using pick
+  have inj : Function.Injective p := by
+    intro C D e
+    exact (ht C).symm.trans (e ▸ ht D)
+  have heq : Fintype.card H.ConnectedComponent=Fintype.card S := by
+    rw [Fintype.card_coe,hS,eq]
+    exact Nat.card_eq_fintype_card.symm
+  have surj := (Finite.injective_iff_surjective_of_equiv (Fintype.equivOfCardEq heq)).mp inj
+  intro C
+  let r : C := ⟨p C,ht C⟩
+  have hr : (r:V)∈S := (p C).2
+  have only (u : C) : (u:V)∈S ↔ u=r := by
+    constructor
+    · intro hu
+      obtain ⟨D,hd⟩ := surj ⟨u,hu⟩
+      have vv : (p D : V) = (u:V) := congrArg Subtype.val hd
+      have e : D=C := (ht D).symm.trans ((congrArg H.connectedComponentMk vv).trans u.2)
+      subst D
+      exact Subtype.ext vv.symm
+    · rintro rfl
+      exact hr
+  exact component_near_of_single_seed hp hcl hP C r only
+
+/-- Exact normalized AutoGraphForge row 280, including disconnected graphs and
+isolates. With one seed per component, each component is near-centered; if
+there are more seeds, the general component-count plus two upper bound suffices. -/
+theorem clawfree_cograph_burning_le_power_add_one
+    {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {H : SimpleGraph V}
+    (hp : Cograph H) (hcl : ClawFree H) : burningExtended H ≤ power H+1 := by
+  have lo := power_at_least_components H
+  by_cases eq : power H=componentCount H
+  · obtain ⟨v⟩ := ‹Nonempty V›
+    let C := H.connectedComponentMk v
+    have hn := all_components_near_when_power_eq_components hp hcl eq C
+    rw [eq]
+    exact cograph_burn_le_components_plus_one_of_near_center hp C hn
+  · have hu := cograph_burn_le_components_plus_two hp
+    omega
+
+#print axioms clawfree_cograph_burning_le_power_add_one
+end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+open scoped ENat
+
+theorem standard_ignitions_eq_extended_on_connected {V : Type*} {H : SimpleGraph V}
+    (hc : H.Connected) :
+    burningExtended H=burn H := by
+  have e : {b | BurnsInExtended H b} = {b | BurnsIn H b} := by
+    ext b
+    change BurnsInExtended H b ↔ BurnsIn H b
+    constructor
+    · rintro ⟨src,cover⟩
+      refine ⟨src,fun v => ?_⟩
+      obtain ⟨i,hi⟩ := cover v
+      rw [← (hc.preconnected v (src i)).coe_dist_eq_edist] at hi
+      exact ⟨i,by exact_mod_cast hi⟩
+    · rintro ⟨src,cover⟩
+      refine ⟨src,fun v => ?_⟩
+      obtain ⟨i,hi⟩ := cover v
+      refine ⟨i,?_⟩
+      rw [← (hc.preconnected v (src i)).coe_dist_eq_edist]
+      exact_mod_cast hi
+  exact congrArg sInf e
+
+/-- Equality in the two opposing comparisons on connected claw-free cographs. -/
+theorem connected_clawfree_cograph_burning_eq_power_plus_one
+    {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {H : SimpleGraph V}
+    (hc : H.Connected) (hp : Cograph H) (hcl : ClawFree H) :
+    burn H=power H+1 := by
+  let _ : Nonempty V := hc.nonempty
+  have h := clawfree_cograph_burning_le_power_add_one hp hcl
+  rw [standard_ignitions_eq_extended_on_connected hc] at h
+  exact le_antisymm h (power_add_one_le_burning hc hp)
+
+#print axioms connected_clawfree_cograph_burning_eq_power_plus_one
 end CographBurning

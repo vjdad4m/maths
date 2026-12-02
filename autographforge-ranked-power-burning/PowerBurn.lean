@@ -227,3 +227,316 @@ theorem burning_exactly_three (m : ℕ) (hm : 2 ≤ m) : burningNumber m = 3 := 
 
 #print axioms burning_exactly_three
 end PowerBurn
+
+namespace FixedParameters
+open Finset SimpleGraph PowerBurn
+
+abbrev V (m : ℕ) := Fin (2*m+1) ⊕ (Fin m × Option Bool)
+
+def core {m : ℕ} (i : Fin (2*m+1)) : V m := .inl i
+def root (m : ℕ) : V m := core 0
+def arm {m : ℕ} (i : Fin m) : V m := .inr (i,none)
+def leaf {m : ℕ} (i : Fin m) (b : Bool) : V m := .inr (i,some b)
+
+def adjacent {m : ℕ} : V m → V m → Prop
+  | .inl i,.inl j => i≠j
+  | .inl i,.inr b => i=0 ∧ b.2=none
+  | .inr b,.inl i => i=0 ∧ b.2=none
+  | .inr a,.inr b => a.1=b.1 ∧ (a.2=none) ≠ (b.2=none)
+
+instance {m : ℕ} : DecidableRel (@adjacent m) := fun x y => by
+  cases x <;> cases y <;> unfold adjacent <;> infer_instance
+
+def G (m : ℕ) : SimpleGraph (V m) where
+  Adj := adjacent
+  symm := ⟨fun x y h => by
+    cases x <;> cases y <;> simp only [adjacent] at h ⊢
+    · exact h.symm
+    · exact h
+    · exact h
+    · exact ⟨h.1.symm,h.2.symm⟩⟩
+  loopless := ⟨fun x => by cases x <;> simp [adjacent]⟩
+
+instance {m : ℕ} : DecidableRel (G m).Adj := inferInstanceAs (DecidableRel (@adjacent m))
+
+private theorem leaf_neighbor {m : ℕ} {u : V m} {i : Fin m} {b : Bool}
+    (hu : (G m).Adj u (leaf i b)) : u=arm i := by
+  rcases u with j|⟨j,_|c⟩ <;> simp_all [G,adjacent,leaf,arm]
+
+private theorem root_walk (m : ℕ) (u : V m) :
+    ∃ p : (G m).Walk u (root m), p.length ≤ 2 := by
+  rcases u with j|⟨i,_|b⟩
+  · by_cases h : j=0
+    · subst j; exact ⟨.nil,by change 0 ≤ 2; decide⟩
+    · exact ⟨.cons (show (G m).Adj (core j) (root m) from h) .nil,by change 1 ≤ 2; decide⟩
+  · exact ⟨.cons (show (G m).Adj (arm i) (root m) from ⟨rfl,rfl⟩) .nil,by change 1 ≤ 2; decide⟩
+  · exact ⟨.cons (show (G m).Adj (leaf i b) (arm i) from ⟨rfl,by simp⟩)
+        (.cons (show (G m).Adj (arm i) (root m) from ⟨rfl,rfl⟩) .nil),by change 2 ≤ 2; decide⟩
+
+theorem connected (m : ℕ) : (G m).Connected := by
+  constructor
+  intro u v
+  obtain ⟨p,_⟩ := root_walk m u
+  obtain ⟨q,_⟩ := root_walk m v
+  exact p.reachable.trans q.reachable.symm
+
+private theorem twin_fort {m : ℕ} (i : Fin m) (S : Finset (V m))
+    (ha : arm i ∉ S) (hl : ∀ b, leaf i b ∉ S) :
+    ∀ t b, ¬ Observed (G m) S t (leaf i b) := by
+  intro t
+  induction t with
+  | zero =>
+    intro b h
+    rcases h with h | ⟨u,hu,hadj⟩
+    · exact hl b h
+    · exact ha ((leaf_neighbor hadj) ▸ hu)
+  | succ t ih =>
+    intro b h
+    rcases h with h | ⟨u,_,hadj,unique⟩
+    · exact ih b h
+    · have he := leaf_neighbor hadj
+      subst u
+      have hh := unique (leaf i (!b))
+        (show (G m).Adj (arm i) (leaf i (!b)) from ⟨rfl,by simp⟩) (ih (!b))
+      cases b <;> simp [leaf] at hh
+
+private theorem clique_fort {m : ℕ} (hm : 0 < m) (S : Finset (V m))
+    (hs : ∀ j, core j ∉ S) : ∀ t (i : Fin (2*m+1)), i≠0 → ¬ Observed (G m) S t (core i) := by
+  intro t
+  induction t with
+  | zero =>
+    intro i hi h
+    rcases h with h | ⟨u,hu,hadj⟩
+    · exact hs i h
+    · cases u with
+      | inl j => exact hs j hu
+      | inr j => exact hi hadj.1
+  | succ t ih =>
+    intro i hi h
+    rcases h with h | ⟨u,hu,hadj,unique⟩
+    · exact ih i hi h
+    · cases u with
+      | inr j => exact hi hadj.1
+      | inl j =>
+        by_cases hj : j=0
+        · subst j
+          let one : Fin (2*m+1) := ⟨1,by omega⟩
+          let two : Fin (2*m+1) := ⟨2,by omega⟩
+          let other := if i=one then two else one
+          have ot0 : other≠0 := by
+            dsimp [other]
+            split <;> intro he <;> have ee := congrArg Fin.val he <;> simp [one,two] at ee
+          have oti : other≠i := by
+            dsimp [other]
+            split
+            · rename_i h
+              rw [h]
+              intro e
+              have ee := congrArg Fin.val e
+              simp [one,two] at ee
+            · rename_i h
+              exact fun e => h e.symm
+          have he := unique (core other) (show (G m).Adj (core 0) (core other) from ot0.symm) (ih other ot0)
+          exact oti (Sum.inl.inj he)
+        · exact ih j hj hu
+
+def owner {m : ℕ} : V m → Option (Fin m)
+  | .inl _ => none
+  | .inr ij => some ij.1
+
+theorem power_lower {m : ℕ} (hm : 0<m) {S : Finset (V m)}
+    (hs : PowerDominates (G m) S) : m+1 ≤ S.card := by
+  have hits (i : Fin m) : ∃ v : S, owner v.val = some i := by
+    by_contra! h
+    have ha : arm i ∉ S := fun ha => h ⟨arm i, ha⟩ rfl
+    have hl (b : Bool) : leaf i b ∉ S := fun hb => h ⟨leaf i b,hb⟩ rfl
+    obtain ⟨t,ht⟩ := hs (leaf i true)
+    exact twin_fort i S ha hl t true ht
+  have hc : ∃ j, core j ∈ S := by
+    by_contra! h
+    let i : Fin (2*m+1) := ⟨1,by omega⟩
+    obtain ⟨t,ht⟩ := hs (core i)
+    exact clique_fort hm S h t i (by intro e; have he := congrArg Fin.val e; simp [i] at he) ht
+  choose f hf using hits
+  obtain ⟨j,hj⟩ := hc
+  let c : S := ⟨core j,hj⟩
+  let map : Fin m ⊕ Unit → S := Sum.elim f (fun _ => c)
+  have hinj : Function.Injective map := by
+    intro x y he
+    rcases x with x|x <;> rcases y with y|y
+    · have hxy : f x = f y := he
+      exact congrArg Sum.inl (Option.some.inj ((hf x).symm.trans (hxy ▸ hf y)))
+    · have hh := (hf x).symm.trans (congrArg (fun z : S => owner z.val) he)
+      have hh' : (some x : Option (Fin m)) = none := hh
+      cases hh'
+    · have hh := (hf y).symm.trans (congrArg (fun z : S => owner z.val) he.symm)
+      have hh' : (some y : Option (Fin m)) = none := hh
+      cases hh'
+    · cases x; cases y; rfl
+  simpa only [Fintype.card_sum,Fintype.card_fin,Fintype.card_unit,Fintype.card_coe] using
+    Fintype.card_le_of_injective map hinj
+
+def seeds (m : ℕ) : Finset (V m) := insert (root m) (univ.image arm)
+
+theorem seeds_card (m : ℕ) : (seeds m).card=m+1 := by
+  have hinj : Function.Injective (@arm m) := by
+    intro i j h
+    exact congrArg Prod.fst (Sum.inr.inj h)
+  have hnot : root m ∉ (univ : Finset (Fin m)).image arm := by
+    intro h
+    obtain ⟨i,_,e⟩ := mem_image.mp h
+    have e' : (Sum.inr (i,none) : V m) = Sum.inl 0 := e
+    cases e'
+  rw [seeds,card_insert_of_notMem hnot,card_image_of_injective _ hinj,card_univ,Fintype.card_fin]
+
+theorem seeds_power (m : ℕ) : PowerDominates (G m) (seeds m) := by
+  have hroot : root m ∈ seeds m := mem_insert_self _ _
+  have har (i : Fin m) : arm i ∈ seeds m := mem_insert_of_mem (mem_image.mpr ⟨i,mem_univ _,rfl⟩)
+  intro x
+  refine ⟨0,?_⟩
+  rcases x with j|⟨i,_|b⟩
+  · by_cases h : j=0
+    · subst j; exact Or.inl hroot
+    · exact Or.inr ⟨root m,hroot,show (G m).Adj (root m) (core j) from Ne.symm h⟩
+  · exact Or.inl (har i)
+  · exact Or.inr ⟨arm i,har i,show (G m).Adj (arm i) (leaf i b) from ⟨rfl,by simp⟩⟩
+
+noncomputable def powerNumber (m : ℕ) : ℕ :=
+  sInf {s | ∃ S : Finset (V m), S.card=s ∧ PowerDominates (G m) S}
+
+theorem power_exact (m : ℕ) (hm : 0<m) : powerNumber m = m+1 := by
+  let A : Set ℕ := {s | ∃ S : Finset (V m), S.card=s ∧ PowerDominates (G m) S}
+  have hw : m+1 ∈ A := ⟨seeds m,seeds_card m,seeds_power m⟩
+  obtain ⟨S,hc,hs⟩ := Nat.sInf_mem (s:=A) ⟨m+1,hw⟩
+  change sInf A = m+1
+  exact le_antisymm (Nat.sInf_le hw) (hc ▸ power_lower hm hs)
+
+noncomputable def burningNumber (m : ℕ) : ℕ := sInf {b | BurnsIn (G m) b}
+
+theorem burning_exact (m : ℕ) (hm : 0<m) : burningNumber m = 3 := by
+  have w : BurnsIn (G m) 3 := by
+    refine ⟨fun _ => root m,?_⟩
+    intro v
+    obtain ⟨p,hp⟩ := root_walk m v
+    exact ⟨0,(SimpleGraph.dist_le p).trans hp⟩
+  have hu : burningNumber m ≤ 3 := Nat.sInf_le w
+  apply le_antisymm hu
+  by_contra! h
+  have attainable : BurnsIn (G m) (burningNumber m) := Nat.sInf_mem (s:={n | BurnsIn (G m) n}) ⟨3,w⟩
+  obtain ⟨r, hr⟩ := one_power_seed_of_burns_at_most_two (connected m) attainable (by omega)
+  have hc := power_lower hm hr
+  simp at hc
+  omega
+
+end FixedParameters
+
+namespace FixedParameters
+open Finset SimpleGraph
+
+def SlaterWitness {α : Type*} [Fintype α] [DecidableEq α] (H : SimpleGraph α)
+    [DecidableRel H.Adj] (S : Finset α) : Prop :=
+  Fintype.card α ≤ S.card + ∑ v ∈ S, H.degree v
+
+noncomputable def slaterNumber (m : ℕ) : ℕ :=
+  sInf {s | ∃ S : Finset (V m), S.card=s ∧ SlaterWitness (G m) S}
+
+private theorem anyCore_degree (m : ℕ) (u : Fin (2*m+1)) :
+    2*m ≤ (G m).degree (core u) := by
+  let f (i : Fin (2*m)) : (G m).neighborSet (core u) :=
+    ⟨core (u.succAbove i), Fin.ne_succAbove u i⟩
+  have inj : Function.Injective f := by
+    intro i j h
+    apply Fin.succAbove_right_injective (p:=u)
+    exact Sum.inl.inj (congrArg Subtype.val h)
+  simpa only [Fintype.card_fin, SimpleGraph.card_neighborSet_eq_degree]
+    using Fintype.card_le_of_injective f inj
+
+private theorem root_degree (m : ℕ) : 3*m ≤ (G m).degree (root m) := by
+  let f : Fin (2*m) ⊕ Fin m → (G m).neighborSet (root m) :=
+    Sum.elim (fun i => ⟨core i.succ,show (0 : Fin (2*m+1)) ≠ i.succ from Ne.symm (Fin.succ_ne_zero _)⟩)
+      (fun j => ⟨arm j,show (G m).Adj (root m) (arm j) from ⟨rfl,rfl⟩⟩)
+  have inj : Function.Injective f := by
+    intro x y he
+    rcases x with x|x <;> rcases y with y|y
+    · have h : x.succ=y.succ := Sum.inl.inj (congrArg Subtype.val he)
+      exact congrArg Sum.inl (Fin.succ_injective _ h)
+    · have h : core x.succ=arm y := congrArg Subtype.val he
+      cases h
+    · have h : arm x=core y.succ := congrArg Subtype.val he
+      cases h
+    · have h : (x,(none : Option Bool)) = (y,none) := Sum.inr.inj (congrArg Subtype.val he)
+      exact congrArg Sum.inr (congrArg Prod.fst h)
+  have q := Fintype.card_le_of_injective f inj
+  simp only [Fintype.card_sum,Fintype.card_fin,SimpleGraph.card_neighborSet_eq_degree] at q
+  omega
+
+private theorem slater_witness (m : ℕ) (hm : 0 < m) :
+    ∃ S : Finset (V m), S.card=2 ∧ SlaterWitness (G m) S := by
+  let j : Fin (2*m+1) := ⟨1,by omega⟩
+  have sep : root m ≠ core j := by
+    intro e
+    have ee := congrArg Fin.val (Sum.inl.inj e)
+    simp [j] at ee
+  refine ⟨{root m,core j},by simp [sep],?_⟩
+  have hr := root_degree m
+  have hj := anyCore_degree m j
+  change Fintype.card (V m) ≤ ({root m,core j}:Finset (V m)).card +
+    ∑ v ∈ ({root m,core j}:Finset (V m)), (G m).degree v
+  simp [sep,V,Fintype.card_option]
+  omega
+
+private theorem absent_neighbor (m : ℕ) (hm : 0 < m) (u : V m) :
+    ∃ v, u≠v ∧ ¬(G m).Adj u v := by
+  let i : Fin m := ⟨0,hm⟩
+  let one : Fin (2*m+1) := ⟨1,by omega⟩
+  have h1 : one ≠ 0 := by intro e; have he := congrArg Fin.val e; simp [one] at he
+  cases u with
+  | inl j =>
+    exact ⟨leaf i false,by simp [leaf],by simp [G,adjacent,leaf]⟩
+  | inr j =>
+    exact ⟨core one,by simp [core],fun h => h1 h.1⟩
+
+private theorem degree_plus_one_lt (m : ℕ) (hm : 0 < m) (u : V m) :
+    (G m).degree u+1 < Fintype.card (V m) := by
+  obtain ⟨v,hv,hn⟩ := absent_neighbor m hm u
+  let A : Finset (V m) := (univ : Finset (V m)).erase u
+  have hsub : (G m).neighborFinset u ⊂ A := by
+    apply ssubset_iff_subset_ne.mpr
+    constructor
+    · intro x hx
+      rw [mem_neighborFinset] at hx
+      exact mem_erase.mpr ⟨hx.ne.symm,mem_univ _⟩
+    · intro he
+      have hvA : v ∈ A := mem_erase.mpr ⟨hv.symm,mem_univ _⟩
+      have hv' : v ∈ (G m).neighborFinset u := he.symm ▸ hvA
+      rw [mem_neighborFinset] at hv'
+      exact hn hv' 
+  have hl := card_lt_card hsub
+  change ((G m).neighborFinset u).card < ((univ : Finset (V m)).erase u).card at hl
+  rw [card_neighborFinset_eq_degree,card_erase_of_mem (mem_univ _),card_univ] at hl
+  omega
+
+theorem slater_exact (m : ℕ) (hm : 0<m) : slaterNumber m = 2 := by
+  let A : Set ℕ := {s | ∃ S : Finset (V m), S.card=s ∧ SlaterWitness (G m) S}
+  have hw : 2 ∈ A := slater_witness m hm
+  have hu : slaterNumber m ≤ 2 := Nat.sInf_le hw
+  apply le_antisymm hu
+  by_contra! h
+  obtain ⟨S,hc,hs⟩ := Nat.sInf_mem (s:=A) ⟨2,hw⟩
+  have hsmall : S.card=0 ∨ S.card=1 := by change S.card = slaterNumber m at hc; omega
+  rcases hsmall with hz|ho
+  · have e := card_eq_zero.mp hz
+    subst S
+    simp [SlaterWitness,V] at hs
+  · obtain ⟨u,he⟩ := card_eq_one.mp ho
+    subst S
+    have hn := degree_plus_one_lt m hm u
+    simp only [SlaterWitness,card_singleton,sum_singleton] at hs
+    omega
+
+theorem fixed_burning_and_slater_unbounded_power (m : ℕ) (hm : 0<m) :
+    (G m).Connected ∧ burningNumber m=3 ∧ slaterNumber m=2 ∧ powerNumber m=m+1 :=
+  ⟨connected m,burning_exact m hm,slater_exact m hm,power_exact m hm⟩
+
+#print axioms fixed_burning_and_slater_unbounded_power
+end FixedParameters

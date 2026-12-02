@@ -1,0 +1,5 @@
+# Lean formalization of the split-graph Roman domination counterexample
+
+Seth Christopher's [September 2026 preprint](https://doi.org/10.6084/m9.figshare.33480859) already refutes the equivalent AutoGraphForge ranked entries [67 and 68](https://github.com/JanPastorek/AutoGraphForge/blob/b12f5ef0b2a0ec4874b2dbb18486430bbc236adb/results/audit_top100.tex#L72-L73). This file independently formalizes the 15-vertex split graph in Lean: a 5-clique with one independent vertex attached to each pair of clique vertices has Roman domination number at least 7 and double Roman domination number at most 10. Chordality is proved by excluding induced cycles of length ≥4. These bounds suffice to refute the candidate inequality, without claiming discovery of a new conjecture resolution.
+
+The file also checks a connected split-graph construction with t blocks and `3γ_R − 2γ_dR ≥ t` (the preprint's other family already implies unbounded deficit). Both exported results were independently replayed in Lean 4.33.1, with warnings as errors and only `propext`, `Classical.choice`, and `Quot.sound`.

@@ -596,4 +596,183 @@ theorem normalized_509 (hc : G.Connected) (hp : CographBurning.Cograph G) :
 
 #print axioms annihilation_join_bound
 #print axioms normalized_509
+
+def TriangleFree : Prop := ∀ u v w, G.Adj u v → G.Adj u w → ¬G.Adj v w
+def Bipartite : Prop := ∃ c : V→Bool, ∀ {u v}, G.Adj u v → c u ≠ c v
+
+omit [Fintype V] [DecidableEq V] [Nontrivial V] [DecidableRel G.Adj] in
+theorem bipartite_triangle_free (h : Bipartite G) : TriangleFree G := by
+  obtain ⟨c,hc⟩ := h
+  intro u v w uv uw vw
+  have a := hc uv
+  have b := hc uw
+  have d := hc vw
+  cases h₁ : c u <;> cases h₂ : c v <;> cases h₃ : c w <;> simp_all
+
+omit [DecidableEq V] [Nontrivial V] in
+private theorem edge_two_ends_adj {e : Sym2 V} (he : e∈G.edgeFinset)
+    {x y : V} (hx : x∈e) (hy : y∈e) (hxy : x≠y) : G.Adj x y := by
+  induction e using Sym2.inductionOn with
+  | _ u v =>
+    have e := G.mem_edgeFinset.mp he
+    rcases Sym2.mem_iff.mp hx with hx|hx <;> rcases Sym2.mem_iff.mp hy with hy|hy
+    · exact (hxy (hx.trans hy.symm)).elim
+    · rwa [hx,hy]
+    · rw [hx,hy]
+      exact e.symm
+    · exact (hxy (hx.trans hy.symm)).elim
+
+omit [Nontrivial V] in
+theorem independent_annihilates (S : Finset V) (hs : G.IsIndepSet (↑S : Set V)) :
+    Annihilates G S := by
+  classical
+  have H : (↑S : Set V).PairwiseDisjoint (fun v => G.incidenceFinset v) := by
+    intro x hx y hy hxy
+    apply Finset.disjoint_left.mpr
+    intro e he hf
+    have H₁ := (G.mem_incidenceFinset x e).mp he
+    have H₂ := (G.mem_incidenceFinset y e).mp hf
+    have edge : e∈G.edgeFinset := G.incidenceFinset_subset x he
+    exact hs hx hy hxy (edge_two_ends_adj G edge H₁.2 H₂.2 hxy)
+  have sub : S.biUnion (fun v => G.incidenceFinset v) ⊆G.edgeFinset := by
+    intro e he
+    obtain ⟨x,_,hx⟩ := mem_biUnion.mp he
+    exact G.incidenceFinset_subset x hx
+  have hc := card_le_card sub
+  rw [card_biUnion H] at hc
+  simpa only [Annihilates,G.card_incidenceFinset_eq_degree] using hc
+
+/-- This lower bound does not require cographs or bipartiteness. -/
+theorem annihilation_lower_triangle_free (h : TriangleFree G) :
+    G.maxDegree≤annihilation G := by
+  classical
+  obtain ⟨v,hv⟩ := G.exists_maximal_degree_vertex
+  let S := G.neighborFinset v
+  have ind : G.IsIndepSet (↑S : Set V) := by
+    intro x hx y hy _ hxy
+    exact h v x y ((G.mem_neighborFinset _ _).mp hx) ((G.mem_neighborFinset _ _).mp hy) hxy
+  have ha := independent_annihilates G S ind
+  rw [hv]
+  exact Finset.le_sup (f:=Finset.card)
+    (mem_filter.mpr ⟨mem_powerset.mpr (subset_univ S),ha⟩)
+
+theorem normalized_510 (h : Bipartite G) : G.maxDegree≤annihilation G :=
+  annihilation_lower_triangle_free G (bipartite_triangle_free G h)
+
+theorem connected_trianglefree_cograph_annihilation (h : TriangleFree G)
+    (hc : G.Connected) (hp : CographBurning.Cograph G) :
+    annihilation G=G.maxDegree :=
+  le_antisymm (normalized_509 G hc hp) (annihilation_lower_triangle_free G h)
+
+def EdgeCover (E : Finset (Sym2 V)) : Prop :=
+  E⊆G.edgeFinset ∧ ∀ x, ∃ e∈E, x∈e
+
+noncomputable def edgeCoverNumber :=
+  sInf {n : ℕ | ∃ E : Finset (Sym2 V), EdgeCover G E ∧ E.card=n}
+
+/-- A cover of an independent neighborhood must use distinct edges for
+all its vertices. In particular every cover in a triangle-free graph has
+at least the maximum degree. -/
+theorem trianglefree_edge_cover_lower (h : TriangleFree G) (E : Finset (Sym2 V))
+    (hE : EdgeCover G E) : G.maxDegree≤E.card := by
+  classical
+  obtain ⟨v,hv⟩ := G.exists_maximal_degree_vertex
+  let S := G.neighborFinset v
+  have cover (x : S) : ∃ e∈E, x.val∈e := hE.2 x.val
+  choose e he hx using cover
+  let f (x : S) : E := ⟨e x,he x⟩
+  have inj : Function.Injective f := by
+    intro x y heq
+    by_contra hn
+    have diff : x.val≠y.val := fun eq => hn (Subtype.ext eq)
+    have eq : e x=e y := congrArg Subtype.val heq
+    have adj := edge_two_ends_adj G (hE.1 (he x)) (hx x) (eq.symm ▸ hx y) diff
+    exact h v x.val y.val ((G.mem_neighborFinset _ _).mp x.2)
+      ((G.mem_neighborFinset _ _).mp y.2) adj
+  rw [hv]
+  exact (by simpa using Fintype.card_le_of_injective f inj : S.card ≤ E.card)
+
+theorem normalized_511 (h : Bipartite G) (hn : ∃ E, EdgeCover G E) :
+    G.maxDegree≤edgeCoverNumber G := by
+  obtain ⟨D,hD⟩ := hn
+  obtain ⟨E,hE,hC⟩ := Nat.sInf_mem (s:={n : ℕ | ∃ E : Finset (Sym2 V),EdgeCover G E ∧ E.card=n})
+    ⟨_,D,hD,rfl⟩
+  exact (trianglefree_edge_cover_lower G (bipartite_triangle_free G h) E hE).trans hC.le
+
+#print axioms normalized_510
+#print axioms normalized_511
+#print axioms connected_trianglefree_cograph_annihilation
+
+omit [Nontrivial V] in
+private theorem edge_cover_from_ordered_join (A B : Finset V) (hne : B.Nonempty)
+    (hcover : ∀ x, x∈A ∨ x∈B)
+    (hcross : ∀ x∈A, ∀ y∈B, G.Adj x y) (hle : B.card≤A.card) :
+    ∃ E, EdgeCover G E ∧ E.card≤A.card := by
+  classical
+  obtain ⟨R,sub,sz⟩ := Finset.exists_subset_card_eq hle
+  obtain ⟨b,hb⟩ := hne
+  let e : R ≃ B := Fintype.equivOfCardEq (by simpa using sz)
+  let f (x : A) : B := if h : x.val∈R then e ⟨x.val,h⟩ else ⟨b,hb⟩
+  have surj : Function.Surjective f := by
+    intro x
+    let y := e.symm x
+    refine ⟨⟨y.val,sub y.2⟩,?_⟩
+    change (if h : y.val∈R then e ⟨y.val,h⟩ else ⟨b,hb⟩)=x
+    rw [dif_pos y.2]
+    exact e.apply_symm_apply x
+  let g (x : A) := s(x.val,(f x).val)
+  let E := (univ : Finset A).image g
+  refine ⟨E,⟨?_,?_⟩,?_⟩
+  · intro j hj
+    obtain ⟨x,_,rfl⟩ := mem_image.mp hj
+    exact G.mem_edgeFinset.mpr (hcross _ x.2 _ (f x).2)
+  · intro v
+    rcases hcover v with hv|hv
+    · let x : A := ⟨v,hv⟩
+      exact ⟨g x,mem_image_of_mem _ (mem_univ _),Sym2.mem_mk_left _ _⟩
+    · obtain ⟨x,hx⟩ := surj ⟨v,hv⟩
+      refine ⟨g x,mem_image_of_mem _ (mem_univ _),?_⟩
+      change v∈s(x.val,(f x).val)
+      rw [hx]
+      exact Sym2.mem_mk_right _ _
+  · have he : E.card ≤ (univ : Finset A).card := card_image_le
+    simpa using he
+
+theorem connected_trianglefree_cograph_edge_cover (h : TriangleFree G)
+    (hc : G.Connected) (hp : CographBurning.Cograph G) :
+    edgeCoverNumber G=G.maxDegree := by
+  classical
+  obtain ⟨a,b,hab⟩ := CographBurning.complement_disconnected hc hp
+  let A := univ.filter fun v => Gᶜ.Reachable a v
+  let B := (univ : Finset V) \ A
+  have aA : a∈A := mem_filter.mpr ⟨mem_univ _,Reachable.refl a⟩
+  have bB : b∈B := mem_sdiff.mpr ⟨mem_univ _,fun h => hab (mem_filter.mp h).2⟩
+  have cross (u) (hu : u∈A) (v) (hv : v∈B) : G.Adj u v :=
+    complement_cross G (mem_filter.mp hu).2 (fun hh => (mem_sdiff.mp hv).2 (mem_filter.mpr ⟨mem_univ _,hh⟩))
+  have complete (v) : v∈A ∨ v∈B := by
+    by_cases h : v∈A
+    · exact Or.inl h
+    · exact Or.inr (mem_sdiff.mpr ⟨mem_univ _,h⟩)
+  have a_le : A.card≤G.maxDegree := by
+    have H : A⊆G.neighborFinset b := fun u hu => (G.mem_neighborFinset _ _).mpr (cross u hu b bB).symm
+    exact (card_le_card H).trans (G.degree_le_maxDegree b)
+  have b_le : B.card≤G.maxDegree := by
+    have H : B⊆G.neighborFinset a := fun v hv => (G.mem_neighborFinset _ _).mpr (cross a aA v hv)
+    exact (card_le_card H).trans (G.degree_le_maxDegree a)
+  have ex : ∃ E, EdgeCover G E ∧ E.card≤G.maxDegree := by
+    rcases le_total B.card A.card with h|h
+    · obtain ⟨E,hE,he⟩ := edge_cover_from_ordered_join G A B ⟨b,bB⟩ complete cross h
+      exact ⟨E,hE,he.trans a_le⟩
+    · obtain ⟨E,hE,he⟩ := edge_cover_from_ordered_join G B A ⟨a,aA⟩
+        (fun v => (complete v).symm) (fun u hu v hv => (cross v hv u hu).symm) h
+      exact ⟨E,hE,he.trans b_le⟩
+  obtain ⟨D,hD,dc⟩ := ex
+  have low : edgeCoverNumber G≤D.card :=
+    Nat.sInf_le (s:={n : ℕ | ∃ E : Finset (Sym2 V),EdgeCover G E ∧ E.card=n}) ⟨D,hD,rfl⟩
+  apply le_antisymm (low.trans dc)
+  obtain ⟨E,hE,ec⟩ := Nat.sInf_mem (s:={n : ℕ | ∃ E : Finset (Sym2 V),EdgeCover G E ∧ E.card=n})
+    ⟨_,D,hD,rfl⟩
+  exact (trianglefree_edge_cover_lower G h E hE).trans ec.le
+
+#print axioms connected_trianglefree_cograph_edge_cover
 end CographOuterConnected

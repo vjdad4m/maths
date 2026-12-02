@@ -36,7 +36,7 @@ private theorem out_region' (S : Set V) {v : V} (out : v∉S) :
     v∈region G S ((Deleted G S).coe.connectedComponentMk ⟨v,⟨by simp,out⟩⟩) :=
   (region_spec G S _ v).mpr ⟨⟨v,⟨by simp,out⟩⟩,by simp,rfl⟩
 
-private theorem projection_unique (S : Set V)
+theorem projection_unique (S : Set V)
     (pieces : ∀ c : CC G S, (region G S c).card=1∨crossing G (region G S c)=1)
     {a b x y : V} (as : a∈S) (bs : b∉S) (xs : x∈S) (ys : y∉S)
     (ab : G.Adj a b) (xy : G.Adj x y)

@@ -57,7 +57,7 @@ theorem residue_ge_components {r : ℕ}
     Nat.card G.ConnectedComponent≤r := by
   exact_mod_cast (score_ge_components G).trans (SlaterResidue.residue_ge_score h)
 
-theorem normalized_489 {r : ℕ} (hc : CographIndependent.Cograph G)
+theorem normalized_488 {r : ℕ} (hc : CographIndependent.Cograph G)
     (hh : CographIndependent.Chordal G)
     (ht : SlaterResidue.CompleteReduction (SlaterResidue.degrees G) r) :
     CographIndependent.independentDomination G≤r := by
@@ -66,5 +66,5 @@ theorem normalized_489 {r : ℕ} (hc : CographIndependent.Cograph G)
   exact residue_ge_components G ht
 
 #print axioms residue_ge_components
-#print axioms normalized_489
+#print axioms normalized_488
 end ComponentResidue

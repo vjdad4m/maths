@@ -2,6 +2,7 @@ import Mathlib.Data.Multiset.Replicate
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Combinatorics.SimpleGraph.Finite
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-! A genuinely greedy Havel–Hakimi replay for the constant cubic sequence.
 Each deleted entry and all selected entries are largest eligible entries. -/
@@ -69,6 +70,86 @@ theorem degrees_of_cubic {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableR
     (h : ∀ v, G.degree v=3) (k : ℕ) (hk : Fintype.card V=4*k) :
     Replay ((Finset.univ : Finset V).val.map (fun v => G.degree v)) k := by
   simpa only [h,Multiset.map_const',Finset.card_val,Finset.card_univ,hk] using cubic_replay k
+
+/-- The other even order has two mixed-degree greedy steps. -/
+theorem cubic_replay_mod_two (k : ℕ) : Replay (replicate (4*(k+1)+2) 3) (k+2) := by
+  let Z : Multiset ℕ := {0}
+  have z : Replay (Z+replicate (k+1) 0) (k+2) := by
+    have H := Replay.done (Z+replicate (k+1) 0) (by
+      intro x hx
+      rcases mem_add.mp hx with h|h
+      · simpa [Z] using h
+      · exact eq_of_mem_replicate h)
+    have e : (Z+replicate (k+1) 0).card=k+2 := by simp [Z]
+    rwa [e] at H
+  have one : Replay (Z+replicate (2*(k+1)) 1) (k+2) := by
+    apply strip_degree (d:=1) (by decide) (by simp [Z])
+    simpa using z
+  let K : Multiset ℕ := replicate (2*k+1) 1
+  let A : Multiset ℕ := {2,1}
+  have m₂ : Step (replicate 2 2+replicate (2*(k+1)) 1) (Z+replicate (2*(k+1)) 1) := by
+    refine ⟨2,K,A,by decide,?_,by decide,?_,?_,?_⟩
+    · have h : replicate (2*(k+1)) 1=K+{1} := by
+        rw [← replicate_one]; unfold K; rw [← replicate_add]
+        rw [show 2*(k+1)=(2*k+1)+1 by omega]
+      rw [h]
+      change ({2}+{2}) + (K + {1}) = K + (({2}+{2}) + {1})
+      ac_rfl
+    · decide
+    · intro x hx
+      have ex : x=1 := eq_of_mem_replicate hx
+      subst x
+      simp [A]
+    · have h : replicate (2*(k+1)) 1=K+{1} := by
+        rw [← replicate_one]; unfold K; rw [← replicate_add]
+        rw [show 2*(k+1)=(2*k+1)+1 by omega]
+      rw [h]
+      change {0}+(K+{1})=K+({1}+{0})
+      ac_rfl
+  have low : Replay (replicate 2 2+replicate (2*(k+1)) 1) (k+2) := Replay.step m₂ one
+  have r₂ : Replay ((replicate 2 2+replicate 2 1)+replicate (3*k) 2) (k+2) := by
+    apply strip_degree (d:=2) (by decide)
+    · intro x hx
+      rcases mem_add.mp hx with h|h
+      · simp [(eq_of_mem_replicate h)]
+      · simp [(eq_of_mem_replicate h)]
+    · have e : replicate 2 1+replicate (2*k) 1=replicate (2*(k+1)) 1 := by
+        rw [← replicate_add,show 2+2*k=2*(k+1) by omega]
+      rwa [add_assoc,e]
+  let B : Multiset ℕ := {3,2,2}
+  let T : Multiset ℕ := replicate (3*k+1) 2
+  have m₃ : Step (replicate 2 3+replicate (3*(k+1)) 2)
+      ((replicate 2 2+replicate 2 1)+replicate (3*k) 2) := by
+    refine ⟨3,T,B,by decide,?_,by decide,?_,?_,?_⟩
+    · have e : replicate (3*(k+1)) 2=T+replicate 2 2 := by
+        unfold T; rw [← replicate_add]
+        rw [show 3*(k+1)=(3*k+1)+2 by omega]
+      rw [e]
+      change ({3}+{3})+(T+({2}+{2}))=T+(({3}+{3})+({2}+{2}))
+      ac_rfl
+    · decide
+    · intro x hx
+      have ex : x=2 := eq_of_mem_replicate hx
+      subst x
+      simp [B]
+    · have e : T=replicate (3*k) 2+{2} := by
+        unfold T
+        rw [← replicate_one,← replicate_add]
+      rw [e]
+      change (({2}+{2})+({1}+{1}))+replicate (3*k) 2=
+        (replicate (3*k) 2+{2})+({2}+({1}+{1}))
+      ac_rfl
+  have high : Replay (replicate 2 3+replicate (3*(k+1)) 2) (k+2) := Replay.step m₃ r₂
+  have top := strip_degree (d:=3) (by decide)
+    (K:=replicate 2 3) (fun x hx=>by simp [eq_of_mem_replicate hx]) high
+  rwa [←replicate_add,add_comm 2] at top
+
+theorem degrees_of_cubic_mod_two {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (h : ∀ v, G.degree v=3) (k : ℕ) (hk : Fintype.card V=4*(k+1)+2) :
+    Replay ((Finset.univ : Finset V).val.map (fun v => G.degree v)) (k+2) := by
+  simpa only [h,Multiset.map_const',Finset.card_val,Finset.card_univ,hk] using cubic_replay_mod_two k
+
+#print axioms cubic_replay_mod_two
 
 private theorem same_selected {K T U W : Multiset ℕ}
     (h : K+T=U+W) (hc : T.card=W.card)
@@ -140,6 +221,36 @@ theorem replay_unique {D : Multiset ℕ} {a b : ℕ} (h : Replay D a) (k : Repla
 theorem exact_cubic (k r : ℕ) (h : Replay (replicate (4*k) 3) r) : r=k :=
   replay_unique h (cubic_replay k)
 
+theorem replay_cubic_order {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (h : ∀ v,G.degree v=3) :
+    Replay ((Finset.univ : Finset V).val.map (fun v=>G.degree v)) ((Fintype.card V+3)/4) := by
+  let n := Fintype.card V
+  have P : n%2=0 := by
+    have H := G.sum_degrees_eq_twice_card_edges
+    have E : (∑ v : V,G.degree v)=3*n := by simp [h,n,Nat.mul_comm]
+    rw [E] at H
+    omega
+  by_cases hn : n%4=0
+  · have eq : n=4*(n/4) := by omega
+    convert degrees_of_cubic G h (n/4) eq using 1
+    change (n+3)/4=n/4
+    omega
+  · have pos : 0<n := by omega
+    obtain ⟨v⟩ := Fintype.card_pos_iff.mp (show 0<Fintype.card V from pos)
+    have gt : 3<n := by simpa [h,n] using G.degree_lt_card_verts v
+    let k := n/4-1
+    have eq : n=4*(k+1)+2 := by dsimp [k]; omega
+    convert degrees_of_cubic_mod_two G h k eq using 1
+    change (n+3)/4=k+2
+    omega
+
+theorem exact_cubic_order {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (h : ∀ v,G.degree v=3) {r : ℕ}
+    (greedy : Replay ((Finset.univ : Finset V).val.map (fun v=>G.degree v)) r) :
+    r=(Fintype.card V+3)/4 :=
+  replay_unique greedy (replay_cubic_order G h)
+
+#print axioms exact_cubic_order
 #print axioms exact_cubic
 #print axioms cubic_replay
 #print axioms degrees_of_cubic

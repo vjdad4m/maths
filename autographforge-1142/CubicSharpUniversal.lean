@@ -142,6 +142,21 @@ theorem sharp_bound_from_residue (r : ℕ) (order : Fintype.card V=4*r)
   rw [eq]
   exact sharp_bound G r order degree conn tri
 
+theorem sharp_bound_full_residue
+    (degree : ∀ x,G.degree x=3) (conn : G.Connected)
+    (tri : ∀ x y z,G.Adj x y → G.Adj x z → ¬G.Adj y z) {r : ℕ}
+    (greedy : CubicResidue.Replay ((univ : Finset V).val.map (fun v=>G.degree v)) r) :
+    ∃ E : Family V, SharpCoverTranslation.EdgeCover G E ∧
+      E.card+(if Fintype.card V%4=0 then 0 else 1)≤(13*r)/6 := by
+  obtain ⟨E,hE,H⟩ := sharp_bound_by_order G degree conn tri
+  have q := CubicResidue.exact_cubic_order G degree greedy
+  have D := G.sum_degrees_eq_twice_card_edges
+  have X : (∑ v : V,G.degree v)=3*Fintype.card V := by simp [degree,Nat.mul_comm]
+  rw [X] at D
+  refine ⟨E,hE,?_⟩
+  split <;> omega
+
+#print axioms CubicSharpUniversal.sharp_bound_full_residue
 #print axioms CubicSharpUniversal.matching_bound
 #print axioms CubicSharpUniversal.sharp_bound_by_order
 #print axioms CubicSharpUniversal.sharp_bound

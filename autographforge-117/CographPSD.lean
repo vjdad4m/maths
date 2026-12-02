@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Order.Lattice.Nat
@@ -302,4 +303,283 @@ theorem cograph_psd_eq_cover_plus_isolates [Fintype V] [DecidableEq V]
   omega
 
 #print axioms cograph_psd_eq_cover_plus_isolates
+end CographPSD
+
+namespace CographPSD
+open Finset SimpleGraph
+open scoped Classical
+
+/-- Each white component meets the blue set through at most one blue vertex. -/
+def OneBoundary (H : SimpleGraph V) (U : Finset V) : Prop :=
+  ∀ x∈U,∀ y∈U, (restr H U).Reachable x y →
+    ∀ a b, a∉U → b∉U → H.Adj a x → H.Adj b y → a=b
+
+private theorem restrict_mono {H : SimpleGraph V} {U T : Finset V} (h : U⊆T) :
+    restr H U ≤ restr H T := fun _ _ adj => ⟨h adj.1,h adj.2.1,adj.2.2⟩
+
+private theorem boundary_preserved [DecidableEq V] {H : SimpleGraph V}
+    {U : Finset V} {p t : V} (prev : OneBoundary H U) (force : CanForce H U p t) :
+    OneBoundary H (U.erase t) := by
+  intro x hx y hy reach a b ha hb hax hby
+  have hxU := mem_of_mem_erase hx
+  have hyU := mem_of_mem_erase hy
+  have reachU := reach.mono (restrict_mono (erase_subset t U))
+  have no (x y : V) (hx : x∈U.erase t) (hy : y∈U.erase t)
+      (hR : (restr H U).Reachable x y) (b : V) (hb : b∉U)
+      (tx : H.Adj t x) (byy : H.Adj b y) : False := by
+    have hreach : (restr H U).Reachable t y :=
+      (show (restr H U).Adj t x from ⟨force.2.1,mem_of_mem_erase hx,tx⟩).reachable.trans hR
+    have e : p=b := prev t force.2.1 y (mem_of_mem_erase hy) hreach p b force.1 hb force.2.2.1 byy
+    have isT := force.2.2.2 y (mem_of_mem_erase hy) hreach (e.symm ▸ byy)
+    exact (ne_of_mem_erase hy) isT
+  by_cases ea : a=t
+  · subst a
+    by_cases eb : b=t
+    · exact eb.symm
+    · have hbn : b∉U := fun hm => hb (mem_erase.mpr ⟨eb,hm⟩)
+      exact (no x y hx hy reachU b hbn hax hby).elim
+  · have han : a∉U := fun hm => ha (mem_erase.mpr ⟨ea,hm⟩)
+    by_cases eb : b=t
+    · subst b
+      exact (no y x hy hx reachU.symm a han hby hax).elim
+    · have hbn : b∉U := fun hm => hb (mem_erase.mpr ⟨eb,hm⟩)
+      exact prev x hxU y hyU reachU a b han hbn hax hby
+
+/-- A nonempty white set whose components have at most one blue boundary
+vertex cannot be cleared if all its vertices have two distinct neighbors. -/
+private theorem not_trace_of_boundary [DecidableEq V] {H : SimpleGraph V}
+    {U : Finset V} (hT : Trace H U) (hn : U.Nonempty) (hB : OneBoundary H U)
+    (many : ∀u∈U,∃a b,a≠b ∧ H.Adj a u ∧ H.Adj b u) : False := by
+  induction hT with
+  | done => exact Finset.not_nonempty_empty hn
+  | @step U p t h step ih =>
+    by_cases ne : (U.erase t).Nonempty
+    · exact ih ne (boundary_preserved hB h) (fun u hu => many u (mem_of_mem_erase hu))
+    · have empty := Finset.not_nonempty_iff_eq_empty.mp ne
+      have singleton : U={t} := by
+        ext u
+        simp only [mem_singleton]
+        constructor
+        · intro hu
+          by_contra ht
+          have hh : u∈U.erase t := mem_erase.mpr ⟨ht,hu⟩
+          rw [empty] at hh
+          exact notMem_empty _ hh
+        · rintro rfl
+          exact h.2.1
+      obtain ⟨a,b,ab,ha,hb⟩ := many t h.2.1
+      have haa : a∉U := by rw [singleton,mem_singleton]; exact ha.ne
+      have hbb : b∉U := by rw [singleton,mem_singleton]; exact hb.ne
+      exact ab (hB t h.2.1 t h.2.1 .rfl a b haa hbb ha hb)
+
+private theorem component_trace [DecidableEq V] {H : SimpleGraph V} {U : Finset V}
+    (hT : Trace H U) (C : H.ConnectedComponent) :
+    Trace H (U.filter (fun v => v∈C)) := by
+  classical
+  induction hT with
+  | done => simpa using Trace.done (H:=H)
+  | @step U p t h step ih =>
+    by_cases ht : t∈C
+    · have hp : p∈C := C.mem_supp_of_adj_mem_supp ht h.2.2.1.symm
+      have f : CanForce H (U.filter (fun v => v∈C)) p t := by
+        refine ⟨fun hp' => h.1 (mem_filter.mp hp').1,mem_filter.mpr ⟨h.2.1,ht⟩,h.2.2.1,?_⟩
+        intro w hw hr ha
+        have hsub : U.filter (fun v => v∈C)⊆U := filter_subset _ _
+        exact h.2.2.2 w (hsub hw) (hr.mono (restrict_mono hsub)) ha
+      apply Trace.step f
+      have e : (U.erase t).filter (fun v => v∈C)=(U.filter (fun v => v∈C)).erase t := by
+        ext v
+        simp only [mem_filter,mem_erase]
+        tauto
+      exact e ▸ ih
+    · have e : (U.erase t).filter (fun v => v∈C)=U.filter (fun v => v∈C) := by
+        ext v
+        simp only [mem_filter,mem_erase]
+        constructor
+        · exact fun ⟨⟨_,h⟩,hh⟩ => ⟨h,hh⟩
+        · rintro ⟨hu,hv⟩
+          exact ⟨⟨fun e => ht (e ▸ hv),hu⟩,hv⟩
+      exact e ▸ ih
+
+private theorem at_least_one_seed [Fintype V] [DecidableEq V] {H : SimpleGraph V} {S : Finset V}
+    (trace : Trace H (univ\S)) (C : H.ConnectedComponent) :
+    1 ≤ (S.filter (fun v => v∈C)).card := by
+  have t := component_trace trace C
+  have hex : ∃ v, v∈C := C.nonempty_supp
+  by_contra! h
+  have none : ∀ u ∈ C,u∉S := by
+    intro u hu hS
+    have e : (S.filter (fun v => v∈C))=∅ := card_eq_zero.mp (by omega)
+    have hm : u∈S.filter (fun v => v∈C) := mem_filter.mpr ⟨hS,hu⟩
+    rw [e] at hm
+    exact notMem_empty _ hm
+  have hnonempty : ((univ\S).filter (fun v => v∈C)).Nonempty := by
+    obtain ⟨v,hv⟩ := hex
+    exact ⟨v,mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_univ _,none v hv⟩,hv⟩⟩
+  generalize he : (univ\S).filter (fun v => v∈C)=U at t
+  cases t with
+  | done => exact Finset.not_nonempty_empty (he ▸ hnonempty)
+  | step h _ =>
+    have ht := mem_filter.mp (he.symm ▸ h.2.1)
+    have hp := C.mem_supp_of_adj_mem_supp ht.2 h.2.2.1.symm
+    exact h.1 (he ▸ mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_univ _,none _ hp⟩,hp⟩)
+
+private theorem at_least_two_seeds [Fintype V] [DecidableEq V] {H : SimpleGraph V} {S : Finset V}
+    (trace : Trace H (univ\S)) (C : H.ConnectedComponent)
+    (many : ∀u∈C,∃a b,a≠b ∧ H.Adj a u ∧ H.Adj b u) :
+    2 ≤ (S.filter (fun v => v∈C)).card := by
+  let U := (univ\S).filter (fun v => v∈C)
+  let A := S.filter (fun v => v∈C)
+  by_contra! h
+  change A.card<2 at h
+  have one : ∀ a∈A,∀ b∈A,a=b := card_le_one.mp (by omega : A.card≤1)
+  have t : Trace H U := component_trace trace C
+  have boundary : OneBoundary H U := by
+    intro x hx y hy _ a b ha hb hax hby
+    have haC := C.mem_supp_of_adj_mem_supp (mem_filter.mp hx).2 hax.symm
+    have hbC := C.mem_supp_of_adj_mem_supp (mem_filter.mp hy).2 hby.symm
+    have aa : a∈A := by
+      refine mem_filter.mpr ⟨?_,haC⟩
+      by_contra hm
+      exact ha (mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_univ _,hm⟩,haC⟩)
+    have bb : b∈A := by
+      refine mem_filter.mpr ⟨?_,hbC⟩
+      by_contra hm
+      exact hb (mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_univ _,hm⟩,hbC⟩)
+    exact one a aa b bb
+  have hn : U.Nonempty := by
+    obtain ⟨u,hu⟩ := C.nonempty_supp
+    obtain ⟨a,b,ab,ha,hb⟩ := many u hu
+    have haC := C.mem_supp_of_adj_mem_supp hu ha.symm
+    have hbC := C.mem_supp_of_adj_mem_supp hu hb.symm
+    by_cases ha' : a∈S
+    · have hb' : b∉S := fun hv => ab (one _ (mem_filter.mpr ⟨ha',haC⟩) _ (mem_filter.mpr ⟨hv,hbC⟩))
+      exact ⟨b,mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_univ _,hb'⟩,hbC⟩⟩
+    · exact ⟨a,mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_univ _,ha'⟩,haC⟩⟩
+  exact not_trace_of_boundary t hn boundary (fun u hu => many u (mem_filter.mp hu).2)
+
+#print axioms at_least_two_seeds
+end CographPSD
+
+
+namespace CographPSD
+open Finset SimpleGraph
+open scoped Classical
+variable [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+
+/-- A terminal blue set: no permitted k-force can add a new neighbor. -/
+def Stable (k : ℕ) (X : Finset V) : Prop :=
+  ∀ u ∈ X, ((G.neighborFinset u) \ X).card ≤ k → G.neighborFinset u ⊆ X
+
+/-- Least-fixed-point definition: the closure of S is all of V iff every
+terminal blue superset is all of V. -/
+def Forces (k : ℕ) (S : Finset V) : Prop :=
+  ∀ X : Finset V, S ⊆ X → Stable G k X → X = univ
+
+private theorem spreads {k : ℕ} (hmax : ∀u, G.degree u ≤ k+1)
+    {X : Finset V} (hx : Stable G k X) {u v : V} (huv : G.Reachable u v)
+    (hu : u∈X ∧ G.neighborFinset u ⊆ X) : v ∈ X := by
+  have step {a b : V} (h : G.Adj a b) (ha : a∈X ∧ G.neighborFinset a ⊆ X) :
+      b∈X ∧ G.neighborFinset b ⊆ X := by
+    have hb := ha.2 ((G.mem_neighborFinset a b).mpr h)
+    refine ⟨hb,hx b hb ?_⟩
+    have hsub : (G.neighborFinset b) \ X ⊆ (G.neighborFinset b).erase a := by
+      intro z hz
+      obtain ⟨hn,hw⟩ := mem_sdiff.mp hz
+      exact mem_erase.mpr ⟨fun he => hw (he ▸ ha.1),hn⟩
+    have hc := card_le_card hsub
+    rw [card_erase_of_mem ((G.mem_neighborFinset b a).mpr h.symm)] at hc
+    change _ ≤ G.degree b - 1 at hc
+    have := hmax b
+    omega
+  obtain ⟨p⟩ := huv
+  induction p with
+  | nil => exact hu.1
+  | cons h p ih => exact ih (step h hu)
+
+private theorem component_budget {k : ℕ} (hk : 0<k) (hmax : ∀u, G.degree u≤k+1)
+    {S : Finset V} (hs : Trace G (univ\S)) (c : G.ConnectedComponent) :
+    ∃ T : Finset V, T.card≤(S.filter (fun x => x∈c)).card ∧
+      ∀ X : Finset V, T⊆X → Stable G k X → ∀ v∈c.supp, v∈X := by
+  classical
+  by_cases h : ∃u∈c.supp,G.degree u≤k
+  · obtain ⟨u,huc,hu⟩ := h
+    refine ⟨{u},?_,?_⟩
+    · simpa only [card_singleton] using at_least_one_seed hs c
+    · intro X hTX hX v hv
+      have huX := hTX (mem_singleton_self u)
+      have hd : ((G.neighborFinset u) \ X).card≤k :=
+        (card_le_card sdiff_subset).trans hu
+      exact spreads G hmax hX (c.reachable_of_mem_supp huc hv) ⟨huX,hX u huX hd⟩
+  · have hmin (u : V) (hu : u∈c.supp) : 2≤G.degree u := by
+      have hn : ¬G.degree u≤k := fun he => h ⟨u,hu,he⟩
+      omega
+    have many (u : V) (hu : u∈c.supp) : ∃ a b,a≠b ∧ G.Adj a u ∧ G.Adj b u := by
+      have hh : 1<(G.neighborFinset u).card := by
+        rw [card_neighborFinset_eq_degree]
+        have := hmin u hu
+        omega
+      obtain ⟨a,ha,b,hb,ab⟩ := one_lt_card.mp hh
+      exact ⟨a,b,ab,((G.mem_neighborFinset u a).mp ha).symm,((G.mem_neighborFinset u b).mp hb).symm⟩
+    obtain ⟨s,hsc⟩ := c.nonempty_supp
+    obtain ⟨a,b,ab,ha,hb⟩ := many s hsc
+    refine ⟨{s,a},(card_insert_le ..).trans ?_,?_⟩
+    · simpa using at_least_two_seeds hs c many
+    · intro X hTX hX v hv
+      have hsX : s∈X := hTX (by simp)
+      have haX : a∈X := hTX (by simp)
+      have hsub : (G.neighborFinset s)\X⊆(G.neighborFinset s).erase a := by
+        intro z hz
+        obtain ⟨hd,hb⟩ := mem_sdiff.mp hz
+        exact mem_erase.mpr ⟨fun h => hb (h ▸ haX),hd⟩
+      have hc := card_le_card hsub
+      rw [card_erase_of_mem ((G.mem_neighborFinset s a).mpr ha.symm)] at hc
+      change _ ≤ G.degree s-1 at hc
+      have := hmax s
+      exact spreads G hmax hX (c.reachable_of_mem_supp hsc hv) ⟨hsX,hX s hsX (by omega)⟩
+
+/-- Each PSD forcing set supplies enough seeds for a k-forcing set in a
+graph with maximum degree at most k+1. -/
+theorem k_forcing_witness {k : ℕ} (hk : 0<k) (hmax : ∀u,G.degree u≤k+1)
+    {S : Finset V} (hs : Trace G (univ\S)) :
+    ∃ T : Finset V,T.card≤S.card ∧ Forces G k T := by
+  classical
+  let _ : Fintype G.ConnectedComponent := Fintype.ofFinite _
+  choose T hsize hcover using fun c => component_budget G hk hmax hs c
+  refine ⟨univ.biUnion T,?_,?_⟩
+  · calc
+      _ ≤ ∑ c,(T c).card := card_biUnion_le
+      _ ≤ ∑ c,(S.filter (fun x => x∈c)).card :=
+        sum_le_sum (fun c _ => hsize c)
+      _ = S.card := by
+        change (∑ c,(S.filter (fun x => G.connectedComponentMk x=c)).card)=S.card
+        simpa using
+          (sum_card_fiberwise_eq_card_filter S (univ : Finset G.ConnectedComponent) G.connectedComponentMk)
+  · intro X hTX hX
+    apply eq_univ_of_forall
+    intro v
+    exact hcover (G.connectedComponentMk v) X
+      (fun x hx=>hTX (mem_biUnion.mpr ⟨_,mem_univ _,hx⟩)) hX v rfl
+
+noncomputable def forcingNumber (k : ℕ) : ℕ :=
+  sInf {n | ∃ S : Finset V,S.card=n ∧ Forces G k S}
+
+theorem forcing_le_psd {k : ℕ} (hk : 0<k) (hmax : ∀u,G.degree u≤k+1) :
+    forcingNumber G k≤psdNumber G := by
+  let A : Set ℕ := {n | ∃ S : Finset V,S.card=n ∧ Trace G (univ\S)}
+  have w : (univ : Finset V).card∈A := ⟨univ,rfl,by rw [sdiff_self]; exact .done⟩
+  obtain ⟨S,hS,Sf⟩ := Nat.sInf_mem (s:=A) ⟨_,w⟩
+  change S.card=psdNumber G at hS
+  obtain ⟨T,ht,hT⟩ := k_forcing_witness G hk hmax Sf
+  have hh : forcingNumber G k≤T.card := Nat.sInf_le
+    (s:={n | ∃ S : Finset V,S.card=n ∧ Forces G k S}) ⟨T,rfl,hT⟩
+  exact hh.trans (hS ▸ ht)
+
+/-- Normalized AutoGraphForge row 472, strictly strengthened by dropping the
+cograph hypothesis. -/
+theorem normalized_472 (hmax : ∀u,G.degree u≤3) :
+    forcingNumber G 2≤psdNumber G := forcing_le_psd G (by decide) hmax
+
+#print axioms forcing_le_psd
+#print axioms normalized_472
 end CographPSD

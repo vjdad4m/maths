@@ -9,3 +9,7 @@ Every positive iterate has burning number exactly three. The apex is within dist
 [Row 290](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L290), in contrast, holds on every triangle-free graph with a defined total domination number. Color each vertex by one of its neighboring total-domination seeds. Adjacent vertices cannot choose the same seed, since that would make a triangle.
 
 To replay, first build [BurningUpper.lean](../autographforge-39/BurningUpper.lean) and `MycielskiGrowth.lean`, then check `MycielskiRows.lean`. All final facts pass strict Lean 4.33.1 with only the standard axioms.
+
+## Diameter two
+
+`MycielskiDiameter.lean` checks that all positive iterates have diameter exactly two. Pairwise distance at most two is preserved by the lift on graphs without isolates: choose the same original middle vertex whenever possible, use the apex between two copies, or a shadow neighbor from an original vertex to the apex. An original vertex is not adjacent to the apex, so the bound is attained. The same 11-vertex witness also refutes [row 463](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L463), which predicts chromatic number at most twice the clique number minus one. Its gap is unbounded too.

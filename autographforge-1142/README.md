@@ -37,3 +37,11 @@ Build `MatchingTotal.lean`, `CubicResidue.lean`, `SharpCoverTranslation.lean`, `
 ## All cubic orders and the parity improvement
 
 The greedy replay also handles $n\equiv2\pmod4$ now. After the bulk degree-three removals there are two degree-three entries; the mixed step with selected degrees $3,2,2$ leaves one degree-two residue class of size two after the bulk degree-two removals. The mixed degree-two step takes degrees $2,1$ and creates one extra zero. Thus in either parity class the exact residue is $r=\lceil n/4\rceil$. With that definition, the upper bound is $\lfloor13r/6\rfloor$ at orders divisible by four and $\lfloor13r/6\rfloor-1$ otherwise. Both the actual sorted replay and this sharper second-parity bound pass strict Lean.
+
+## The exact extremal value at every order
+
+`AllOrders.lean` completes the extremal function: for **every even $n\ge6$** there is a connected, triangle-free cubic graph whose minimum edge cover is exactly $\lfloor(13n+2)/24\rfloor$. The witness includes the graph, its order, connectivity, cubic degrees, absence of triangles, an attaining cover, and a lower bound for every cover. Orders less than 22 use $K_{3,3}$ at 6 and ordinary prisms at the other even orders.
+
+For $n\ge22$, write $n=24k+22+2j$ with $0\le j\le11$. In the support tree above use $3k+2$ seven-vertex subdivided $K_{3,3}$ branches, plus one branch of order $7+2j$. The latter is another subdivided $K_{3,3}$ if $j=0$ and a subdivided prism otherwise. The count of edges touching private marked regions forces at least $k+4(3k+2)+(4+j)=13k+12+j$ cover edges. The universal Lean theorem gives a cover at that size, since it is exactly $\lfloor(13n+2)/24\rfloor$.
+
+`AttachmentKit.lean` and `CubicGraft.lean` formalize the construction for arbitrary suitable pointed branches, including the general lower count, so graph properties are not checked separately for each global order. `PortablePrisms.lean` and `SmallCubic.lean` supply the finite branch and small-order libraries; their local adjacency, degrees and parent certificates are kernel-checked. Build these four modules and the earlier universal theorem before checking `AllOrders.lean`. The final theorem uses only standard axioms.

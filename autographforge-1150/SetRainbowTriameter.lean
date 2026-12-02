@@ -27,7 +27,7 @@ private theorem incidence (W : Finset V) (w : V→ℕ) :
   ext x
   simp [E]
 
-private theorem weighted_degree_cap (W S : Finset V) (m : V) (hm : m∈S)
+theorem weighted_degree_cap (W S : Finset V) (m : V) (hm : m∈S)
     (hi : ∀ y∈S,(W∩G.neighborFinset y).card≤2+(if y=m then 1 else 0))
     (ho : ∀ y∉S,(W∩G.neighborFinset y).card≤1) (w : V→ℕ) :
     (∑ x∈W,∑ y∈G.neighborFinset x,w y) ≤
@@ -53,8 +53,8 @@ private theorem weighted_degree_cap (W S : Finset V) (m : V) (hm : m∈S)
   change _≤2*(∑ y∈S,w y)+w m+(∑ y∈R,w y)
   omega
 
-private theorem color_mass {f : V→Finset (Fin 3)} (hf : DegreeTwoRainbow.Rainbow G f)
-    {x : V} (hx : f x=∅) : 3≤∑ y∈G.neighborFinset x,(f y).card := by
+theorem color_mass {k : ℕ} {f : V→Finset (Fin k)} (hf : DegreeTwoRainbow.Rainbow G f)
+    {x : V} (hx : f x=∅) : k≤∑ y∈G.neighborFinset x,(f y).card := by
   classical
   let N := G.neighborFinset x
   have U : N.biUnion f=univ := by

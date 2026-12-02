@@ -15,3 +15,16 @@ The bound is sharp already on the claw: the three leaves have total pairwise dis
 The optimal universal coefficient for set-valued three-rainbow domination of forests is **8/3**. `SetRainbowTriameter.upper` proves that three times the three-point distance sum is at most eight times the labeling weight. It combines two counts: every uncolored span vertex except the branch point needs three color occurrences, and each such vertex also needs either an outside color or a multicolored inside neighbor. Ordinary vertices of the span can supply at most two other span vertices, whereas outside vertices can supply at most one. The branch-point allowance cancels with the excluded vertex in the span order.
 
 `SetRainbowSharpness.no_smaller_constant` rules out every smaller nonnegative rational coefficient. A path of order $4m+1$ has a valid periodic labeling of weight $3m+1$ and a three-point distance sum of at least $8m$. Both proofs pass strict Lean with standard axioms only.
+
+### Complete set-valued classification
+
+`ForestRainbowOptimum.triameter_upper` and `ForestRainbowOptimum.triameter_sharp` express the result directly using the minimum set-valued labeling weight and the maximum distance sum over distinct triples. The optimal universal factors are:
+
+| Number of colors | Smallest universal factor |
+| --- | ---: |
+| 1 | 6 |
+| 2 | 4 |
+| 3 | 8/3 |
+| 4 or more | 2 |
+
+The one- and two-color estimates follow by counting weight supplied to uncolored span vertices. For at least four colors, discount the first color of each inside vertex; every charged uncolored vertex still receives at least two units of remaining weight, and the same degree accounting yields factor two. In each regime a checked family of paths rules out every smaller coefficient, with labels every third vertex, alternating labels every second vertex, the period-four set-valued construction, or a singleton at every vertex, respectively. All four factors are checked in Lean with standard axioms only.

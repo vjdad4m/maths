@@ -283,30 +283,37 @@ private theorem adjacent_levels {G : SimpleGraph V} (hc : G.Connected) {x v w : 
   have h2 : G.dist w v = 1 := dist_eq_one_iff_adj.mpr h.symm
   omega
 
-/-- Domination with two distinct selected neighbors gives a strong diameter bound.
-It is enough to count colored vertices in each distance layer of a diametral root. -/
-theorem diameter_two_dom_layer_bound (G : SimpleGraph V) (hc : G.Connected)
-    (S : Finset V) (hS : ∀ x ∉ S, ∃ u ∈ S, ∃ v ∈ S, u ≠ v ∧ G.Adj x u ∧ G.Adj x v) :
-    G.diam + 2 ≤ 2*S.card := by
+/-- The layer bound allows multiplicities: zero vertices receive at least two
+units from neighbors. No upper bound on an individual nonnegative integral weight is needed. -/
+private theorem weighted_profile_at (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hc : G.Connected) (f : V → ℕ)
+    (hf : ∀ x, f x=0 → 2 ≤ ∑ y∈G.neighborFinset x, f y)
+    (x y : V) (hxy : G.dist x y=G.diam) :
+    G.diam + 2 ≤ 2*(∑ v, f v) ∧
+    (4≤G.diam → G.diam+2=2*(∑ v, f v) → ∀ i≤G.diam,
+      (∑ v∈univ.filter (fun v => G.dist x v=i), f v) = if i%2=0 then 1 else 0) := by
   classical
-  let : Nonempty V := hc.nonempty
-  obtain ⟨x,y,hxy⟩ := G.exists_dist_eq_diam
+  let : Nonempty V := ⟨x⟩
   let d := G.diam
   have xBound (z : V) : G.dist x z ≤ d := G.dist_le_diam (G.connected_iff_ediam_ne_top.mp hc)
-  let A (i : ℕ) := (S.filter fun z => G.dist x z = i).card
+  let F (i : ℕ) := (univ : Finset V).filter fun z => G.dist x z=i
+  let A (i : ℕ) := ∑ z∈F i, f z
   let left (i : ℕ) := if i=0 then 0 else A (i-1)
   let B (i : ℕ) := left i + 2*A i + A (i+1)
   let R := range (d+1)
-  have size : ∑ i ∈ R, A i = S.card := by
-    exact (card_eq_sum_card_fiberwise (s:=S) (t:=R) (f:=G.dist x)
-      (fun z _ => mem_range.mpr (by have := xBound z; omega))).symm
+  have size : ∑ i ∈ R, A i = ∑ z, f z := by
+    exact sum_fiberwise_of_maps_to (s:=univ) (t:=R) (g:=G.dist x)
+      (fun z _ => mem_range.mpr (by have := xBound z; omega)) f
   have emptyAfter : A (d+1)=0 := by
-    apply card_eq_zero.mpr
-    apply eq_empty_iff_forall_notMem.mpr
-    intro z hz
-    have e := (mem_filter.mp hz).2
-    have := xBound z
-    omega
+    have H : F (d+1)=∅ := by
+      apply eq_empty_iff_forall_notMem.mpr
+      intro z hz
+      have e := (mem_filter.mp hz).2
+      have := xBound z
+      omega
+    simp [A,H]
+  have atLayer {i : ℕ} {z : V} (h : G.dist x z=i) : f z≤A i :=
+    single_le_sum (fun _ _ => Nat.zero_le _) (mem_filter.mpr ⟨mem_univ _,h⟩)
   have localBound : ∀ i∈R, 2≤B i := by
     intro i hi
     have hi' : i≤G.dist x y := by rw [hxy]; exact Nat.le_of_lt_succ (mem_range.mp hi)
@@ -314,50 +321,66 @@ theorem diameter_two_dom_layer_bound (G : SimpleGraph V) (hc : G.Connected)
     by_cases hpos : 0 < A i
     · change 2 ≤ left i + 2*A i + A (i+1)
       omega
-    have hzS : z∉S := by
-      intro hh
-      exact hpos (card_pos.mpr ⟨z,mem_filter.mpr ⟨hh,hz⟩⟩)
-    obtain ⟨u,hu,v,hv,huv,eu,ev⟩ := hS z hzS
-    have slot (w : V) (hw : w∈S) (he : G.Adj z w) :
+    have hz0 : f z=0 := by have := atLayer hz; omega
+    let N := (G.neighborFinset z).filter fun w => f w≠0
+    have HN : 2≤∑ w∈N, f w := by
+      have hn : ∑ w∈N, f w = ∑ w∈G.neighborFinset z, f w := by
+        apply sum_subset (filter_subset _ _)
+        intro w hw hn
+        by_contra hh
+        exact hn (mem_filter.mpr ⟨hw,hh⟩)
+      rw [hn]
+      exact hf z hz0
+    have slot (w : V) (hw : w∈N) :
         (i≠0 ∧ G.dist x w=i-1) ∨ G.dist x w=i+1 := by
+      obtain ⟨hw,hn⟩ := mem_filter.mp hw
+      have he := (G.mem_neighborFinset z w).mp hw
       have ⟨h1,h2⟩ := adjacent_levels hc he (x:=x)
       have ne : G.dist x w≠i := by
         intro e
-        exact hpos (card_pos.mpr ⟨w,mem_filter.mpr ⟨hw,e⟩⟩)
+        have := atLayer e
+        omega
       omega
-    have one {j : ℕ} {w : V} (hw : w∈S) (h : G.dist x w=j) :
-        1 ≤ A j := card_pos.mpr ⟨w,mem_filter.mpr ⟨hw,h⟩⟩
-    have two {j : ℕ} (h1 : G.dist x u=j) (h2 : G.dist x v=j) :
-        2 ≤ A j := one_lt_card.mpr ⟨u,mem_filter.mpr ⟨hu,h1⟩,v,mem_filter.mpr ⟨hv,h2⟩,huv⟩
     change 2 ≤ left i + 2*A i + A (i+1)
-    rcases slot u hu eu with ⟨hiz,e1⟩|e1 <;> rcases slot v hv ev with ⟨hiz',e2⟩|e2
-    · have h := two e1 e2
-      simp only [left,if_neg hiz] 
+    by_cases hz : i=0
+    · have hsub : N ⊆ F (i+1) := by
+        intro w hw
+        rcases slot w hw with ⟨hne,_⟩|he
+        · exact (hne hz).elim
+        · exact mem_filter.mpr ⟨mem_univ _,he⟩
+      have ht : (∑ w∈N, f w) ≤ A (i+1) := sum_le_sum_of_subset hsub
       omega
-    · have h1 := one hu e1
-      have h2 := one hv e2
-      simp only [left,if_neg hiz]
+    · have hsub : N ⊆ F (i-1) ∪ F (i+1) := by
+        intro w hw
+        obtain ⟨_,he⟩|he := slot w hw
+        · exact mem_union.mpr (Or.inl (mem_filter.mpr ⟨mem_univ _,he⟩))
+        · exact mem_union.mpr (Or.inr (mem_filter.mpr ⟨mem_univ _,he⟩))
+      have hdis : Disjoint (F (i-1)) (F (i+1)) := by
+        apply Finset.disjoint_left.mpr
+        intro w h₁ h₂
+        have e₁ := (mem_filter.mp h₁).2
+        have e₂ := (mem_filter.mp h₂).2
+        omega
+      have ht : (∑ w∈N, f w) ≤ ∑ w∈ F (i-1) ∪ F (i+1), f w :=
+        sum_le_sum_of_subset hsub
+      rw [sum_union hdis] at ht
+      change _ ≤ A (i-1)+A (i+1) at ht
+      simp only [left,if_neg hz]
       omega
-    · have h1 := one hu e1
-      have h2 := one hv e2
-      simp only [left,if_neg hiz']
-      omega
-    · have h := two e1 e2
-      omega
-  have pre : (∑ i∈R, left i)+A d = S.card := by
+  have pre : (∑ i∈R, left i)+A d = (∑ z, f z) := by
     have hp : (∑ i∈R, left i) = ∑ i∈range d, A i := by
       change (∑ i∈range (d+1), left i) = _
       rw [sum_range_succ']
       simp [left]
     rw [hp,← sum_range_succ]
     exact size
-  have post : (∑ i∈R, A (i+1))+A 0 = S.card := by
-    have hz : (∑ i∈range (d+2), A i) = S.card := by
+  have post : (∑ i∈R, A (i+1))+A 0 = (∑ z, f z) := by
+    have hz : (∑ i∈range (d+2), A i) = (∑ z, f z) := by
       rw [show d+2=d+1+1 by omega,sum_range_succ,emptyAfter,add_zero]
       exact size
     rw [show d+2=d+1+1 by omega,sum_range_succ'] at hz
     exact hz
-  have sumB : (∑ i∈R, B i)+A d+A 0 = 4*S.card := by
+  have sumB : (∑ i∈R, B i)+A d+A 0 = 4*(∑ z, f z) := by
     have he : (∑ i∈R, B i) = (∑ i∈R, left i)+2*(∑ i∈R, A i)+(∑ i∈R, A (i+1)) := by
       simp only [B,sum_add_distrib,← mul_sum]
     rw [he,size]
@@ -365,15 +388,20 @@ theorem diameter_two_dom_layer_bound (G : SimpleGraph V) (hc : G.Connected)
   have low : 2*(d+1) ≤ ∑ i∈R, B i := by
     calc 2*(d+1) = ∑ _i∈R, 2 := by simp [R,Nat.mul_comm]
     _ ≤ _ := sum_le_sum localBound
-  have strict : 2*(d+1) < 4*S.card := by
-    by_cases hx : x∈S
-    · have ha : 0<A 0 := card_pos.mpr ⟨x,mem_filter.mpr ⟨hx,by simp⟩⟩
-      omega
-    · obtain ⟨u,hu,v,hv,huv,eu,ev⟩ := hS x hx
-      have e1 : G.dist x u=1 := dist_eq_one_iff_adj.mpr eu
-      have e2 : G.dist x v=1 := dist_eq_one_iff_adj.mpr ev
-      have ha : 2≤A 1 := one_lt_card.mpr ⟨u,mem_filter.mpr ⟨hu,e1⟩,v,mem_filter.mpr ⟨hv,e2⟩,huv⟩
-      have h1 : 1∈R := mem_range.mpr (by have := xBound u; omega)
+  have strict : 2*(d+1) < 4*(∑ z, f z) := by
+    by_cases hx : f x=0
+    · have ha : 2≤A 1 := by
+        have hsub : G.neighborFinset x ⊆ F 1 := by
+          intro z hz
+          exact mem_filter.mpr ⟨mem_univ _,dist_eq_one_iff_adj.mpr ((G.mem_neighborFinset x z).mp hz)⟩
+        exact (hf x hx).trans (sum_le_sum_of_subset hsub)
+      have hf1 : (F 1).Nonempty := by
+        by_contra hE
+        have h0 : A 1=0 := by simp [A,not_nonempty_iff_eq_empty.mp hE]
+        omega
+      obtain ⟨z,hz⟩ := hf1
+      have he := (mem_filter.mp hz).2
+      have h1 : 1∈R := mem_range.mpr (by have := xBound z; omega)
       have hB : 2<B 1 := by
         change 2<left 1+2*A 1+A (1+1)
         omega
@@ -382,7 +410,178 @@ theorem diameter_two_dom_layer_bound (G : SimpleGraph V) (hc : G.Connected)
       have ee : (∑ _i∈R, 2) = 2*(d+1) := by simp [R,Nat.mul_comm]
       rw [ee] at hsum
       omega
-  exact (show d+2≤2*S.card by omega)
+    · have ha := atLayer (show G.dist x x=0 by simp)
+      omega
+  refine ⟨show d+2≤2*(∑ z, f z) by omega, ?_⟩
+  intro hd heq i hi
+  change 4≤d at hd
+  change d+2=2*(∑ z, f z) at heq
+  change i≤d at hi
+  let E (j : ℕ) := B j - 2
+  have Etotal : (∑ j∈R, E j)+A d+A 0=2 := by
+    have e : (∑ j∈R, E j)+2*(d+1) = ∑ j∈R, B j := by
+      have hh : (∑ _j∈R, 2) = 2*(d+1) := by simp [R,Nat.mul_comm]
+      rw [← hh,← sum_add_distrib]
+      apply sum_congr rfl
+      intro j hj
+      have := localBound j hj
+      change B j - 2 + 2 = B j
+      omega
+    omega
+  have memR {j : ℕ} (hj : j≤d) : j∈R := mem_range.mpr (by omega)
+  have excess₁ (h : A 0=0) : 2≤E 1 := by
+    have hb := localBound 0 (memR (by omega))
+    change 2 ≤ left 0 + 2*A 0 + A (0+1) at hb
+    simp [left,h] at hb
+    change 2≤left 1+2*A 1+A (1+1)-2
+    omega
+  have excess₂ (h : A d=0) : 2≤E (d-1) := by
+    have hb := localBound d (memR le_rfl)
+    change 2 ≤ left d + 2*A d + A (d+1) at hb
+    simp [left,show d≠0 by omega,h,emptyAfter] at hb
+    change 2≤left (d-1)+2*A (d-1)+A (d-1+1)-2
+    omega
+  have endpoints : A 0=1 ∧ A d=1 := by
+    have h1 : A 0≠0 := by
+      intro h
+      have ht := excess₁ h
+      have e : E 1≤∑ j∈R, E j := single_le_sum (fun _ _ => Nat.zero_le _) (memR (by omega))
+      have hh : A d=0 := by omega
+      have h₂ := excess₂ hh
+      have hex : (∑ j∈({1,d-1}:Finset ℕ), E j) ≤ ∑ j∈R, E j := by
+        apply sum_le_sum_of_subset
+        intro j hj
+        simp only [mem_insert,mem_singleton] at hj
+        rcases hj with rfl|rfl <;> exact memR (by omega)
+      simp [show 1≠d-1 by omega] at hex
+      omega
+    have h2 : A d≠0 := by
+      intro h
+      have ht := excess₂ h
+      have e : E (d-1)≤∑ j∈R,E j := single_le_sum (fun _ _ => Nat.zero_le _) (memR (by omega))
+      omega
+    omega
+  have bTwo (j : ℕ) (hj : j≤d) : B j=2 := by
+    have e : E j≤∑ t∈R, E t := single_le_sum (fun _ _ => Nat.zero_le _) (memR hj)
+    have hL := localBound j (memR hj)
+    have hZero : E j=0 := by obtain ⟨_,_⟩ := endpoints; omega
+    change B j-2=0 at hZero
+    omega
+  have base₁ : A 1=0 := by
+    have h := bTwo 0 (by omega)
+    simp [B,left,endpoints.1] at h
+    exact h
+  change A i = _
+  induction i using Nat.strong_induction_on with
+  | h i ih =>
+    by_cases h0 : i=0
+    · simpa [h0] using endpoints.1
+    by_cases h1 : i=1
+    · simpa [h1] using base₁
+    have hc₁ := ih (i-1) (by omega) (by omega)
+    have hc₂ := ih (i-2) (by omega) (by omega)
+    have hstep := bTwo (i-1) (by omega)
+    have hi0 : i-1≠0 := by omega
+    have him : i-1-1=i-2 := by omega
+    have hip : i-1+1=i := by omega
+    simp only [B,left,if_neg hi0,him,hip] at hstep
+    by_cases hpar : i%2=0
+    · have hp₁ : (i-1)%2≠0 := by omega
+      have hp₂ : (i-2)%2=0 := by omega
+      simp only [if_neg hp₁] at hc₁
+      simp only [if_pos hp₂] at hc₂
+      simp only [if_pos hpar]
+      omega
+    · have hp₁ : (i-1)%2=0 := by omega
+      have hp₂ : (i-2)%2≠0 := by omega
+      simp only [if_pos hp₁] at hc₁
+      simp only [if_neg hp₂] at hc₂
+      simp only [if_neg hpar]
+      omega
+
+theorem weighted_diameter_layer_bound (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hc : G.Connected) (f : V → ℕ)
+    (hf : ∀ x, f x=0 → 2 ≤ ∑ y∈G.neighborFinset x, f y) :
+    G.diam + 2 ≤ 2*(∑ v, f v) := by
+  let : Nonempty V := hc.nonempty
+  obtain ⟨x,y,hxy⟩ := G.exists_dist_eq_diam
+  exact (weighted_profile_at G hc f hf x y hxy).1
+
+theorem weighted_diameter_equality_layers (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hc : G.Connected) (f : V → ℕ)
+    (hf : ∀ x, f x=0 → 2 ≤ ∑ y∈G.neighborFinset x, f y)
+    (x y : V) (hxy : G.dist x y=G.diam)
+    (hd : 4≤G.diam) (hEq : G.diam+2=2*(∑ v, f v)) (i : ℕ) (hi : i≤G.diam) :
+    (∑ v∈univ.filter (fun v => G.dist x v=i), f v) = if i%2=0 then 1 else 0 :=
+  (weighted_profile_at G hc f hf x y hxy).2 hd hEq i hi
+
+/-- The unit-weight consequence for any usual 2-dominating set. -/
+theorem diameter_two_dom_layer_bound (G : SimpleGraph V) (hc : G.Connected)
+    (S : Finset V) (hS : ∀ x ∉ S, ∃ u ∈ S, ∃ v ∈ S, u ≠ v ∧ G.Adj x u ∧ G.Adj x v) :
+    G.diam + 2 ≤ 2*S.card := by
+  classical
+  let f (z : V) : ℕ := if z∈S then 1 else 0
+  have h (x : V) (hx : f x=0) : 2 ≤ ∑ y∈G.neighborFinset x, f y := by
+    have hm : x∉S := by simpa [f] using hx
+    obtain ⟨u,hu,v,hv,huv,eu,ev⟩ := hS x hm
+    have hsub : {u,v} ⊆ G.neighborFinset x := by
+      intro z hz
+      simp only [mem_insert,mem_singleton] at hz
+      rcases hz with rfl|rfl
+      · exact (G.mem_neighborFinset _ _).mpr eu
+      · exact (G.mem_neighborFinset _ _).mpr ev
+    have hh := sum_le_sum_of_subset (f:=f) hsub
+    simpa [f,hu,hv,huv] using hh
+  have H := weighted_diameter_layer_bound G hc f h
+  have he : (∑ z, f z)=S.card := by
+    simp [f]
+  rwa [he] at H
+
+/-- Conventional rainbow labels may give both colors to one vertex.
+Only the total cardinalities matter for the distance-layer bound. -/
+theorem set_rainbow_diameter_weight (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hc : G.Connected) (g : V → Finset Bool)
+    (h : ∀ x, g x=∅ → ∀ c : Bool, ∃ y, G.Adj x y ∧ c∈g y) :
+    G.diam+2 ≤ 2*(∑ z, (g z).card) := by
+  classical
+  apply weighted_diameter_layer_bound G hc
+  intro x hx
+  have he : g x=∅ := card_eq_zero.mp hx
+  obtain ⟨u,eu,hu⟩ := h x he false
+  obtain ⟨v,ev,hv⟩ := h x he true
+  by_cases e : u=v
+  · have hsize : 2≤(g u).card := by
+      exact one_lt_card.mpr ⟨false,hu,true,e ▸ hv,Bool.false_ne_true⟩
+    exact hsize.trans (single_le_sum (f:=fun a => (g a).card) (fun _ _ => Nat.zero_le _)
+      ((G.mem_neighborFinset _ _).mpr eu))
+  · have hsub : {u,v} ⊆ G.neighborFinset x := by
+      intro z hz
+      simp only [mem_insert,mem_singleton] at hz
+      rcases hz with rfl|rfl
+      · exact (G.mem_neighborFinset _ _).mpr eu
+      · exact (G.mem_neighborFinset _ _).mpr ev
+    have huc : 0<(g u).card := card_pos.mpr ⟨false,hu⟩
+    have hvc : 0<(g v).card := card_pos.mpr ⟨true,hv⟩
+    have hh := sum_le_sum_of_subset (f:=fun a => (g a).card) hsub
+    simp [e] at hh
+    omega
+
+/-- Italian (Roman {2}) domination is the same neighbor requirement with
+labels restricted to 0, 1, and 2. -/
+noncomputable def italianNumber (G : SimpleGraph V) [DecidableRel G.Adj] :=
+  sInf {n : ℕ | ∃ f : V → ℕ, (∀ x, f x≤2) ∧
+    (∀ x, f x=0 → 2≤ ∑ y∈G.neighborFinset x,f y) ∧ (∑ v,f v)=n}
+
+/-- Diameter bound stated directly on the Italian domination number. -/
+theorem italian_diameter (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected) :
+    G.diam+2 ≤ 2*italianNumber G := by
+  let A := {n : ℕ | ∃ f : V → ℕ, (∀ x, f x≤2) ∧
+    (∀ x, f x=0 → 2≤ ∑ y∈G.neighborFinset x,f y) ∧ (∑ v,f v)=n}
+  have hw : (∑ _ : V, 1) ∈ A := ⟨fun _ => 1,by simp,by simp,rfl⟩
+  obtain ⟨f,_,hd,he⟩ := Nat.sInf_mem (s:=A) ⟨_,hw⟩
+  change (∑ v, f v)=italianNumber G at he
+  rw [← he]
+  exact weighted_diameter_layer_bound G hc f hd
 
 theorem normalized_285 (G : SimpleGraph V) (hc : G.Connected) :
     G.diam + 2 ≤ 2*rainbowNumber G := by
@@ -416,7 +615,44 @@ theorem normalized_285_sharp (m : ℕ) :
   have hr : rainbowNumber G=m+1 := path_rainbowExact m
   omega
 
+/-- The same odd paths attain the bound for Italian domination as well. -/
+theorem italian_sharp_on_odd_paths (m : ℕ) :
+    italianNumber (pathGraph (2*m+1))=m+1 := by
+  classical
+  let G := pathGraph (2*m+1)
+  have hc : G.Connected := path_connected (by omega)
+  let f (z : Fin (2*m+1)) : ℕ := if z∈colors (alt m) then 1 else 0
+  have hw : (∑ z, f z)=m+1 := by simp [f,alt_size]
+  have hcap (x) : f x ≤ 2 := by dsimp [f]; split <;> omega
+  have hreq (x) (hx : f x=0) : 2≤∑ y∈G.neighborFinset x, f y := by
+    have hz : alt m x=none := by simpa [f,colors] using hx
+    obtain ⟨u,eu,hu⟩ := alt_valid m x hz false
+    obtain ⟨v,ev,hv⟩ := alt_valid m x hz true
+    have ne : u≠v := by intro e; rw [e,hv] at hu; contradiction
+    have hsub : {u,v} ⊆ G.neighborFinset x := by
+      intro z hz
+      simp only [mem_insert,mem_singleton] at hz
+      rcases hz with rfl|rfl
+      · exact (G.mem_neighborFinset _ _).mpr eu
+      · exact (G.mem_neighborFinset _ _).mpr ev
+    have h := sum_le_sum_of_subset (f:=f) hsub
+    simpa [f,colors,hu,hv,ne] using h
+  have upper : italianNumber G≤m+1 :=
+    Nat.sInf_le (show m+1∈{n : ℕ | ∃ k : Fin (2*m+1) → ℕ, (∀ x, k x≤2) ∧
+        (∀ x, k x=0 → 2≤∑ y∈G.neighborFinset x,k y) ∧ (∑ z,k z)=n} from
+      ⟨f,hcap,hreq,hw⟩)
+  have low := italian_diameter G hc
+  have hEq : G.diam+2=2*rainbowNumber G := normalized_285_sharp m
+  have hR : rainbowNumber G=m+1 := path_rainbowExact m
+  change italianNumber G=m+1
+  omega
+
 #print axioms normalized_285_sharp
 #print axioms diameter_two_dom_layer_bound
 #print axioms normalized_285
+#print axioms weighted_diameter_layer_bound
+#print axioms weighted_diameter_equality_layers
+#print axioms set_rainbow_diameter_weight
+#print axioms italian_diameter
+#print axioms italian_sharp_on_odd_paths
 end PathRainbow

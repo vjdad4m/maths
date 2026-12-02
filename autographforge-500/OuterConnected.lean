@@ -2,9 +2,11 @@ import Mathlib.Tactic.FinCases
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Combinatorics.SimpleGraph.Finite
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 namespace CographBurning
 open Finset SimpleGraph
@@ -493,4 +495,105 @@ theorem exact_with_universal (u : V) (hu : Universal G u) :
     exact (min_le_left _ _).trans (hBase.trans sc.le)
 
 #print axioms exact_with_universal
+
+variable [DecidableRel G.Adj]
+
+def Annihilates (S : Finset V) : Prop :=
+  (∑ x∈S,G.degree x)≤G.edgeFinset.card
+
+noncomputable def annihilation : ℕ :=
+  (univ : Finset V).powerset.filter (Annihilates G) |>.sup Finset.card
+
+omit [Nontrivial V] in
+private theorem join_size_bound {a b : V} (hab : ¬Gᶜ.Reachable a b) :
+    (Fintype.card V-G.maxDegree)*G.maxDegree≤G.edgeFinset.card ∧ 0 < G.maxDegree := by
+  classical
+  let A := univ.filter fun v => Gᶜ.Reachable a v
+  let B := (univ : Finset V) \ A
+  have aA : a∈A := mem_filter.mpr ⟨mem_univ _,Reachable.refl a⟩
+  have bB : b∈B := mem_sdiff.mpr ⟨mem_univ _,fun h => hab (mem_filter.mp h).2⟩
+  have edgeCross {x y : V} (hx : x∈A) (hy : y∈B) : G.Adj x y :=
+    complement_cross G (mem_filter.mp hx).2 (fun h => (mem_sdiff.mp hy).2 (mem_filter.mpr ⟨mem_univ _,h⟩))
+  have a_le : A.card≤G.maxDegree := by
+    have h : A⊆G.neighborFinset b := by
+      intro x hx
+      exact (G.mem_neighborFinset _ _).mpr (edgeCross hx bB).symm
+    exact (card_le_card h).trans (G.degree_le_maxDegree b)
+  have b_le : B.card≤G.maxDegree := by
+    have h : B⊆G.neighborFinset a := by
+      intro x hx
+      exact (G.mem_neighborFinset _ _).mpr (edgeCross aA hx)
+    exact (card_le_card h).trans (G.degree_le_maxDegree a)
+  have decomp : B.card+A.card=Fintype.card V := by
+    rw [← card_univ]
+    exact card_sdiff_add_card_eq_card (subset_univ A)
+  let f (z : A × B) : G.edgeFinset :=
+    ⟨s(z.1.val,z.2.val),G.mem_edgeFinset.mpr (edgeCross z.1.2 z.2.2)⟩
+  have inj : Function.Injective f := by
+    rintro ⟨x,y⟩ ⟨u,v⟩ h
+    have e : s(x.val,y.val)=s(u.val,v.val) := congrArg Subtype.val h
+    have m₁ : x.val∈s(u.val,v.val) := e ▸ Sym2.mem_mk_left _ _
+    have m₂ : y.val∈s(u.val,v.val) := e ▸ Sym2.mem_mk_right _ _
+    have eq₁ : x.val=u.val := by
+      rcases Sym2.mem_iff.mp m₁ with q|q
+      · exact q
+      · exact ((mem_sdiff.mp v.2).2 (q ▸ x.2)).elim
+    have eq₂ : y.val=v.val := by
+      rcases Sym2.mem_iff.mp m₂ with q|q
+      · exact ((mem_sdiff.mp y.2).2 (q.symm ▸ u.2)).elim
+      · exact q
+    exact Prod.ext (Subtype.ext eq₁) (Subtype.ext eq₂)
+  have budget : A.card*B.card≤G.edgeFinset.card := by
+    simpa only [Fintype.card_prod,Fintype.card_coe] using Fintype.card_le_of_injective f inj
+  let : Nonempty V := ⟨a⟩
+  have dbound := G.maxDegree_lt_card_verts.le
+  let Δ := G.maxDegree
+  let z := Fintype.card V-Δ
+  have az : z≤A.card := by dsimp [z,Δ] at *; omega
+  have bz : z≤B.card := by dsimp [z,Δ] at *; omega
+  have sum : A.card+B.card=z+Δ := by dsimp [z,Δ] at *; omega
+  have eq₁ : A.card = z+(A.card-z) := by omega
+  have eq₂ : B.card = z+(B.card-z) := by omega
+  have eq₃ : Δ = z+(A.card-z)+(B.card-z) := by omega
+  have algebra : A.card*B.card=z*Δ+(A.card-z)*(B.card-z) := by
+    conv_lhs => rw [eq₁,eq₂]
+    conv_rhs => lhs; rhs; rw [eq₃]
+    ring
+  have major : z*Δ≤A.card*B.card := by omega
+  refine ⟨major.trans budget,?_⟩
+  have hpos : 0 < A.card := card_pos.mpr ⟨a,aA⟩
+  omega
+
+omit [Nontrivial V] in
+/-- The connected cograph inequality only needs the complement to be disconnected. -/
+theorem annihilation_join_bound {a b : V} (hab : ¬Gᶜ.Reachable a b) :
+    annihilation G≤G.maxDegree := by
+  classical
+  have ⟨edgeLower,hdpos⟩ := join_size_bound G hab
+  unfold annihilation
+  apply Finset.sup_le
+  intro S hs
+  have hh : (∑ x∈S,G.degree x)≤G.edgeFinset.card := (mem_filter.mp hs).2
+  let U := (univ : Finset V) \ S
+  have usum : (∑ x∈U,G.degree x)+(∑ x∈S,G.degree x)=2*G.edgeFinset.card := by
+    rw [sum_sdiff (subset_univ S)]
+    exact G.sum_degrees_eq_twice_card_edges
+  have bound : (∑ x∈U,G.degree x)≤U.card*G.maxDegree := by
+    calc _ ≤ ∑ _x∈U,G.maxDegree := sum_le_sum fun x _ => G.degree_le_maxDegree x
+      _ = _ := by simp
+  have hcard : U.card+S.card=Fintype.card V := by
+    rw [← card_univ]
+    exact card_sdiff_add_card_eq_card (subset_univ S)
+  have middle : G.edgeFinset.card≤U.card*G.maxDegree := by omega
+  have le : Fintype.card V-G.maxDegree≤U.card :=
+    Nat.le_of_mul_le_mul_right (edgeLower.trans middle) hdpos
+  omega
+
+theorem normalized_509 (hc : G.Connected) (hp : CographBurning.Cograph G) :
+    annihilation G≤G.maxDegree := by
+  obtain ⟨a,b,hab⟩ := CographBurning.complement_disconnected hc hp
+  exact annihilation_join_bound G hab
+
+#print axioms annihilation_join_bound
+#print axioms normalized_509
 end CographOuterConnected

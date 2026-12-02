@@ -14,3 +14,7 @@ Five pairwise nonisomorphic pieces are realized in explicit connected, triangle-
 - W2, W3 and W4: each of the three known eleven-vertex pieces attached to K₃,₃ minus one edge.
 
 `SeventeenBridge.distinct_models` distinguishes the five using counts of common neighbors. The `SeventeenBridgeAmbient0` through `SeventeenBridgeAmbient4` modules give the ambient graphs and exact induced copies. Every model has exactly one internal bridge by explicit bypass walks for all other edges, and therefore no Hamiltonian cycle.
+
+## Exact theorem
+
+`SeventeenBridge.exact_classification` in [SeventeenBridgeComplete.lean](SeventeenBridgeComplete.lean) proves that each planar seventeen-vertex one-exit piece with an internal bridge is isomorphic to exactly one of W0–W4. The 9 + 8 branch uses the unique subdivided cube on the detached shore and the two rooted eight-vertex types. The 11 + 6 branch uses the three planar eleven-vertex models and the unique six-vertex two-exit graph, K₃,₃ minus one edge. Lean checks the theorem with only the standard axioms.

@@ -1229,3 +1229,145 @@ theorem connected_clawfree_cograph_burning_eq_power_plus_one
 
 #print axioms connected_clawfree_cograph_burning_eq_power_plus_one
 end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+open scoped ENat
+
+def TriangleFree {V : Type*} (H : SimpleGraph V) : Prop :=
+  ∀ a b c, H.Adj a b → H.Adj a c → ¬H.Adj b c
+
+/-- A proper Boolean coloring is the bipartite graph predicate. -/
+def Bipartite {V : Type*} (H : SimpleGraph V) : Prop :=
+  ∃ color : V → Bool, ∀ {u v}, H.Adj u v → color u≠color v
+
+private theorem triangle_free_of_bipartite {V : Type*} {H : SimpleGraph V}
+    (h : Bipartite H) : TriangleFree H := by
+  obtain ⟨col,hc⟩ := h
+  intro a b c hab hac hbc
+  have ha := hc hab
+  have hb := hc hac
+  have hd := hc hbc
+  cases ea : col a <;> cases eb : col b <;> cases ec : col c <;> simp_all
+
+private theorem one_power_seed_near_trianglefree
+    {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V] {H : SimpleGraph V}
+    (hc : H.Connected) (hp : Cograph H) (ht : TriangleFree H)
+    {r : V} (hpow : PowerDominates H {r}) :
+    ∃ s : V, ∀ v, v=s ∨ v=r ∨ H.Adj r v := by
+  classical
+  by_contra! h
+  obtain ⟨a,har,_,hadj⟩ := h r
+  obtain ⟨b,hba,hbr,hbadj⟩ := h a
+  let C := Hᶜ.connectedComponentMk r
+  have hrC : r∈C := ConnectedComponent.connectedComponentMk_mem
+  have haC : a∈C := C.mem_supp_of_adj_mem_supp hrC ⟨har.symm,hadj⟩
+  have hbC : b∈C := C.mem_supp_of_adj_mem_supp hrC ⟨hbr.symm,hbadj⟩
+  obtain ⟨x,hx⟩ : ∃ x : V, x∉C := by
+    obtain ⟨u,v,hn⟩ := complement_disconnected hc hp
+    by_cases hu : u∈C
+    · exact ⟨v,fun hv => hn (C.reachable_of_mem_supp hu hv)⟩
+    · exact ⟨u,hu⟩
+  have inner_indep {u v : V} (hu : u∈C) (hv : v∈C) : ¬ H.Adj u v :=
+    ht x u v (component_adj_outside hx hu) (component_adj_outside hx hv)
+  have initial (v : V) : Observed H {r} 0 v ↔ v=r ∨ H.Adj r v := by
+    simp [Observed]
+  have stay (t : ℕ) : ∀ v, Observed H {r} t v → Observed H {r} 0 v := by
+    induction t with
+    | zero => intro v hv; exact hv
+    | succ t ih =>
+      intro v ho
+      rcases ho with ho|⟨u,hu,huv,force⟩
+      · exact ih v ho
+      · by_contra no
+        have hvC : v∈C := by
+          by_contra hh
+          exact no ((initial v).mpr (Or.inr (component_adj_outside hh hrC).symm))
+        by_cases huC : u∈C
+        · exact inner_indep huC hvC huv
+        · have hbNo : ¬Observed H {r} t b := fun he => ((initial b).mp (ih b he)).elim hbr hbadj
+          have haNo : ¬Observed H {r} t a := fun he => ((initial a).mp (ih a he)).elim har hadj
+          exact hba ((force b (component_adj_outside huC hbC) hbNo).trans
+            (force a (component_adj_outside huC haC) haNo).symm)
+  obtain ⟨t,tobs⟩ := hpow a
+  exact ((initial a).mp (stay t a tobs)).elim har hadj
+
+private theorem one_seed_per_component_of_power_eq_components
+    {V : Type*} [Fintype V] [DecidableEq V] {H : SimpleGraph V}
+    (eq : power H=componentCount H) (C : H.ConnectedComponent) :
+    ∃ r : C, PowerDominates C.toSimpleGraph {r} := by
+  classical
+  let _ : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  let A : Set ℕ := {s | ∃ T : Finset V, T.card=s ∧ PowerDominates H T}
+  have hw : (univ : Finset V).card∈A := ⟨univ,rfl,fun v => ⟨0,Or.inl (mem_univ v)⟩⟩
+  obtain ⟨S,hS,hP⟩ := Nat.sInf_mem (s:=A) ⟨_,hw⟩
+  change S.card=power H at hS
+  have pick (D : H.ConnectedComponent) : ∃ v : S, H.connectedComponentMk v=D := by
+    by_contra! hnone
+    obtain ⟨v,hv⟩ := D.connected_toSimpleGraph.nonempty
+    obtain ⟨t,ht⟩ := hP v
+    exact component_missed D (fun u hu => hnone ⟨u,hu⟩) t v hv ht
+  choose p ht using pick
+  have inj : Function.Injective p := by
+    intro W D e
+    exact (ht W).symm.trans (e ▸ ht D)
+  have heq : Fintype.card H.ConnectedComponent=Fintype.card S := by
+    rw [Fintype.card_coe,hS,eq]
+    exact Nat.card_eq_fintype_card.symm
+  have surj := (Finite.injective_iff_surjective_of_equiv (Fintype.equivOfCardEq heq)).mp inj
+  let r : C := ⟨p C,ht C⟩
+  have hr : (r:V)∈S := (p C).2
+  have only (u : C) : (u:V)∈S ↔ u=r := by
+    constructor
+    · intro hu
+      obtain ⟨D,hd⟩ := surj ⟨u,hu⟩
+      have vv : (p D : V) = (u:V) := congrArg Subtype.val hd
+      have e : D=C := (ht D).symm.trans ((congrArg H.connectedComponentMk vv).trans u.2)
+      subst D
+      exact Subtype.ext vv.symm
+    · rintro rfl
+      exact hr
+  refine ⟨r,fun v => ?_⟩
+  obtain ⟨t,ht⟩ := hP v
+  exact ⟨t,(observed_component_single C r only t v).mp ht⟩
+
+private theorem near_center_of_local_cover
+    {V : Type*} {H : SimpleGraph V} (C : H.ConnectedComponent) {r : C}
+    (h : ∃ s : C, ∀ v : C, v=s ∨ v=r ∨ C.toSimpleGraph.Adj r v) : NearCenter C := by
+  obtain ⟨s,hcover⟩ := h
+  refine ⟨r,r.2,s,fun v hv => ?_⟩
+  rcases hcover ⟨v,hv⟩ with e|e|e
+  · exact Or.inl (congrArg Subtype.val e)
+  · have h : v=(r:V) := congrArg Subtype.val e
+    exact Or.inr (by simp [h])
+  · exact Or.inr ((H.edist_eq_one_iff_adj.mpr (show H.Adj r v from e).symm).le)
+
+theorem trianglefree_cograph_burning_le_power_add_one
+    {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {H : SimpleGraph V}
+    (hp : Cograph H) (ht : TriangleFree H) : burningExtended H ≤ power H+1 := by
+  have lo := power_at_least_components H
+  by_cases eq : power H=componentCount H
+  · obtain ⟨v⟩ := ‹Nonempty V›
+    let C := H.connectedComponentMk v
+    let _ : Fintype C := Fintype.ofFinite C
+    obtain ⟨r,hr⟩ := one_seed_per_component_of_power_eq_components eq C
+    have hn : NearCenter C := by
+      rcases subsingleton_or_nontrivial C with hsub|hn
+      · exact ⟨r,r.2,r,fun u hu => Or.inl (congrArg Subtype.val (hsub.elim (⟨u,hu⟩ : C) r))⟩
+      · have hkP : Cograph C.toSimpleGraph := fun a b c d ab bc cd ac bd => hp a b c d ab bc cd ac bd
+        have hkT : TriangleFree C.toSimpleGraph := fun a b c ab ac bc => ht a b c ab ac bc
+        exact near_center_of_local_cover C (one_power_seed_near_trianglefree C.connected_toSimpleGraph hkP hkT hr)
+    rw [eq]
+    exact cograph_burn_le_components_plus_one_of_near_center hp C hn
+  · have hu := cograph_burn_le_components_plus_two hp
+    omega
+
+/-- Exact normalized AutoGraphForge row 351. -/
+theorem bipartite_cograph_burning_le_power_add_one
+    {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {H : SimpleGraph V}
+    (hp : Cograph H) (hb : Bipartite H) : burningExtended H ≤ power H+1 :=
+  trianglefree_cograph_burning_le_power_add_one hp (triangle_free_of_bipartite hb)
+
+#print axioms trianglefree_cograph_burning_le_power_add_one
+#print axioms bipartite_cograph_burning_le_power_add_one
+end CographBurning

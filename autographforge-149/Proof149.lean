@@ -1,4 +1,5 @@
 import Mathlib.Tactic.FinCases
+import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Tactic.Linarith
@@ -503,4 +504,222 @@ theorem cograph_total_domination_eq_two {V : Type*} [Fintype V] [DecidableEq V] 
   exact le_antisymm (Nat.sInf_le hw) (hS ▸ hn)
 
 #print axioms cograph_total_domination_eq_two
+end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+open scoped ENat
+
+def NoIsolated {V : Type*} (H : SimpleGraph V) : Prop :=
+  ∀ v, ∃ w, H.Adj v w
+
+noncomputable def componentCount {V : Type*} (H : SimpleGraph V) : ℕ :=
+  Nat.card H.ConnectedComponent
+
+private theorem component_pair {V : Type*} [Fintype V] [DecidableEq V]
+    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H) (C : H.ConnectedComponent) :
+    ∃ a b : V, a ∈ C ∧ b ∈ C ∧ H.Adj a b ∧ ∀ v ∈ C, H.Adj a v ∨ H.Adj b v := by
+  classical
+  let _ : Fintype C := Fintype.ofFinite C
+  have hc : C.toSimpleGraph.Connected := C.connected_toSimpleGraph
+  obtain ⟨v,hv⟩ := hc.nonempty
+  obtain ⟨w,haw⟩ := hi v
+  let _ : Nontrivial C :=
+    ⟨⟨⟨v,hv⟩,⟨w,C.mem_supp_of_adj_mem_supp hv haw⟩,fun e => haw.ne (congrArg Subtype.val e)⟩⟩
+  have hpc : Cograph C.toSimpleGraph := by
+    intro a b c d ab bc cd ac bd
+    exact hp a b c d ab bc cd ac bd
+  obtain ⟨a,b,hab,hcover⟩ := cograph_open_cover hc hpc
+  exact ⟨a,b,a.2,b.2,hab,fun v hv => hcover ⟨v,hv⟩⟩
+
+private theorem total_domination_lower_count {V : Type*} [Fintype V] [DecidableEq V]
+    {H : SimpleGraph V} {S : Finset V} (h : TotalDomSet H S) :
+    2*componentCount H ≤ S.card := by
+  classical
+  let _ : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  have chooseTwo (C : H.ConnectedComponent) :
+      ∃ (a b : S), H.connectedComponentMk a=C ∧ H.connectedComponentMk b=C ∧ a≠b := by
+    obtain ⟨v,hv⟩ := C.connected_toSimpleGraph.nonempty
+    obtain ⟨a,ha,hadj⟩ := h v
+    obtain ⟨b,hb,hbadj⟩ := h a
+    have hcA : H.connectedComponentMk a=C :=
+      (ConnectedComponent.connectedComponentMk_eq_of_adj hadj).trans hv
+    have hcB : H.connectedComponentMk b=C :=
+      (ConnectedComponent.connectedComponentMk_eq_of_adj hbadj).trans hcA
+    exact ⟨⟨a,ha⟩,⟨b,hb⟩,hcA,hcB,fun he => hbadj.ne (congrArg Subtype.val he).symm⟩
+  choose a b hA hB hne using chooseTwo
+  let f : H.ConnectedComponent × Bool → S := fun p => if p.2 then a p.1 else b p.1
+  have tag (p : H.ConnectedComponent × Bool) : H.connectedComponentMk (f p) = p.1 := by
+    rcases p with ⟨C,c⟩
+    cases c <;> simp [f,hA,hB]
+  have hinj : Function.Injective f := by
+    rintro ⟨C,c⟩ ⟨D,d⟩ he
+    have hd : C=D := (tag (C,c)).symm.trans ((congrArg (fun x : S => H.connectedComponentMk x) he).trans (tag (D,d)))
+    subst D
+    cases c <;> cases d <;> simp_all [f]
+    exact hne _ he.symm
+  have hc := Fintype.card_le_of_injective f hinj
+  simpa [componentCount,Nat.card_eq_fintype_card,Nat.mul_comm] using hc
+
+/-- On every cograph on which total domination is defined, its total domination
+number is twice its number of connected components. -/
+theorem cograph_total_domination_components {V : Type*} [Fintype V] [DecidableEq V]
+    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H) :
+    totalDomination H = 2*componentCount H := by
+  classical
+  let _ : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  choose a b ha hb hab hc using fun C => component_pair hp hi C
+  let S := (univ.image a) ∪ (univ.image b)
+  have ht : TotalDomSet H S := by
+    intro v
+    let C := H.connectedComponentMk v
+    have hv : v ∈ C := ConnectedComponent.connectedComponentMk_mem
+    rcases hc C v hv with h|h
+    · exact ⟨a C,mem_union_left _ (mem_image.mpr ⟨C,mem_univ _,rfl⟩),h⟩
+    · exact ⟨b C,mem_union_right _ (mem_image.mpr ⟨C,mem_univ _,rfl⟩),h⟩
+  let A : Set ℕ := {s | ∃ T : Finset V, T.card=s ∧ TotalDomSet H T}
+  have hw : S.card∈A := ⟨S,rfl,ht⟩
+  have hS : S.card ≤ 2*componentCount H := by
+    have ha' : (univ.image a).card ≤ componentCount H := by
+      simpa [componentCount,Nat.card_eq_fintype_card] using (card_image_le (s:=univ) (f:=a))
+    have hb' : (univ.image b).card ≤ componentCount H := by
+      simpa [componentCount,Nat.card_eq_fintype_card] using (card_image_le (s:=univ) (f:=b))
+    have hs := card_union_le (univ.image a) (univ.image b)
+    change S.card ≤ _ at hs
+    omega
+  obtain ⟨T,hT,hTD⟩ := Nat.sInf_mem (s:=A) ⟨S.card,hw⟩
+  change T.card=totalDomination H at hT
+  exact le_antisymm ((Nat.sInf_le hw).trans hS) (hT ▸ total_domination_lower_count hTD)
+
+private theorem component_missed {V : Type*} [DecidableEq V] {H : SimpleGraph V}
+    {S : Finset V} (C : H.ConnectedComponent) (h : ∀ u ∈ S, H.connectedComponentMk u≠C) :
+    ∀ t v, H.connectedComponentMk v=C → ¬ Observed H S t v := by
+  intro t
+  induction t with
+  | zero =>
+    intro v hv ho
+    rcases ho with hs|⟨u,hu,ha⟩
+    · exact h v hs hv
+    · exact h u hu ((ConnectedComponent.connectedComponentMk_eq_of_adj ha).trans hv)
+  | succ t ih =>
+    intro v hv ho
+    rcases ho with ho|⟨u,hu,ha,_⟩
+    · exact ih v hv ho
+    · exact ih u ((ConnectedComponent.connectedComponentMk_eq_of_adj ha).trans hv) hu
+
+theorem power_at_least_components {V : Type*} [Fintype V] [DecidableEq V]
+    (H : SimpleGraph V) : componentCount H ≤ power H := by
+  classical
+  let _ : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  let A : Set ℕ := {s | ∃ T : Finset V, T.card=s ∧ PowerDominates H T}
+  have hw : (univ : Finset V).card∈A := ⟨univ,rfl,fun v => ⟨0,Or.inl (mem_univ v)⟩⟩
+  obtain ⟨S,hS,hP⟩ := Nat.sInf_mem (s:=A) ⟨_,hw⟩
+  change S.card=power H at hS
+  have pick (C : H.ConnectedComponent) : ∃ v : S, H.connectedComponentMk v=C := by
+    by_contra! hnone
+    obtain ⟨v,hv⟩ := C.connected_toSimpleGraph.nonempty
+    obtain ⟨t,ht⟩ := hP v
+    exact component_missed C (fun u hu => hnone ⟨u,hu⟩) t v hv ht
+  choose p hp using pick
+  have inj : Function.Injective p := by
+    intro C D e
+    exact (hp C).symm.trans (e ▸ hp D)
+  rw [← hS]
+  simpa [componentCount,Nat.card_eq_fintype_card] using Fintype.card_le_of_injective p inj
+
+/-- Normalized AutoGraphForge row 135 on the domain of defined total
+domination (graphs without isolated vertices). -/
+theorem cograph_total_le_twice_power {V : Type*} [Fintype V] [DecidableEq V]
+    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H) :
+    totalDomination H ≤ 2*power H := by
+  rw [cograph_total_domination_components hp hi]
+  exact Nat.mul_le_mul_left _ (power_at_least_components H)
+
+#print axioms cograph_total_domination_components
+#print axioms cograph_total_le_twice_power
+end CographBurning
+
+namespace CographBurning
+open Finset SimpleGraph
+open scoped ENat
+
+/-- The same burning cover, with infinite distance between components. -/
+def BurnsInExtended {V : Type*} (H : SimpleGraph V) (b : ℕ) : Prop :=
+  ∃ src : Fin b → V, ∀ v, ∃ i : Fin b, H.edist v (src i) ≤ ((b-1-i.val : ℕ) : ℕ∞)
+
+noncomputable def burningExtended {V : Type*} (H : SimpleGraph V) : ℕ :=
+  sInf {b | BurnsInExtended H b}
+
+private theorem burningExtended_attained {V : Type*} [Fintype V] (H : SimpleGraph V) :
+    BurnsInExtended H (burningExtended H) := by
+  apply Nat.sInf_mem (s:={n | BurnsInExtended H n})
+  let e := Fintype.equivFin V
+  refine ⟨_,e.symm,?_⟩
+  intro v
+  exact ⟨e v,by simp⟩
+
+/-- Every component with at least two vertices needs a source strictly before
+the last ignition. A single final source only covers itself. -/
+theorem one_more_round_than_components {V : Type*} [Fintype V] [Nonempty V]
+    {H : SimpleGraph V} (hi : NoIsolated H) :
+    componentCount H+1 ≤ burningExtended H := by
+  classical
+  let _ : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  let b := burningExtended H
+  obtain ⟨src,cover⟩ := burningExtended_attained H
+  have pos : 0 < b := by
+    obtain ⟨v⟩ := ‹Nonempty V›
+    obtain ⟨i,_⟩ := cover v
+    exact Nat.zero_lt_of_lt i.isLt
+  let last : Fin b := ⟨b-1,by omega⟩
+  have pick (C : H.ConnectedComponent) : ∃ i : Fin (b-1),
+      H.connectedComponentMk (src ⟨i.val,by have := i.isLt; omega⟩)=C := by
+    have hex : ∃ v, H.connectedComponentMk v=C ∧ v≠src last := by
+      obtain ⟨u,hu⟩ := C.connected_toSimpleGraph.nonempty
+      by_cases h : u=src last
+      · obtain ⟨v,hv⟩ := hi u
+        exact ⟨v,(ConnectedComponent.connectedComponentMk_eq_of_adj hv).symm.trans hu,
+          fun e => hv.ne (h.trans e.symm)⟩
+      · exact ⟨u,hu,h⟩
+    obtain ⟨v,hv,hvlast⟩ := hex
+    obtain ⟨i,hd⟩ := cover v
+    have neq : i ≠ last := by
+      intro e
+      subst i
+      have hz : b-1-last.val=0 := by simp [last]
+      change H.edist v (src last) ≤ ((b-1-last.val : ℕ) : ℕ∞) at hd
+      rw [hz] at hd
+      exact hvlast (H.edist_eq_zero_iff.mp (by simpa using hd))
+    have i_lt : i.val < b-1 := by
+      by_contra! h
+      exact neq (Fin.ext (by have := i.isLt; change _=b-1; omega))
+    have reach : H.Reachable v (src i) := by
+      apply H.reachable_of_edist_ne_top
+      intro h
+      rw [h] at hd
+      exact not_le_of_gt (ENat.natCast_lt_top _) hd
+    exact ⟨⟨i.val,i_lt⟩,(ConnectedComponent.sound reach).symm.trans hv⟩
+  choose q hq using pick
+  have hf : Function.Injective q := by
+    intro C D e
+    have hh := congrArg
+      (fun i : Fin (b-1) => H.connectedComponentMk (src ⟨i.val,by have := i.isLt; omega⟩)) e
+    exact (hq C).symm.trans (hh.trans (hq D))
+  have hc := Fintype.card_le_of_injective q hf
+  have hh : componentCount H ≤ b-1 := by
+    simpa [componentCount,Nat.card_eq_fintype_card] using hc
+  change componentCount H+1 ≤ b
+  omega
+
+/-- Normalized AutoGraphForge row 137 on the domain of defined total
+domination (graphs without isolated vertices). -/
+theorem cograph_total_le_twice_burning_minus_two {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
+    {H : SimpleGraph V} (hp : Cograph H) (hi : NoIsolated H) :
+    totalDomination H ≤ 2*burningExtended H-2 := by
+  rw [cograph_total_domination_components hp hi]
+  have h := one_more_round_than_components hi
+  omega
+
+#print axioms one_more_round_than_components
+#print axioms cograph_total_le_twice_burning_minus_two
 end CographBurning

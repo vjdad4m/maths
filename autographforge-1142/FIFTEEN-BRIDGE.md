@@ -1,0 +1,8 @@
+# The first planar one-exit piece with an internal bridge
+
+The lower bound of 15 vertices from [`planar_small_leaf_no_bridge`](../cubic-bridge-extrema/ShortLeafBridges.lean) is sharp.
+
+* [`FifteenBridgeWitness.lean`](FifteenBridgeWitness.lean) joins a six-vertex copy of K₃,₃ minus one edge to an edge-subdivided cube, using the two degree-two endpoints of the missing edge as the outer port and the attachment site, respectively. Lean checks the degree/triangle/tree certificate, an integer planar drawing, and the actual internal bridge separating the six vertices from the nine.
+* [`FifteenAmbient.lean`](FifteenAmbient.lean) connects the outer port to a second edge-subdivided cube. Lean verifies a 24-vertex connected cubic triangle-free planar ambient graph, the 15-vertex induced piece, its unique exit, and the internal bridge inside that piece.
+
+This is an attaining witness, not a classification of all 15-vertex pieces with an internal bridge. Both files replay with Lean 4.33.1 and only standard axioms.

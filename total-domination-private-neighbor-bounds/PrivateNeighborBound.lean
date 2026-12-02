@@ -1,6 +1,7 @@
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Finset.Prod
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 
 /-! Missing-edge lower bounds from identifiable private neighbors in a total
 dominating set. -/
@@ -94,10 +95,10 @@ private theorem inside_card {S : Finset V} {p : S → V}
 
 /-- Front and back external witnesses plus the internal witnesses are distinct
 as directed complement edges. -/
-theorem private_budget {S : Finset V} {p : S → V}
+theorem private_budget_refined {S : Finset V} {p : S → V}
     (hp : ∀ x y : S, G.Adj (p x) y ↔ x = y) [DecidableRel Gᶜ.Adj] :
-    2*(outsideLabels p).card*(S.card-1) + (insideLabels p).card*(S.card-2)
-      ≤ 2*Gᶜ.edgeFinset.card := by
+    2*(outsideLabels p).card*(S.card-1) + (insideLabels p).card*(S.card-2) +
+      (outsideLabels p).card*((insideLabels p).card-1) ≤ 2*Gᶜ.edgeFinset.card := by
   classical
   let E := (outsideLabels p).sigma (fun x => (univ : Finset S).erase x)
   let I := (insideLabels p).attach.sigma (fun x => ((univ : Finset S).erase x.1).erase
@@ -150,13 +151,78 @@ theorem private_budget {S : Finset V} {p : S → V}
     · have eq : (inf a).snd = (ef b).fst := congrArg (fun d : Gᶜ.Dart => d.snd) hab
       exact False.elim ((he b).1 (eq ▸ (hi a).2))
     · exact congrArg Sum.inr (i_inj hab)
-  have hc := Fintype.card_le_of_injective f finj
+  let J := (insideLabels p).attach.image (insideVertex p)
+  let K := (univ : Finset S) \ J
+  let R := K.sigma (fun y => (insideLabels p).erase y)
+  have hcJ : J.card = (insideLabels p).card := by
+    dsimp [J]
+    rw [card_image_of_injective]
+    · simp
+    · intro a b h
+      exact Subtype.ext (private_injective G hp (congrArg Subtype.val h))
+  have hcK : K.card = (outsideLabels p).card := by
+    change ((univ : Finset S) \ J).card = (outsideLabels p).card
+    rw [card_sdiff_of_subset (subset_univ _),card_univ,Fintype.card_coe,hcJ]
+    have := label_card p
+    omega
+  have minR : K.card * ((insideLabels p).card-1) ≤ R.card := by
+    change K.card * ((insideLabels p).card-1) ≤ (K.sigma (fun y => (insideLabels p).erase y)).card
+    rw [card_sigma]
+    calc
+      _ = ∑ _y ∈ K, ((insideLabels p).card-1) := by simp only [sum_const_nat]
+      _ ≤ _ := sum_le_sum (fun _ _ => pred_card_le_card_erase)
+  have np (a : R) : a.val.1 ∉ J :=
+    (mem_sdiff.mp (mem_sigma.mp a.2).1).2
+  have inner (a : R) : a.val.2 ∈ insideLabels p :=
+    mem_of_mem_erase (mem_sigma.mp a.2).2
+  let rf (a : R) : Gᶜ.Dart :=
+    let y := a.val.1
+    let x := a.val.2
+    have ne : (y : V) ≠ p x := by
+      intro h
+      exact np a (mem_image.mpr ⟨⟨x,inner a⟩,mem_attach _ _,Subtype.ext h.symm⟩)
+    dartOf G ne (fun h => (ne_of_mem_erase (mem_sigma.mp a.2).2) ((hp x y).mp h.symm))
+  have rinj : Function.Injective rf := by
+    rintro ⟨⟨x,y⟩,hx⟩ ⟨⟨z,w⟩,hw⟩ h
+    have e : x=z := Subtype.ext (congrArg (fun d : Gᶜ.Dart => d.fst) h)
+    have f : y=w := private_injective G hp (congrArg (fun d : Gᶜ.Dart => d.snd) h)
+    subst z; subst w; rfl
+  have sep (a : (E ⊕ E) ⊕ I) (b : R) : f a ≠ rf b := by
+    intro h
+    rcases a with (a|a)|a
+    · have e : (ef a).fst = (b.val.1 : V) := congrArg (fun d : Gᶜ.Dart => d.fst) h
+      exact (he a).1 (e ▸ b.val.1.2)
+    · have e : (ef a).fst = p b.val.2 := congrArg (fun d : Gᶜ.Dart => d.snd) h
+      exact (he a).1 (e ▸ (mem_filter.mp (inner b)).2)
+    · have e : p a.val.1.val = (b.val.1 : V) := congrArg (fun d : Gᶜ.Dart => d.fst) h
+      exact np b (mem_image.mpr ⟨a.val.1,mem_attach _ _,Subtype.ext e⟩)
+  let full : ((E ⊕ E) ⊕ I) ⊕ R → Gᶜ.Dart := Sum.elim f rf
+  have fullinj : Function.Injective full := by
+    intro a b h
+    cases a with
+    | inl a =>
+      cases b with
+      | inl b => exact congrArg Sum.inl (finj h)
+      | inr b => exact (sep a b h).elim
+    | inr a =>
+      cases b with
+      | inl b => exact (sep b a h.symm).elim
+      | inr b => exact congrArg Sum.inr (rinj h)
+  have hc := Fintype.card_le_of_injective full fullinj
   rw [Gᶜ.dart_card_eq_twice_card_edges] at hc
   simp only [Fintype.card_sum,Fintype.card_coe] at hc
   have ha : E.card = (outsideLabels p).card * (S.card-1) := outside_card p
   have hb : I.card = (insideLabels p).card * (S.card-2) := inside_card G hp
   rw [ha,hb] at hc
+  rw [hcK] at minR
+  apply le_trans (Nat.add_le_add_left minR _)
   simpa [two_mul,add_mul] using hc
+
+theorem private_budget {S : Finset V} {p : S → V}
+    (hp : ∀ x y : S, G.Adj (p x) y ↔ x = y) [DecidableRel Gᶜ.Adj] :
+    2*(outsideLabels p).card*(S.card-1) + (insideLabels p).card*(S.card-2)
+      ≤ 2*Gᶜ.edgeFinset.card :=
+  (Nat.le_add_right _ _).trans (private_budget_refined G hp)
 
 #print axioms private_budget
 end TotalDominationPrivate
@@ -319,4 +385,56 @@ theorem four_missing_frontier [Nonempty V] {S : Finset V} (h : MinimalTotal G S)
       exact notMem_empty _ hh⟩
 
 #print axioms four_missing_frontier
+end TotalDominationPrivate
+
+namespace TotalDominationPrivate
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+
+/-- The sharpened lower bound for odd k ≥ 3 is (k²+2k−5)/2 missing edges. -/
+theorem missing_edges_odd_refined [Nonempty V] {T : Finset V} (h : MinimalTotal G T)
+    (ho : Odd T.card) [DecidableRel Gᶜ.Adj] :
+    T.card^2+2*T.card-5 ≤ 2*Gᶜ.edgeFinset.card := by
+  obtain ⟨p,hp⟩ := private_assignment G h
+  let k := T.card
+  let s := (outsideLabels p).card
+  let q := (insideLabels p).card
+  let e := Gᶜ.edgeFinset.card
+  have two : 2 ≤ k := at_least_two_of_total G h.1
+  have hk : 3 ≤ k := by
+    obtain ⟨a,ha⟩ := ho
+    change k = _ at ha
+    omega
+  have hs : 2 ≤ s := by
+    by_contra! hsmall
+    have hh : (outsideLabels p).card ≤ 1 := by change s ≤ 1; omega
+    obtain ⟨a,ha⟩ := ho
+    obtain ⟨b,hb⟩ := even_of_at_most_one_outside G h.1 hp hh
+    omega
+  have hc : s+q=k := label_card p
+  have hb : 2*s*(k-1)+q*(k-2)+s*(q-1) ≤ 2*e := private_budget_refined G hp
+  have hc' : (s:ℤ)+(q:ℤ)=(k:ℤ) := by exact_mod_cast hc
+  have hb' : (2:ℤ)*(s:ℤ)*((k:ℤ)-1)+(q:ℤ)*((k:ℤ)-2)+(s:ℤ)*((q:ℤ)-1) ≤ 2*(e:ℤ) := by
+    have hh : (2:ℤ)*(s:ℤ)*((k-1:ℕ):ℤ)+(q:ℤ)*((k-2:ℕ):ℤ)+(s:ℤ)*((q-1:ℕ):ℤ)
+        ≤ 2*(e:ℤ) := by exact_mod_cast hb
+    rw [Int.ofNat_sub (by omega : 1 ≤ k), Int.ofNat_sub two] at hh
+    have hm : (s:ℤ)*((q:ℤ)-1) ≤ (s:ℤ)*((q-1:ℕ):ℤ) :=
+      mul_le_mul_of_nonneg_left (by omega) (by omega)
+    exact (add_le_add le_rfl hm).trans (by simpa using hh)
+  have eq : (2:ℤ)*(s:ℤ)*((k:ℤ)-1)+(q:ℤ)*((k:ℤ)-2)+(s:ℤ)*((q:ℤ)-1)
+      = (k:ℤ)*((k:ℤ)-2)+(s:ℤ)*(2*(k:ℤ)-(s:ℤ)-1) := by
+    rw [← hc']
+    ring
+  rw [eq] at hb'
+  have zz : 0 ≤ ((s:ℤ)-2)*(2*(k:ℤ)-(s:ℤ)-3) :=
+    mul_nonneg (by omega) (by omega)
+  have bd : (k:ℤ)^2+2*(k:ℤ) ≤ 2*(e:ℤ)+6 := by nlinarith
+  have bd' : k^2+2*k ≤ 2*e+6 := by exact_mod_cast bd
+  obtain ⟨t,ht⟩ := ho.pow (n:=2)
+  change k^2=2*t+1 at ht
+  change k^2+2*k-5 ≤ 2*e
+  omega
+
+#print axioms private_budget_refined
+#print axioms missing_edges_odd_refined
 end TotalDominationPrivate

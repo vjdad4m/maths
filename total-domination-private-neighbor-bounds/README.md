@@ -7,3 +7,7 @@ The Lean proof counts distinct *oriented* missing edges to show `2ē ≥ k(k �
 At ē ≤ 4 every minimal total dominating set has size 2, except possibly one of size 4 with exactly four missing edges and all private neighbors inside the set. This captures the small-budget step behind [Graffiti.pc 317](https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/files/wowiiaii.pdf#page=186), while the cardinality bounds hold for arbitrary finite order. It is not a claim of a new resolution of #317; see also the [existing structural paper](https://www.researchgate.net/publication/411012117_Three_Well-Total-Domination_Conjectures_from_the_Written_on_the_Wall_II_List_Structural_resolutions_of_Conjectures_315_317_and_322).
 
 Lean 4.33.1 with warnings as errors; the four exported results use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## Refined bound
+
+Count also the reverse oriented missing edges from a vertex of S that is not itself a selected private neighbor to an inside private neighbor. There are at least `s(k − s − 1)` of this additional, disjoint class. For odd k ≥ 3 this yields the stronger Lean bound `2ē ≥ k² + 2k − 5`.

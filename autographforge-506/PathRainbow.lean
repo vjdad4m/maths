@@ -655,4 +655,258 @@ theorem italian_sharp_on_odd_paths (m : ℕ) :
 #print axioms set_rainbow_diameter_weight
 #print axioms italian_diameter
 #print axioms italian_sharp_on_odd_paths
+
+/-- In an extremal graph of diameter at least four, even levels are individual
+vertices of weight one. Every odd-layer vertex has weight zero and is adjacent
+to the unique vertex on each of its neighboring even levels. -/
+theorem weighted_diameter_equality_structure (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hc : G.Connected) (f : V → ℕ)
+    (hf : ∀ x, f x=0 → 2 ≤ ∑ y∈G.neighborFinset x, f y)
+    (x y : V) (hxy : G.dist x y=G.diam)
+    (hd : 4≤G.diam) (hEq : G.diam+2=2*(∑ v, f v)) :
+    (∀ i≤G.diam, i%2=0 → ∃! v, G.dist x v=i) ∧
+    (∀ v, (G.dist x v)%2=0 → f v=1) ∧
+    (∀ v, (G.dist x v)%2=1 → f v=0 ∧
+      (∀ w, G.dist x w+1=G.dist x v → G.Adj v w) ∧
+      (∀ w, G.dist x w=G.dist x v+1 → G.Adj v w)) := by
+  classical
+  let : Nonempty V := ⟨x⟩
+  let F (i : ℕ) := (univ : Finset V).filter fun z => G.dist x z=i
+  let A (i : ℕ) := ∑ z∈F i, f z
+  have xBound (z : V) : G.dist x z≤G.diam := G.dist_le_diam (G.connected_iff_ediam_ne_top.mp hc)
+  have he (i : ℕ) (hi : i≤G.diam) : A i=if i%2=0 then 1 else 0 :=
+    weighted_diameter_equality_layers G hc f hf x y hxy hd hEq i hi
+  have layer {i : ℕ} {v : V} (hv : G.dist x v=i) : v∈F i :=
+    mem_filter.mpr ⟨mem_univ _,hv⟩
+  have leMass {i : ℕ} {v : V} (hv : G.dist x v=i) : f v≤A i :=
+    single_le_sum (f:=f) (fun _ _ => Nat.zero_le _) (layer hv)
+  have oddZero (v : V) (hp : (G.dist x v)%2=1) : f v=0 := by
+    have H := leMass (rfl : G.dist x v=G.dist x v)
+    have h := he _ (xBound v)
+    simp [hp] at h
+    omega
+  have positiveEven {v : V} (hp : f v≠0) : (G.dist x v)%2=0 := by
+    by_contra h
+    exact hp (oddZero v (by omega))
+  let N (v : V) := (G.neighborFinset v).filter fun w => f w≠0
+  have sameMass (v : V) : (∑ w∈N v, f w)=∑ w∈G.neighborFinset v, f w := by
+    apply sum_subset (filter_subset _ _)
+    intro w hw hn
+    by_contra hh
+    exact hn (mem_filter.mpr ⟨hw,hh⟩)
+  have goodNeighbor {v w : V} (hw : w∈N v) :
+      G.Adj v w ∧ (G.dist x w)%2=0 ∧ f w≠0 := by
+    obtain ⟨h₁,h₂⟩ := mem_filter.mp hw
+    exact ⟨(G.mem_neighborFinset v w).mp h₁,positiveEven h₂,h₂⟩
+  have evenOne (v : V) (hp : (G.dist x v)%2=0) : f v=1 := by
+    have mass : A (G.dist x v)=1 := by rw [he _ (xBound v),if_pos hp]
+    have low := leMass (rfl : G.dist x v=G.dist x v)
+    have hpos : f v≠0 := by
+      intro hz
+      have sub : N v ⊆ F (G.dist x v) := by
+        intro w hw
+        obtain ⟨e,hpe,_⟩ := goodNeighbor hw
+        have ⟨b₁,b₂⟩ := adjacent_levels hc e (x:=x)
+        exact layer (by omega)
+      have hs : (∑ w∈N v, f w) ≤ A (G.dist x v) := sum_le_sum_of_subset sub
+      rw [sameMass,mass] at hs
+      exact (by have := hf v hz; omega : False)
+    omega
+  have uniqueEven (i : ℕ) (hi : i≤G.diam) (hp : i%2=0) : ∃! v, G.dist x v=i := by
+    obtain ⟨v,hv⟩ := levels_exist hc (hxy.symm ▸ hi)
+    refine ⟨v,hv,?_⟩
+    intro w hw
+    by_contra ne
+    have hin : {w,v} ⊆ F i := by
+      intro z hz
+      simp only [mem_insert,mem_singleton] at hz
+      rcases hz with rfl|rfl
+      · exact layer hw
+      · exact layer hv
+    have a1 : f v=1 := evenOne v (by rw [hv,hp])
+    have a2 : f w=1 := evenOne w (by rw [hw,hp])
+    have hh : (∑ z∈({w,v}:Finset V),f z)≤A i := sum_le_sum_of_subset hin
+    simp [ne,a1,a2,he i hi,hp] at hh
+  refine ⟨uniqueEven,evenOne,?_⟩
+  intro v hv
+  have fz := oddZero v hv
+  refine ⟨fz,?_,?_⟩
+  · intro w hw
+    by_contra hnot
+    have sub : N v ⊆ F (G.dist x v+1) := by
+      intro z hz
+      obtain ⟨e,hpe,_⟩ := goodNeighbor hz
+      have ⟨b₁,b₂⟩ := adjacent_levels hc e (x:=x)
+      have heq : G.dist x z=G.dist x v+1 := by
+        by_contra hn
+        have hl : G.dist x z=G.dist x w := by omega
+        have hi : G.dist x w%2=0 := by omega
+        have hu := (uniqueEven (G.dist x w) (xBound w) hi).unique hl rfl
+        exact hnot (hu ▸ e)
+      exact layer heq
+    have hsmall : A (G.dist x v+1)≤1 := by
+      by_cases hh : G.dist x v+1≤G.diam
+      · rw [he _ hh,if_pos (by omega)]
+      · have hempty : F (G.dist x v+1)=∅ := by
+          apply eq_empty_iff_forall_notMem.mpr
+          intro z hz
+          have e := (mem_filter.mp hz).2
+          have := xBound z
+          omega
+        simp [A,hempty]
+    have hs : (∑ z∈N v,f z)≤A (G.dist x v+1) := sum_le_sum_of_subset sub
+    rw [sameMass] at hs
+    have := hf v fz
+    omega
+  · intro w hw
+    by_contra hnot
+    have sub : N v ⊆ F (G.dist x v-1) := by
+      intro z hz
+      obtain ⟨e,hpe,_⟩ := goodNeighbor hz
+      have ⟨b₁,b₂⟩ := adjacent_levels hc e (x:=x)
+      have heq : G.dist x z=G.dist x v-1 := by
+        by_contra hn
+        have hl : G.dist x z=G.dist x w := by omega
+        have hi : G.dist x w%2=0 := by omega
+        have hu := (uniqueEven (G.dist x w) (xBound w) hi).unique hl rfl
+        exact hnot (hu ▸ e)
+      exact layer heq
+    have hsmall : A (G.dist x v-1)≤1 := by
+      rw [he _ (by have := xBound v; omega),if_pos (by omega)]
+    have hs : (∑ z∈N v,f z)≤A (G.dist x v-1) := sum_le_sum_of_subset sub
+    rw [sameMass] at hs
+    have := hf v fz
+    omega
+
+#print axioms weighted_diameter_equality_structure
+
+/-- The layer condition describes a chain of singleton even levels separated by
+nonempty odd layers. All edges from an odd layer to either adjacent singleton
+are present; edges inside odd layers are unrestricted. -/
+def AlternatingLayers (G : SimpleGraph V) (x : V) : Prop :=
+  G.diam%2=0 ∧
+  (∀ i≤G.diam, i%2=0 → ∃! v, G.dist x v=i) ∧
+  (∀ v, (G.dist x v)%2=1 →
+    (∀ w, G.dist x w+1=G.dist x v → G.Adj v w) ∧
+    (∀ w, G.dist x w=G.dist x v+1 → G.Adj v w))
+
+theorem alternating_layers_construct_rainbow (G : SimpleGraph V) (hc : G.Connected)
+    (x : V) (H : AlternatingLayers G x) :
+    ∃ g : V → Option Bool, Rainbow G g ∧ G.diam+2=2*(colors g).card := by
+  classical
+  let : Nonempty V := ⟨x⟩
+  obtain ⟨hpar,hu,ha⟩ := H
+  let g (v : V) : Option Bool := if G.dist x v%2=0
+    then some (decide (G.dist x v%4=0)) else none
+  let E := (univ : Finset V).filter fun z => G.dist x z%2=0
+  have xBound (z : V) : G.dist x z≤G.diam := G.dist_le_diam (G.connected_iff_ediam_ne_top.mp hc)
+  have he (v : V) : v∈E ↔ G.dist x v%2=0 := by simp [E]
+  have support_eq : colors g = E := by
+    ext v
+    rw [he]
+    simp only [colors,mem_filter,mem_univ,true_and,g]
+    split <;> simp_all only [ne_eq,reduceCtorEq,not_false_eq_true,not_true_eq_false]
+  have hg : Rainbow G g := by
+    intro v hv c
+    let j := G.dist x v
+    have jodd : j%2=1 := by
+      by_contra hn
+      have h : j%2=0 := by omega
+      simp [g,j,h] at hv
+    have jmax : j≤G.diam := xBound v
+    obtain ⟨a,ea,_⟩ := hu (j-1) (by omega) (by omega)
+    obtain ⟨b,eb,_⟩ := hu (j+1) (by omega) (by omega)
+    have adjA : G.Adj v a := (ha v jodd).1 a (by omega)
+    have adjB : G.Adj v b := (ha v jodd).2 b eb
+    have ae : G.dist x a%2=0 := by omega
+    have be : G.dist x b%2=0 := by omega
+    have opp : (G.dist x a%4=0) ↔ ¬ (G.dist x b%4=0) := by omega
+    cases c <;> by_cases haa : G.dist x a%4=0
+    · exact ⟨b,adjB,by simp [g,be,opp.mp haa]⟩
+    · exact ⟨a,adjA,by simp [g,ae,haa]⟩
+    · exact ⟨a,adjA,by simp [g,ae,haa]⟩
+    · have hbb : G.dist x b%4=0 := by by_contra hh; exact haa (opp.mpr hh)
+      exact ⟨b,adjB,by simp [g,be,hbb]⟩
+  let r (z : E) : Fin (G.diam/2+1) := ⟨G.dist x z.val/2,by have := xBound z.val; omega⟩
+  have rinj : Function.Injective r := by
+    intro a b hab
+    have e := congrArg Fin.val hab
+    change G.dist x a.val/2=G.dist x b.val/2 at e
+    have ea := (he a.val).mp a.2
+    have eb := (he b.val).mp b.2
+    have ee : G.dist x a.val=G.dist x b.val := by omega
+    exact Subtype.ext ((hu _ (xBound b.val) eb).unique ee rfl)
+  have rsurj : Function.Surjective r := by
+    intro k
+    have hk := k.isLt
+    obtain ⟨z,hz,_⟩ := hu (2*k.val) (by omega) (by omega)
+    refine ⟨⟨z,(he z).mpr (by omega)⟩, Fin.ext ?_⟩
+    change G.dist x z/2=k.val
+    omega
+  have hcard := Fintype.card_of_bijective (f:=r) ⟨rinj,rsurj⟩
+  rw [Fintype.card_coe,Fintype.card_fin] at hcard
+  exact ⟨g,hg,by rw [support_eq,hcard]; omega⟩
+
+/-- At diameter at least four, equality for Italian domination and equality
+for singleton rainbow domination are equivalent to the same explicit shape
+of the layers from either end of any fixed diametral pair. -/
+theorem diameter_extremal_iff (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hc : G.Connected) (x y : V) (hxy : G.dist x y=G.diam) (hd : 4≤G.diam) :
+    (G.diam+2=2*italianNumber G ↔ AlternatingLayers G x) ∧
+    (G.diam+2=2*rainbowNumber G ↔ AlternatingLayers G x) := by
+  classical
+  have it_of_set (g : V → Option Bool) (hg : Rainbow G g) :
+      italianNumber G≤(colors g).card := by
+    let f (z : V) : ℕ := if z∈colors g then 1 else 0
+    have hw : (∑ z, f z)=(colors g).card := by simp [f]
+    have hcap (v) : f v≤2 := by dsimp [f]; split <;> omega
+    have hreq (v) (hv : f v=0) : 2≤∑ z∈G.neighborFinset v, f z := by
+      have hnone : g v=none := by simpa [f,colors] using hv
+      obtain ⟨a,ea,ha⟩ := hg v hnone false
+      obtain ⟨b,eb,hb⟩ := hg v hnone true
+      have ne : a≠b := by intro e; rw [e,hb] at ha; contradiction
+      have sb : {a,b}⊆G.neighborFinset v := by
+        intro z hz
+        simp only [mem_insert,mem_singleton] at hz
+        rcases hz with rfl|rfl
+        · exact (G.mem_neighborFinset _ _).mpr ea
+        · exact (G.mem_neighborFinset _ _).mpr eb
+      have h := sum_le_sum_of_subset (f:=f) sb
+      simpa [f,colors,ha,hb,ne] using h
+    exact Nat.sInf_le (show (colors g).card ∈ {n : ℕ | ∃ f : V → ℕ, (∀ x, f x≤2) ∧
+       (∀ x, f x=0 → 2≤ ∑ y∈G.neighborFinset x,f y) ∧ (∑ v,f v)=n}
+       from ⟨f,hcap,hreq,hw⟩)
+  have it_to_shape (eq : G.diam+2=2*italianNumber G) : AlternatingLayers G x := by
+    let A := {n : ℕ | ∃ f : V → ℕ, (∀ v, f v≤2) ∧
+       (∀ v, f v=0 → 2≤∑ w∈G.neighborFinset v,f w) ∧ (∑ v,f v)=n}
+    have hw : (∑ _ : V,1) ∈ A := ⟨fun _ => 1,by simp,by simp,rfl⟩
+    obtain ⟨f,_,hdF,he⟩ := Nat.sInf_mem (s:=A) ⟨_,hw⟩
+    change (∑ v,f v)=italianNumber G at he
+    have heq : G.diam+2=2*(∑ v,f v) := by rw [he]; exact eq
+    obtain ⟨hu,_,ha⟩ := weighted_diameter_equality_structure G hc f hdF x y hxy hd heq
+    exact ⟨by omega,hu,fun v hv => (ha v hv).2⟩
+  refine ⟨⟨it_to_shape,?_⟩,⟨?_,?_⟩⟩
+  · intro hs
+    obtain ⟨g,hg,he⟩ := alternating_layers_construct_rainbow G hc x hs
+    have h := it_of_set g hg
+    have l := italian_diameter G hc
+    omega
+  · intro eq
+    have top : Rainbow G (fun _ => some false) := by simp [Rainbow]
+    obtain ⟨g,hg,he⟩ := Nat.sInf_mem (s:={n : ℕ | ∃ f : V → Option Bool,
+      Rainbow G f ∧ (colors f).card=n}) ⟨_,_,top,rfl⟩
+    change (colors g).card=rainbowNumber G at he
+    have h := it_of_set g hg
+    rw [he] at h
+    have l := italian_diameter G hc
+    exact it_to_shape (by omega)
+  · intro hs
+    obtain ⟨g,hg,he⟩ := alternating_layers_construct_rainbow G hc x hs
+    have h : rainbowNumber G≤(colors g).card := Nat.sInf_le (s:={n : ℕ |
+      ∃ f : V → Option Bool,Rainbow G f ∧ (colors f).card=n}) ⟨g,hg,rfl⟩
+    have l := normalized_285 G hc
+    omega
+
+#print axioms alternating_layers_construct_rainbow
+#print axioms diameter_extremal_iff
 end PathRainbow

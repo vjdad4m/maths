@@ -63,7 +63,7 @@ private theorem full_cut_card [Fintype V] {k : ℕ} (U : Set (V ⊕ Fin k))
   have n := Nat.card_congr E
   simpa [Nat.card_sum] using n
 
-private theorem left_cut_card [Fintype V] (S : Set V) :
+theorem left_cut_card [Fintype V] (S : Set V) :
     Nat.card (D G S).verts + S.ncard=Fintype.card V := by
   rw [Subgraph.deleteVerts_verts,Subgraph.verts_top,←Set.compl_eq_univ_sdiff,Nat.card_coe_set_eq]
   have e := Set.ncard_add_ncard_compl S
@@ -137,6 +137,46 @@ theorem perfect_extension_scaled [Fintype V] (stronger : Bool) (even : Even (Fin
       change Nat.card (D (padded G k) (∅ : Set (V ⊕ Fin k))).verts = 2*a+1 at ha
       rw [hsize] at ha
       dsimp [k] at ha
+      omega
+    · exact C.trans ((Set.ncard_pos U.toFinite).mpr (Set.nonempty_iff_ne_empty.mpr emp))
+
+/-- An even padding budget dominating every Tutte deficiency yields a perfect extension. -/
+theorem perfect_extension_of [Fintype V] {k : ℕ}
+    (even : Even (Fintype.card V)) (evenPad : Even k)
+    (deficiency : ∀ S : Set V,(D G S).coe.oddComponents.ncard≤S.ncard+k) :
+    ∃ M : (padded G k).Subgraph,M.IsPerfectMatching := by
+  classical
+  obtain ⟨r,hr⟩ := even
+  apply tutte.mpr
+  intro U
+  rw [IsTutteViolator,not_lt]
+  by_cases all : ∀ i : Fin k,Sum.inr i∈U
+  · rw [←odd_iso (cutIso G U all),full_cut_card U all]
+    let S := coreCut U
+    change (D G S).coe.oddComponents.ncard≤S.ncard+k
+    exact deficiency S
+  · push Not at all
+    obtain ⟨i,hi⟩ := all
+    have pre := uncut_pad_preconnected G hi
+    have : Subsingleton (D (padded G k) U).coe.ConnectedComponent := pre.subsingleton_connectedComponent
+    have C : (D (padded G k) U).coe.oddComponents.ncard≤1 := by
+      rw [←Nat.card_coe_set_eq]
+      have h := Nat.card_le_card_of_injective
+        (fun _ : (D (padded G k) U).coe.oddComponents => ()) (fun a b _=>Subtype.ext (Subsingleton.elim a.val b.val))
+      simpa using h
+    by_cases emp : U=∅
+    · subst U
+      rw [Set.ncard_empty]
+      have hsize : Nat.card (D (padded G k) (∅ : Set (V ⊕ Fin k))).verts=Fintype.card V+k := by
+        simp [Fintype.card_sum]
+      change (D (padded G k) (∅ : Set (V ⊕ Fin k))).coe.oddComponents.ncard ≤ 0
+      change (D (padded G k) (∅ : Set (V ⊕ Fin k))).coe.oddComponents.ncard ≤ 1 at C
+      by_contra! h
+      have he : (D (padded G k) (∅ : Set (V ⊕ Fin k))).coe.oddComponents.ncard=1 := by omega
+      obtain ⟨a,ha⟩ := (odd_ncard_oddComponents _).mp (he ▸ (show Odd (1:ℕ) by decide))
+      change Nat.card (D (padded G k) (∅ : Set (V ⊕ Fin k))).verts = 2*a+1 at ha
+      rw [hsize] at ha
+      obtain ⟨j,hj⟩ := evenPad
       omega
     · exact C.trans ((Set.ncard_pos U.toFinite).mpr (Set.nonempty_iff_ne_empty.mpr emp))
 

@@ -205,6 +205,111 @@ theorem deficiency_scaled (stronger : Bool) (hG : ∀ x,G.degree x=3) (conn : G.
     change scale stronger*(Deleted G S).coe.oddComponents.ncard ≤ _
     cases stronger <;> simp [branchSize,scale] at split_size ⊢ <;> omega
 
+noncomputable def bridgeCount : ℕ := by
+  classical
+  exact (G.edgeFinset.filter G.IsBridge).card
+
+open scoped Sym2 in
+theorem deficiency_by_bridges (hG : ∀ x,G.degree x=3) (conn : G.Connected)
+    (S : Set V) :
+    3*(Deleted G S).coe.oddComponents.ncard ≤ 3*S.ncard+2*bridgeCount G := by
+  classical
+  let : Fintype (CC G S) := Fintype.ofFinite _
+  let OddC := (Deleted G S).coe.oddComponents.toFinset
+  let Light := OddC.filter (fun c=>crossing G (region G S c)=1)
+  let Heavy := OddC\Light
+  have odd_card : OddC.card=(Deleted G S).coe.oddComponents.ncard := (Set.ncard_eq_toFinset_card' _).symm
+  have split : Heavy.card + Light.card=OddC.card :=
+    card_sdiff_add_card_eq_card (filter_subset _ _)
+  have size : S.ncard + Nat.card (CC G S) ≤ 3*S.ncard+1 :=
+    component_count conn S (fun x _=>(hG x).le)
+  have odd_count : OddC.card ≤ Nat.card (CC G S) := by
+    rw [Nat.card_eq_fintype_card]
+    exact card_le_univ _
+  by_cases eS : S=∅
+  · subst S
+    have ev : Even (Fintype.card V) := by
+      have deg := G.sum_degrees_eq_twice_card_edges
+      have L : (∑ v : V,G.degree v)=3*Fintype.card V := by simp [hG,Nat.mul_comm]
+      rw [L] at deg
+      exact ⟨Fintype.card V/2,by omega⟩
+    have hcard : Nat.card (Deleted G (∅ : Set V)).verts=Fintype.card V := by
+      rw [Subgraph.deleteVerts_verts,Set.sdiff_empty,Subgraph.verts_top,Nat.card_coe_set_eq,
+        Set.ncard_univ,Nat.card_eq_fintype_card]
+    have hn : ¬ Odd (Deleted G (∅ : Set V)).coe.oddComponents.ncard := by
+      intro h
+      have q := (odd_ncard_oddComponents _).mp h
+      change Odd (Nat.card (Deleted G (∅ : Set V)).verts) at q
+      rw [hcard] at q
+      obtain ⟨a,ha⟩ := ev
+      obtain ⟨b,hb⟩ := q
+      omega
+    simp only [Set.ncard_empty,zero_add] at size
+    rw [Set.ncard_empty]
+    rw [odd_card] at odd_count
+    have H : (Deleted G (∅ : Set V)).coe.oddComponents.ncard=0 := by
+      by_contra h
+      have E : (Deleted G (∅ : Set V)).coe.oddComponents.ncard=1 := by omega
+      exact hn (E ▸ (show Odd (1:ℕ) by decide))
+    rw [H]; simp
+  · have sNonempty : S.Nonempty := Set.nonempty_iff_ne_empty.mpr eS
+    have odd (c : CC G S) (hc : c∈OddC) : Odd (region G S c).card := by
+      rw [region_card]
+      exact (Set.mem_toFinset (s:=(Deleted G S).coe.oddComponents)).mp hc
+    have proper (c : CC G S) : region G S c≠univ := by
+      obtain ⟨v,hv⟩ := sNonempty
+      exact fun h=>region_out G S c (h ▸ mem_univ v) hv
+    have pos (c : CC G S) : 0<crossing G (region G S c) :=
+      crossing_pos G conn (region_nonempty G S c) (proper c)
+    have hHeavy (c : CC G S) (hc : c∈Heavy) : 3≤crossing G (region G S c) := by
+      obtain ⟨o,l⟩ := mem_sdiff.mp hc
+      have n : crossing G (region G S c)≠1 := fun e=>l (mem_filter.mpr ⟨o,e⟩)
+      obtain ⟨q,hq⟩ := crossing_odd G hG (odd c o)
+      have p := pos c
+      omega
+    have bound_cross := global_cross G hG S
+    have split_cross : 3*Heavy.card + Light.card ≤ 3*S.ncard := by
+      have L : Light.card ≤ ∑ c∈Light,crossing G (region G S c) := by
+        simpa using (sum_le_sum (g:=fun c=>crossing G (region G S c))
+          (f:=fun _=>1) (fun c _=>pos c))
+      have H : 3*Heavy.card ≤ ∑ c∈Heavy,crossing G (region G S c) := by
+        simpa [Nat.mul_comm] using (sum_le_sum (f:=fun _=>3) hHeavy)
+      have T : (∑ c∈OddC,crossing G (region G S c)) ≤ ∑ c : CC G S,crossing G (region G S c) :=
+        sum_le_sum_of_subset (subset_univ _)
+      have P := sum_sdiff (f:=fun c=>crossing G (region G S c))
+        (show Light⊆OddC from filter_subset _ _)
+      change (∑ c∈Heavy,crossing G (region G S c)) + (∑ c∈Light,crossing G (region G S c)) =
+        ∑ c∈OddC,crossing G (region G S c) at P
+      omega
+    let B := G.edgeFinset.filter G.IsBridge
+    have pick (c : Light) :
+        ∃ a b : V,a∈region G S c.val ∧ b∈S ∧ G.Adj a b ∧ G.IsBridge s(a,b) := by
+      have one := (mem_filter.mp c.prop).2
+      obtain ⟨a,ha,b,hb,ab,bridge,uniq⟩ := single_crossing_is_bridge G one
+      have bs : b∈S := by
+        by_contra ng
+        exact hb (region_near G S c.val ha ng ab)
+      exact ⟨a,b,ha,bs,ab,bridge⟩
+    choose a b ea eb adj br using pick
+    let f (c : Light) : B :=
+      ⟨s(a c,b c),mem_filter.mpr ⟨G.mem_edgeFinset.mpr (adj c),br c⟩⟩
+    have inj : Function.Injective f := by
+      intro c d h
+      have e : s(a c,b c)=s(a d,b d) := congrArg Subtype.val h
+      rcases (Sym2.mk_eq_mk_iff (p:=(a c,b c)) (q:=(a d,b d))).mp e with P|P
+      · have A : a c=a d := congrArg Prod.fst P
+        apply Subtype.ext
+        by_contra ne
+        have D := region_disjoint G S ne
+        exact Finset.disjoint_left.mp D (ea c) (A.symm ▸ ea d)
+      · have A : a c=b d := congrArg Prod.fst P
+        exact False.elim (region_out G S c.val (ea c) (A.symm ▸ eb d))
+    have cl : Light.card≤bridgeCount G := by
+      have Q := Fintype.card_le_of_injective f inj
+      rw [Fintype.card_coe,Fintype.card_coe] at Q
+      exact Q
+    omega
+
 theorem deficiency (hG : ∀ x,G.degree x=3) (conn : G.Connected)
     (tri : ∀ x y z,G.Adj x y → G.Adj x z → ¬G.Adj y z)
     (S : Set V) :

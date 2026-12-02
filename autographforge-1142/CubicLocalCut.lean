@@ -85,6 +85,50 @@ theorem crossing_odd (hG : ∀ x,G.degree x=3) {s : Finset V}
   have H := crossing_parity G hG s
   exact ⟨crossing G s / 2,by omega⟩
 
+open scoped Sym2 in
+theorem single_crossing_is_bridge {s : Finset V} (h1 : crossing G s=1) :
+    ∃ a∈s, ∃ b∉s, G.Adj a b ∧ G.IsBridge s(a,b) ∧
+      ∀ x∈s,∀ y∉s,G.Adj x y → x=a ∧ y=b := by
+  classical
+  have exists_a : ∃ a∈s,0<(boundary G s a).card := by
+    by_contra! h
+    have Z : crossing G s=0 :=
+      sum_eq_zero fun x hx=>Nat.eq_zero_of_le_zero (h x hx)
+    omega
+  obtain ⟨a,ha,hp⟩ := exists_a
+  have B : (boundary G s a).card=1 := by
+    have u : (boundary G s a).card≤crossing G s :=
+      single_le_sum (f:=fun a=>(boundary G s a).card) (fun _ _=>Nat.zero_le _) ha
+    omega
+  obtain ⟨b,hb⟩ := card_eq_one.mp B
+  have spec : b∈boundary G s a := by rw [hb]; simp
+  have ab := (G.mem_neighborFinset a b).mp (mem_sdiff.mp spec).1
+  have bout := (mem_sdiff.mp spec).2
+  have unique (x : V) (xs : x∈s) (y : V) (ys : y∉s) (e : G.Adj x y) :
+      x=a ∧ y=b := by
+    have ym : y∈boundary G s x := mem_sdiff.mpr ⟨(G.mem_neighborFinset x y).mpr e,ys⟩
+    by_cases eq : x=a
+    · subst x
+      rw [hb,mem_singleton] at ym
+      exact ⟨rfl,ym⟩
+    · have xp : x∈s.erase a := mem_erase.mpr ⟨eq,xs⟩
+      have u : (boundary G s x).card≤∑ v∈s.erase a,(boundary G s v).card :=
+        single_le_sum (f:=fun x=>(boundary G s x).card) (fun _ _=>Nat.zero_le _) xp
+      have base := sum_erase_add (f:=fun x=>(boundary G s x).card) s ha
+      change _ + _ = crossing G s at base
+      have e := card_pos.mpr ⟨y,ym⟩
+      omega
+  refine ⟨a,ha,b,bout,ab,?_,unique⟩
+  rw [isBridge_iff]
+  intro reach
+  apply bout
+  apply closure_reachable (G:=G.deleteEdges {s(a,b)}) s _ reach.some ha
+  intro x xs y xy
+  by_contra ys
+  have M := SimpleGraph.deleteEdges_adj.mp xy
+  obtain ⟨rfl,rfl⟩ := unique x xs y ys M.1
+  exact M.2 (by simp)
+
 theorem seven_of_single_crossing (hG : ∀ x,G.degree x=3)
     (tri : ∀ x y z,G.Adj x y → G.Adj x z → ¬G.Adj y z)
     {s : Finset V} (ho : Odd s.card) (h1 : crossing G s=1) : 7≤s.card := by

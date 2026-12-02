@@ -187,6 +187,44 @@ theorem sharp_bound_if_no_seven
   simp at hcard
   exact ⟨E,hE,by omega⟩
 
+/-- The matching deficiency of a connected cubic graph is at most twice
+the number of bridges divided by three, rounded down before doubling. -/
+theorem matching_bound_by_bridges (degree : ∀ x,G.degree x=3) (conn : G.Connected) :
+    ∃ M : Family V, M⊆edges G ∧ Matching M ∧
+      Fintype.card V≤2*M.card+2*(CubicOddDeficiency.bridgeCount G/3) := by
+  have even : Even (Fintype.card V) := by
+    have H := G.sum_degrees_eq_twice_card_edges
+    have E : (∑ v : V,G.degree v)=3*Fintype.card V := by simp [degree,Nat.mul_comm]
+    rw [E] at H
+    exact ⟨Fintype.card V/2, by omega⟩
+  let k := 2*(CubicOddDeficiency.bridgeCount G/3)
+  have cut (S : Set V) : (D G S).coe.oddComponents.ncard≤S.ncard+k := by
+    have B := CubicOddDeficiency.deficiency_by_bridges G degree conn S
+    change 3*(D G S).coe.oddComponents.ncard ≤ 3*S.ncard+2*CubicOddDeficiency.bridgeCount G at B
+    have order := left_cut_card G S
+    obtain ⟨q,hq⟩ := even
+    have parity := odd_ncard_oddComponents ((D G S).coe)
+    by_cases h : Odd (D G S).coe.oddComponents.ncard
+    · obtain ⟨a,ha⟩ := h
+      obtain ⟨b,hb⟩ := parity.mp ⟨a,ha⟩
+      dsimp [k]
+      omega
+    · obtain ⟨a,ha⟩ := Nat.not_odd_iff_even.mp h
+      obtain ⟨b,hb⟩ := Nat.not_odd_iff_even.mp (fun t=>h (parity.mpr t))
+      dsimp [k]
+      omega
+  obtain ⟨P,hP⟩ := perfect_extension_of G even ⟨k/2,by dsimp [k]; omega⟩ cut
+  exact matching_from_pad G hP
+
+theorem cover_bound_by_bridges (degree : ∀ x,G.degree x=3) (conn : G.Connected) :
+    ∃ E : Family V, SharpCoverTranslation.EdgeCover G E ∧
+      E.card≤Fintype.card V/2+CubicOddDeficiency.bridgeCount G/3 := by
+  obtain ⟨M,hM,hm,hbound⟩ := matching_bound_by_bridges G degree conn
+  obtain ⟨E,hE,H⟩ := SharpCoverTranslation.cover_extend_matching G (incident G degree) hM hm
+  exact ⟨E,hE,by omega⟩
+
+#print axioms CubicSharpUniversal.cover_bound_by_bridges
+
 #print axioms CubicSharpUniversal.sharp_bound_if_no_seven
 #print axioms CubicSharpUniversal.sharp_bound_full_residue
 #print axioms CubicSharpUniversal.matching_bound

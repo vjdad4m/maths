@@ -65,3 +65,7 @@ The geometric exclusion is now proved in Lean. `PlanarTheorem.lean` applies the 
 For $8\le n<28$ use an ordinary prism. Otherwise write $n=30k+28+2j$ with $0\le j\le14$. Use the same support tree as the universal construction, now with $3k+2$ subdivided cube branches and one subdivided prism of order $9+2j$. The cover lower bound is $16k+15+j$, matching the planar upper bound.
 
 The nine `DrawnPrisms` modules certify 25 local diagrams by exact integer orientation checks. `GraftDrawing.lean` puts the branch diagrams into separate slots above or below the spine, proving no independent edges cross for an arbitrary number of branches. `PlanarPerturbation.lean` and `ProperDrawing.lean` turn this into a proper geometric drawing. For replay, build the existing all-orders and planar upper-bound files first, then the new geometry, drawing helpers and prism modules before checking `PlanarAllOrders.lean`.
+
+### Bound in terms of bridges
+
+A connected cubic graph with $b$ bridges has an edge cover of size at most $n/2+\lfloor b/3\rfloor$, without requiring planarity or triangle-freeness. The equivalent matching result is known from Chartrand, Kapoor, Lesniak and Schuster, *Near 1-factors in graphs* (1984); see [Theorem E and reference 2 in Chartrand et al.](https://doi.org/10.1017/S0004972700003737). Here the Lean proof assigns each odd one-edge component of a Tutte cut to a distinct bridge, bounds the deficiency by parity, and converts the resulting matching into an edge cover. `CubicSharpUniversal.cover_bound_by_bridges` uses only standard axioms.

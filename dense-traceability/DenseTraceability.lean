@@ -772,3 +772,165 @@ theorem traceable_of_at_most_two_n_minus_six_missing {V : Type*}
 
 end SparseOreComplement
 #print axioms SparseOreComplement.traceable_of_at_most_two_n_minus_six_missing
+
+namespace SparseOreComplement
+open SimpleGraph SimpleGraph.Walk Graffiti189Ore
+
+private theorem index_injective {V : Type*} {G : SimpleGraph V} {a b : V}
+    (p : G.Walk a b) (hp : p.IsPath) {i j : ℕ} (hi : i ≤ p.length) (hj : j ≤ p.length)
+    (e : p.getVert i = p.getVert j) : i = j := by
+  rw [getVert_eq_support_getElem _ hi, getVert_eq_support_getElem _ hj] at e
+  exact hp.support_nodup.getElem_inj_iff.mp e
+
+theorem two_leaves_same_neighbor_obstruct {V : Type*} [Fintype V] {G : SimpleGraph V}
+    (hn : 4 ≤ Fintype.card V) {x y u : V} (hne : x ≠ y)
+    (hx : ∀ z, G.Adj x z → z = u) (hy : ∀ z, G.Adj y z → z = u) :
+    ¬ Traceable G := by
+  classical
+  rintro ⟨a,b,p,hp,all⟩
+  have ll : p.length+1 = Fintype.card V := by
+    rw [← length_support,← List.toFinset_card_of_nodup hp.support_nodup]
+    rw [Finset.eq_univ_of_forall (fun v => List.mem_toFinset.mpr (all v)),Finset.card_univ]
+  have ix (v : V) : ∃ i ≤ p.length, p.getVert i = v := by
+    have mem := all v
+    obtain ⟨i,hi,he⟩ := List.getElem_of_mem mem
+    have hb : i ≤ p.length := by rw [length_support] at hi; omega
+    exact ⟨i,hb,(p.getVert_eq_support_getElem hb).trans he⟩
+  have ends (v : V) (leaf : ∀ z, G.Adj v z → z = u) {i : ℕ} (hi : i ≤ p.length)
+      (e : p.getVert i = v) : i = 0 ∨ i = p.length := by
+    by_contra! h
+    have lo := p.adj_getVert_succ (i := i-1) (by omega)
+    rw [show i-1+1=i by omega,e] at lo
+    have up := p.adj_getVert_succ (i := i) (by omega)
+    rw [e] at up
+    have t1 := leaf _ lo.symm
+    have t2 := leaf _ up
+    have he := index_injective p hp (i := i-1) (j := i+1) (by omega) (by omega) (t1.trans t2.symm)
+    omega
+  obtain ⟨i,hi,ei⟩ := ix x
+  obtain ⟨j,hj,ej⟩ := ix y
+  have ne : i ≠ j := by rintro rfl; exact hne (ei.symm.trans ej)
+  have both : (p.getVert 0 = x ∧ p.getVert p.length = y) ∨
+      (p.getVert 0 = y ∧ p.getVert p.length = x) := by
+    rcases ends x hx hi ei with il | ir <;> rcases ends y hy hj ej with jl | jr
+    · omega
+    · exact Or.inl ⟨il ▸ ei,jr ▸ ej⟩
+    · exact Or.inr ⟨jl ▸ ej,ir ▸ ei⟩
+    · omega
+  have low := p.adj_getVert_succ (i := 0) (by omega)
+  have high := p.adj_getVert_succ (i := p.length-1) (by omega)
+  rw [show p.length-1+1=p.length by omega] at high
+  have eq : p.getVert 1 = p.getVert (p.length-1) := by
+    rcases both with ⟨e0,el⟩ | ⟨e0,el⟩
+    · rw [e0] at low
+      rw [el] at high
+      exact (hx _ low).trans (hy _ high.symm).symm
+    · rw [e0] at low
+      rw [el] at high
+      exact (hy _ low).trans (hx _ high.symm).symm
+  have h := index_injective p hp (i := 1) (j := p.length-1) (by omega) (by omega) eq
+  omega
+
+def sharpGraph (k : ℕ) : SimpleGraph (Fin (k+4)) where
+  Adj x y := x ≠ y ∧ ((2 ≤ x.val ∧ 2 ≤ y.val) ∨ x.val = 2 ∨ y.val = 2)
+  symm := by constructor; intro x y h; tauto
+  loopless := by constructor; intro x h; exact h.1 rfl
+
+instance sharpGraphDecidable (k : ℕ) : DecidableRel (sharpGraph k).Adj := by
+  intro a b
+  unfold sharpGraph
+  infer_instance
+
+private def L (k : ℕ) : Fin (k+4) := ⟨0,by omega⟩
+private def R (k : ℕ) : Fin (k+4) := ⟨1,by omega⟩
+private def U (k : ℕ) : Fin (k+4) := ⟨2,by omega⟩
+
+theorem sharpGraph_not_traceable (k : ℕ) : ¬ Traceable (sharpGraph k) := by
+  apply two_leaves_same_neighbor_obstruct (x := L k) (y := R k) (u := U k)
+  · simp
+  · intro h
+    have e := congrArg Fin.val h
+    simp [L,R] at e
+  · intro z hz
+    apply Fin.ext
+    change z.val = 2
+    change L k ≠ z ∧ ((2≤(0:ℕ) ∧ 2≤z.val) ∨ (0:ℕ)=2 ∨ z.val=2) at hz
+    omega
+  · intro z hz
+    apply Fin.ext
+    change z.val = 2
+    change R k ≠ z ∧ ((2≤(1:ℕ) ∧ 2≤z.val) ∨ (1:ℕ)=2 ∨ z.val=2) at hz
+    omega
+
+theorem sharpGraph_connected (k : ℕ) : (sharpGraph k).Connected := by
+  refine { preconnected := ?_, nonempty := ⟨U k⟩ }
+  intro a b
+  have reach (x : Fin (k+4)) : (sharpGraph k).Reachable x (U k) := by
+    by_cases h : x=U k
+    · rw [h]
+    · exact ⟨.cons (show (sharpGraph k).Adj x (U k) from ⟨h,Or.inr (Or.inr rfl)⟩) .nil⟩
+  exact (reach a).trans (reach b).symm
+
+private theorem sharp_compl_adj (k : ℕ) (x y : Fin (k+4)) :
+    (sharpGraph k)ᶜ.Adj x y ↔
+      x ≠ y ∧ x ≠ U k ∧ y ≠ U k ∧ (x = L k ∨ x = R k ∨ y = L k ∨ y = R k) := by
+  rw [SimpleGraph.compl_adj]
+  change x ≠ y ∧ ¬(x ≠ y ∧ ((2 ≤ x.val ∧ 2 ≤ y.val) ∨ x.val = 2 ∨ y.val = 2)) ↔ _
+  have neq_iff (a b : Fin (k+4)) : a ≠ b ↔ a.val ≠ b.val := not_congr Fin.ext_iff
+  simp only [neq_iff,Fin.ext_iff]
+  change x.val ≠ y.val ∧ ¬(x.val ≠ y.val ∧ ((2 ≤ x.val ∧ 2 ≤ y.val) ∨ x.val = 2 ∨ y.val = 2)) ↔
+    x.val ≠ y.val ∧ x.val ≠ 2 ∧ y.val ≠ 2 ∧ (x.val = 0 ∨ x.val = 1 ∨ y.val = 0 ∨ y.val = 1)
+  omega
+
+theorem sharpGraph_missing_edges (k : ℕ) :
+    (sharpGraph k)ᶜ.edgeFinset.card + 5 = 2*(k+4) := by
+  classical
+  let H := (sharpGraph k)ᶜ
+  let l := L k
+  let r := R k
+  let u := U k
+  have lr : l ≠ r := by
+    intro h
+    exact (by decide : (0:ℕ) ≠ 1) (congrArg Fin.val h)
+  have lu : l ≠ u := by
+    intro h
+    exact (by decide : (0:ℕ) ≠ 2) (congrArg Fin.val h)
+  have ru : r ≠ u := by
+    intro h
+    exact (by decide : (1:ℕ) ≠ 2) (congrArg Fin.val h)
+  have d (v : Fin (k+4)) (hv : v = l ∨ v = r) (hvu : v ≠ u) : H.degree v = k+2 := by
+    have e : H.neighborFinset v = (Finset.univ.erase u).erase v := by
+      ext w
+      rw [H.mem_neighborFinset, sharp_compl_adj]
+      simp only [Finset.mem_erase,Finset.mem_univ ]
+      rcases hv with rfl | rfl <;> tauto
+    rw [← H.card_neighborFinset_eq_degree, e, Finset.card_erase_of_mem, Finset.card_erase_of_mem]
+    · simp
+    · simp
+    · simp [hvu]
+  have un : H.edgeFinset = H.incidenceFinset l ∪ H.incidenceFinset r := by
+    ext z
+    induction z using Sym2.ind with
+    | h a b =>
+      rw [Finset.mem_union, H.mem_incidenceFinset, H.mem_incidenceFinset, H.mem_edgeFinset]
+      change H.Adj a b ↔ _
+      rw [H.mk'_mem_incidenceSet_iff, H.mk'_mem_incidenceSet_iff, sharp_compl_adj]
+      tauto
+  have i : H.incidenceFinset l ∩ H.incidenceFinset r = {s(l,r)} := by
+    refine Finset.Subset.antisymm (incidence_pair H l r lr) ?_
+    intro z hz
+    obtain rfl := Finset.mem_singleton.mp hz
+    rw [Finset.mem_inter,H.mem_incidenceFinset,H.mem_incidenceFinset,
+      H.mk'_mem_incidenceSet_iff,H.mk'_mem_incidenceSet_iff,sharp_compl_adj]
+    exact ⟨⟨⟨lr,lu,ru,Or.inl rfl⟩,Or.inl rfl⟩,
+      ⟨⟨lr,lu,ru,Or.inl rfl⟩,Or.inr rfl⟩⟩
+  have e := Finset.card_union_add_card_inter (H.incidenceFinset l) (H.incidenceFinset r)
+  rw [← un,i,Finset.card_singleton,H.card_incidenceFinset_eq_degree,H.card_incidenceFinset_eq_degree,
+    d l (Or.inl rfl) lu,d r (Or.inr rfl) ru] at e
+  change H.edgeFinset.card+5=2*(k+4)
+  omega
+
+end SparseOreComplement
+#print axioms SparseOreComplement.sharpGraph_not_traceable
+#print axioms SparseOreComplement.sharpGraph_connected
+#print axioms SparseOreComplement.sharpGraph_missing_edges

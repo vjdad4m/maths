@@ -183,6 +183,38 @@ theorem normalized1839_counter : (G 8).Connected ∧ CographDistances.Cograph (G
   rw [sp,av]
   norm_num
 
+theorem threshold (m : ℕ) (p : 0<m) :
+    averageDegree m < (splitNum m : ℚ) ↔ 5≤m := by
+  rw [split_exact m p,averageDegree,degree_sum p,order m p]
+  rw [div_lt_iff₀ (by positivity : (0:ℚ)<(3*m+1:ℕ))]
+  have h : 2≤2*m*m+12*m := by omega
+  push_cast [Nat.cast_sub h]
+  constructor
+  · intro bad
+    by_contra! e
+    have bounds : (1:ℚ)≤m ∧ (m:ℚ)≤4 := by
+      exact ⟨by exact_mod_cast (show 1≤m by omega),by exact_mod_cast (show m≤4 by omega)⟩
+    have fact := mul_nonpos_of_nonneg_of_nonpos (show (0:ℚ)≤m-1 by linarith)
+      (show (m:ℚ)-4≤0 by linarith)
+    nlinarith
+  · intro e
+    have cap : (5:ℚ)≤m := by exact_mod_cast e
+    have fact := mul_pos (show (0:ℚ)<m-1 by linarith) (show (0:ℚ)<m-4 by linarith)
+    nlinarith
+
+theorem nineteen_vertex_counter : (G 6).Connected ∧ CographDistances.Cograph (G 6) ∧
+    (∀ v,Even ((G 6).degree v)) ∧ splitNum 6=8 ∧ averageDegree 6=142/19 ∧
+    ¬(splitNum 6 : ℚ)≤averageDegree 6 := by
+  have sp := split_exact 6 (by decide)
+  have av : averageDegree 6=142/19 := by
+    rw [averageDegree,degree_sum (by decide),order 6 (by decide)]
+    norm_num
+  exact ⟨connected 6,cograph 6,eulerian (by decide) (by decide),sp,av,
+    not_le.mpr ((threshold 6 (by decide)).mpr (by decide))⟩
+
+#print axioms threshold
+#print axioms nineteen_vertex_counter
+
 theorem average_cap (m : ℕ) (p : 0<m) : averageDegree m≤(2*(m:ℚ)+12)/3 := by
   rw [averageDegree,degree_sum p,order m p]
   apply (div_le_iff₀ (by positivity : (0:ℚ)<(3*m+1:ℕ))).mpr

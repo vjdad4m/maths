@@ -9,3 +9,7 @@ The splitting number is exactly m+2. Deleting the two clique vertices and one bi
 The ratio of the splitting number to average degree tends to 3/2. Lean verifies that no smaller rational coefficient works, even with an arbitrary fixed additive allowance.
 
 [Graph, degrees and cograph certificate](CographSplitJoin.lean) · [Exact splitting and no smaller affine slope](CographSplitExact.lean) · [Sources](sources.md)
+
+## Exact threshold in the family
+
+For any positive m, the splitting number exceeds the average degree exactly when m≥5: after multiplying by the positive graph order, the difference is (m−1)(m−4). The first Eulerian member in the family that refutes the bound is therefore m=6, with 19 vertices, splitting number 8 and average degree 142/19.

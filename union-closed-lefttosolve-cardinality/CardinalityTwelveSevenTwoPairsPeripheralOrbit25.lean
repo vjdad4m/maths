@@ -1,0 +1,12 @@
+import CardinalityTwelveSevenTwoPairsPeripheralOrbit25Part0
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 55000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 3500000
+
+theorem cardinalityTwelveSevenTwoPairsPeripheralOrbitOK25 : ∀ b∈cardinalityTwelveSevenTwoPairsPeripheralWires25, orbitChoiceValid cardinalityTwelveSevenTwoPairsPeripheralShape cardinalityTwelveSevenTwoPairsPeripheralFix25 2072 b := by
+  exact cardinalityTwelveSevenTwoPairsPeripheralOrbitOK25Part0
+
+end UnionClosedBoundary.FiniteMask

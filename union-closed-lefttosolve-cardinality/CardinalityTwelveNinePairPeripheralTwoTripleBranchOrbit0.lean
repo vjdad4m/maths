@@ -1,0 +1,24 @@
+import CardinalityTwelveNinePairPeripheralTwoTripleBranchOrbit0Part0
+import CardinalityTwelveNinePairPeripheralTwoTripleBranchOrbit0Part1
+import CardinalityTwelveNinePairPeripheralTwoTripleBranchOrbit0Part2
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 55000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 3500000
+
+theorem cardinalityTwelveNinePairPeripheralTwoTripleBranchOrbitOK0 : ∀ b∈cardinalityTwelveNinePairPeripheralTwoTripleBranchWires0, orbitChoiceValid cardinalityTwelveNinePairPeripheralTwoTripleBranchShape cardinalityTwelveNinePairPeripheralTwoTripleBranchFix0 42 b := by
+  intro b h
+  change b ∈ (cardinalityTwelveNinePairPeripheralTwoTripleBranchWires0_0 ++ cardinalityTwelveNinePairPeripheralTwoTripleBranchWires0_1 ++ cardinalityTwelveNinePairPeripheralTwoTripleBranchWires0_2) at h
+  apply (List.mem_append.mp h).elim
+  rotate_left
+  · exact cardinalityTwelveNinePairPeripheralTwoTripleBranchOrbitOK0Part2 b
+  intro h
+  apply (List.mem_append.mp h).elim
+  rotate_left
+  · exact cardinalityTwelveNinePairPeripheralTwoTripleBranchOrbitOK0Part1 b
+  intro h
+  exact cardinalityTwelveNinePairPeripheralTwoTripleBranchOrbitOK0Part0 b h
+
+end UnionClosedBoundary.FiniteMask

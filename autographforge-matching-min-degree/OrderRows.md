@@ -28,3 +28,12 @@ entries ([5255–5277](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8a
   triameter \(4t\); every \(t\ge4\) violates the proposed implication.
 
 The Lean builds use only standard axioms.
+
+**5261:** Every triangle-free graph on \(n\) vertices satisfies
+\(3\chi\le n+4\). For \(n\ge6\), a vertex with at least three
+neighbors gives an independent triple. Otherwise a vertex has at least
+three non-neighbors, two of which are not adjacent, giving an
+independent triple together with the vertex. Remove that triple and
+induct; the four-vertex base case is checked by enumerating the 64
+possible adjacency masks. A five-vertex graph needs at most one more
+color than an induced four-vertex subgraph.

@@ -550,3 +550,12 @@ final target to `DagSevenForcedAll`. This is an independently
 kernel-checked replay of the known order-seven result in
 [McKay's catalogue](https://users.cecs.anu.edu.au/~bdm/data/digraphs.html),
 not a claim about arbitrary orders.
+
+## Order eight: literature boundary
+
+[McKay’s exhaustive order-eight computation](DagEightPriorWork.md) already
+implies the full order-eight DAG result. Our [dense Lean theorem](DagEightFour.md)
+and [sparse Lean theorem](DagSparseArcReconstruct.md) are independent formal
+verification of their stated cases, not new mathematical settlements of
+those finite orders. The full order-eight theorem has not yet been replayed
+in Lean here.

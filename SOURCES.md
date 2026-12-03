@@ -46,3 +46,7 @@ A release's “proposed,” “survivor,” or “open” label is not evidence 
 ## Algebraic combinatorics and finite set families
 
 - [Veronica Phan’s weighted union-closed conjecture](https://mathoverflow.net/questions/514705/further-algebraic-strengthening-of-frankls-union-closed-sets-conjecture). The [Lean boundary proof](union-closed-boundary/) covers degrees n−2 and n−1 and tests the limits of coefficientwise arguments with a cycle construction. The general conjecture is not settled here.
+
+## Directed graph reconstruction
+
+- The unrestricted question is [MathOverflow 105613](https://mathoverflow.net/questions/105613). The full-deck finite-order baseline is Brendan D. McKay, [*Reconstruction of small graphs and digraphs*, §4](https://ajc.maths.uq.edu.au/pdf/83/ajc_v83_p448.pdf#page=5), Australas. J. Combin. 83(3), 448–457 (2022). His exhaustive classification at order eight lists only the [ten digraphs in the exception file](https://users.cecs.anu.edu.au/~bdm/data/nonrecon8.d6). Every listed exception contains a directed triangle (see the [order-eight audit](dag-reconstruction/DagEightPriorWork.md)), so none is a DAG. The finite-order work here is independent Lean verification, not a new order-eight mathematical result.

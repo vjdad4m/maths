@@ -1,0 +1,71 @@
+import LapSecondEndpointClassification
+import LapEndpointComponentClassification
+import LapComponentRoots
+
+open SimpleGraph Matrix Polynomial
+namespace LapComplement
+set_option linter.unusedSimpArgs false
+set_option linter.unusedSectionVars false
+set_option linter.style.haveILetI false
+variable {V : Type*} [Fintype V] [DecidableEq V]
+variable (G : SimpleGraph V) [DecidableRel G.Adj]
+
+def IsLongForkEndpointComponent (C : G.ConnectedComponent) : Prop :=
+  Nonempty (longFork ≃g C.toSimpleGraph) ∨ Nonempty (pairedLongFork ≃g C.toSimpleGraph)
+
+theorem is_second_endpoint_component_iff (C : G.ConnectedComponent) :
+    IsGreatest {a : ℝ | (componentLapCharpoly G C).IsRoot a} longForkEndpoint ↔
+      IsLongForkEndpointComponent G C := by
+  classical
+  letI : Fintype C.supp := Fintype.ofFinite _
+  letI : DecidableRel C.toSimpleGraph.Adj := Classical.decRel _
+  exact connected_lap_second_endpoint_iff C.toSimpleGraph C.connected_toSimpleGraph
+
+theorem component_second_endpoint_or_low (C : G.ConnectedComponent)
+    (bound : ∀ a : ℝ,(componentLapCharpoly G C).IsRoot a → a≤longForkEndpoint) :
+    IsLongForkEndpointComponent G C ∨ (∀ a : ℝ,(componentLapCharpoly G C).IsRoot a → a≤forkEndpoint) := by
+  classical
+  by_cases low : ∀ a : ℝ,(componentLapCharpoly G C).IsRoot a → a≤forkEndpoint
+  · exact Or.inr low
+  · push Not at low
+    obtain ⟨a,r,gt⟩ := low
+    have nz : componentLapCharpoly G C≠0 := by
+      letI : Fintype C.supp := Fintype.ofFinite _
+      letI : DecidableRel C.toSimpleGraph.Adj := Classical.decRel _
+      exact (Matrix.charpoly_monic (C.toSimpleGraph.lapMatrix ℝ)).ne_zero
+    obtain ⟨b,hb⟩ := polynomial_has_greatest_root _ nz a r
+    have greater : forkEndpoint<b := gt.trans_le (hb.2 r)
+    letI : Fintype C.supp := Fintype.ofFinite _
+    letI : DecidableRel C.toSimpleGraph.Adj := Classical.decRel _
+    have lb : longForkEndpoint≤b :=
+      connected_lap_second_sharp_gap C.toSimpleGraph C.connected_toSimpleGraph hb greater
+    have eq : b=longForkEndpoint := (bound b hb.1).antisymm lb
+    exact Or.inl ((is_second_endpoint_component_iff G C).mp (eq ▸ hb))
+
+/-- The sharp upper endpoint occurs iff at least one component is a
+fork extremizer, and each other component is such an extremizer or has
+every Laplacian root at most the first endpoint. -/
+theorem lap_second_endpoint_components_iff :
+    IsGreatest {a : ℝ | (G.lapMatrix ℝ).charpoly.IsRoot a} longForkEndpoint ↔
+      (∃ C : G.ConnectedComponent, IsLongForkEndpointComponent G C) ∧
+        ∀ C : G.ConnectedComponent, IsLongForkEndpointComponent G C ∨
+          ∀ a : ℝ,(componentLapCharpoly G C).IsRoot a → a≤forkEndpoint := by
+  have gt : forkEndpoint<longForkEndpoint := long_fork_attains_second_gap.1
+  constructor
+  · intro mx
+    have bound (C : G.ConnectedComponent) (a : ℝ) (r : (componentLapCharpoly G C).IsRoot a) :
+        a≤longForkEndpoint :=
+      mx.2 ((componentLapCharpoly_root_iff G).mpr ⟨C,r⟩)
+    obtain ⟨C,r⟩ := host_root_is_component_root G mx.1
+    refine ⟨⟨C,(is_second_endpoint_component_iff G C).mp ⟨r,fun a q=>bound C a q⟩⟩,
+      fun C=>component_second_endpoint_or_low G C (bound C)⟩
+  · rintro ⟨⟨C,hit⟩,all⟩
+    refine ⟨(componentLapCharpoly_root_iff G).mpr ⟨C,((is_second_endpoint_component_iff G C).mpr hit).1⟩,
+      fun a r=>?_⟩
+    obtain ⟨D,s⟩ := host_root_is_component_root G (show (G.lapMatrix ℝ).charpoly.IsRoot a from r)
+    rcases all D with hit|low
+    · exact ((is_second_endpoint_component_iff G D).mpr hit).2 s
+    · exact (low a s).trans gt.le
+
+#print axioms lap_second_endpoint_components_iff
+end LapComplement

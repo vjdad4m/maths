@@ -23,3 +23,11 @@ distances in the full ambient graph, so extra edges are allowed.
 [TriameterExternalMatching.lean](TriameterExternalMatching.lean) and
 [TriameterCliqueArms.lean](TriameterCliqueArms.lean) verify the two
 statements using only the standard kernel axioms.
+
+[MinimalSteinerArms.lean](MinimalSteinerArms.lean) proves that a
+shortest total-length system of three such connecting paths exists for
+any triple in a connected graph. [SteinerArmShortcut.lean](SteinerArmShortcut.lean)
+proves that an edge cannot skip vertices along an arm in a minimum
+system: replacing the skipped interval preserves the path endpoints
+and arm disjointness. Restricting edges between different arms is a
+separate step.

@@ -512,3 +512,10 @@ run `python3 "$repo/dag-seven-forced-prefix.py" "$work/lean" 20`, and target
 `DagSevenForcedPrefix20`. Its final theorem `DagSeven.Prefix20.iso` uses only
 the standard axioms. The full order-seven reconstruction theorem requires
 the separate 8,192-block replay.
+
+The checked contiguous slice now extends through all `0 ≤ mask < 1,572,864`,
+exactly three quarters of the mask space. In the same recipe, use
+`--end 6144`, run `python3 "$repo/dag-seven-forced-prefix.py" "$work/lean" 24`,
+and target `DagSevenForcedPrefix24`. The final `DagSeven.Prefix24.iso`
+theorem uses only the standard axioms. The remaining blocks and the final
+full reconstruction theorem are separate.

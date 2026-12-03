@@ -21,3 +21,5 @@ For any finite simple graph on `N` vertices, `L(G)+L(Gᶜ)=NI−J` where `J` is 
 `LapOrderConverse.lean` also proves necessity: if the order is a Laplacian eigenvalue, an associated nonzero vector is zero-sum and is killed by the complement Laplacian. If the complement were connected, that vector would be constant, hence zero. Consequently, for a nonempty graph the order is attained exactly when the complement is disconnected (equivalently, the original graph has a complete cross join).
 
 [The standalone equivalence theorem](LapOrderEquality.lean) assembles both directions for every nonempty graph using a reachable-set cut in the complement. It includes the one-vertex case.
+
+[Dimension of the order eigenspace](LapOrderMultiplicity.lean): its vectors are exactly the zero-sum vectors in the complement Laplacian kernel. The dimension is one less than the number of complement components, by rank-nullity for the sum functional on that kernel.

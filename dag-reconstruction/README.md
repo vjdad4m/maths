@@ -352,3 +352,15 @@ For an oriented digraph, deleting another vertex either leaves a surviving verte
 If no vertex is adjacent to every other vertex, all full-degree pairs with coordinate sum at least n are absent. This condition is recognizable from the undirected shadow deck. Starting at that zero boundary, the three-term recurrence uniquely recovers every joint degree count. The theorem applies to acyclic digraphs on at least five vertices under the same no-universal-adjacency hypothesis. It recovers the profile, not necessarily the full digraph.
 
 [Deletion transform and recurrence](DagJointDegree.lean) · [Joint-profile reconstruction](DagJointDegreeRecover.lean)
+
+## Balanced oriented digraphs
+
+An oriented digraph has no loops or pairs of opposite arcs. It is balanced if every vertex has equal indegree and outdegree.
+
+The proof first shows that balance is recognizable from the deck, even when a vertex is adjacent to every other vertex. Sum the squared difference of outdegree and indegree over each card. The result equals the sum of full squared differences multiplied by n−2, plus the sum of full incident degrees, where n is the order of a card. The latter sum is determined by the deck, so the full sum of squares is determined too.
+
+Once both graphs are known to be balanced and oriented, use any matched card. A surviving vertex has card imbalance +1 if the deleted vertex pointed to it, −1 if it pointed to the deleted vertex, and zero if they were nonadjacent. The card isomorphism therefore extends uniquely to the deleted vertex.
+
+**Theorem:** every balanced oriented digraph on at least five vertices is reconstructible from its complete vertex-deletion deck, even against an arbitrary comparison digraph. Acyclicity and even degrees are not required.
+
+[Recognition and reconstruction](DagBalanced.lean)

@@ -48,6 +48,13 @@ exact_deck_pairs 0 hash_pairs_checked 0 checksum a6c9c5730935f825
 
 ## Lean scope
 
+`DagTopologicalSwaps.lean` checks the canonicalization principle at
+arbitrary order: two forward digraphs are isomorphic exactly when
+linked by adjacent swaps that cross no arc. The proof sorts an
+isomorphism by swapping adjacent descents and exhibiting a strictly
+decreasing weighted rank. This verifies the structural reason for
+canonicalizing, not the C++ implementation or its full enumeration.
+
 `DagEightCatalogue.lean` checks that all ten graphs in [the published
 order-eight nonreconstructible catalogue](https://users.cecs.anu.edu.au/~bdm/data/nonrecon8.d6)
 have explicit directed cycles. It also checks the implication from

@@ -1,0 +1,7 @@
+# Spectra and single-color rainbow domination of cograph trees
+
+Every nontrivial tree with no induced four-vertex path is a star. In Lean, `StarCographIso.lean` proves this by exhibiting the first four vertices of a longest geodesic if the diameter is at least three. Otherwise a midpoint has eccentricity at most one, and acyclicity rules out edges between leaves.
+
+For a star on `m+2` vertices, `StarCoordinates.lean` decomposes real vertex functions into the center value, the mean of the leaf values, and the zero-sum leaf deviations. `StarAdjCharpoly.lean` uses the decomposition to prove that the adjacency characteristic polynomial is `(X² − (m+1)) X^m`. In particular, the multiplicity of zero is `m`. `StarAdjacencyRows.lean` transfers the result to all nontrivial cograph trees and checks AutoGraphForge physical line **1432** of the catalogue at revision `4d1a8afc99447cacd2328cca20e47b6493e8dbc5`.
+
+`StarSingleRainbow.lean` uses the [GraphCalc single-color-per-vertex convention](https://graphcalc.readthedocs.io/en/stable/api/graphs/invariants/domination.html). For `k≥2`, every leaf must be colored. The center can be left uncolored exactly when there are at least `k` leaves, since those leaves can then furnish all `k` colors. The minimum weight is therefore `n−1` for `2≤k<n` and `n` for `k≥n`.

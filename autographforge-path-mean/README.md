@@ -57,3 +57,7 @@ Finally, domination, independent domination, and the Slater degree-sequence boun
 ## Burning versus total domination
 
 The [bound in line 1990](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1990) is false: the 74-vertex path is a subcubic counterexample. Combining the exact path burning and total-domination formulas, Lean proves that the proposed bound holds on nontrivial paths exactly for n≤73 or 82≤n≤84. [Proof and witness](PathBurningTotal.lean).
+
+## Two-rainbow domination on paths
+
+`PathTwoRainbow.lean` checks the exact formula `floor(n/2)+1` on every nonempty path, using GraphCalc's convention of at most one color per vertex. An uncolored vertex must be interior and have two differently colored neighbors; the uncolored vertices are therefore independent. Alternating the two colors on the occupied positions attains the bound. Claw-free trees are paths, so the file proves the equalities in physical catalogue lines 1567, 1586 (equivalently 1567), and 1587 for nontrivial claw-free trees.

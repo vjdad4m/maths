@@ -31,3 +31,5 @@ For any finite simple graph on `N` vertices, `L(G)+L(Gᶜ)=NI−J` where `J` is 
 [Degree from the Laplacian spectrum](LapLargestRoot.lean): at a vertex of positive degree d, some Laplacian root is at least d+1. If all roots are below 4 then maximum degree is at most 2. Thus [physical row 5029](LapDegreeThreshold.lean) and [physical row 5025](LapDegreeThresholdClique.lean) hold at AutoGraphForge revision 4d1a8afc99447cacd2328cca20e47b6493e8dbc5.
 
 [Exact strict threshold at 4](LapFourStructure.lean): all Laplacian roots are strictly below 4 exactly when all degrees are at most two and there is no nonempty bipartite union of components with ambient degree two at every vertex. The proof writes the energy gap as squared sums on edges plus degree-defect terms and characterizes every eigenvector at the endpoint.
+
+[Connected and tree cases](TreeLapThresholdPath.lean): among finite trees every Laplacian eigenvalue is below four exactly for paths, including a one-vertex path. The endpoint condition for a connected graph is exactly degree two everywhere and bipartiteness, provided degrees are at most two.

@@ -17,3 +17,17 @@ For every finite connected graph, the triameter is at most **4α−1**. In fact 
 For each of three vertices, select one vertex at every even distance up to a chosen radius. The selected sets are independent and have no cross edges if the radii leave a gap of at least two between centers. With even perimeter, set each radius to one less than its integer tripod length. If all three lengths are even, the layer count needs one more vertex. The three radius balls have no edges joining them, so connectedness gives a vertex outside their union that avoids every selected vertex. A zero arm reduces to the two-vertex geodesic bound. For odd perimeter, retain one even floored arm as a radius, if possible, and decrease the other two; when two arms floor to zero, use the farthest pair instead.
 
 [Radial independent sets](IndependentRadialPacking.lean) · [Universal theorem and parity refinement](UniversalTriameterIndep.lean)
+
+## Coefficient four is necessary even for cubic graphs
+
+The 40-vertex counterexample extends to an infinite family. For each m≥0, use three arms with m pairs of diamonds on each arm, followed by the same five-vertex cap. Lean verifies connectedness, cubicity and the exact values:
+
+| Invariant | Value |
+|---|---:|
+| Order | 24m+16 |
+| Independence number | 9m+7 |
+| Triameter | 36m+18 |
+
+Each new two-diamond tile adds six to an arm's length and three to its independence contribution. The triameter is exactly 4α−10, so no coefficient smaller than four works with any fixed additive allowance, even restricted to connected cubic graphs. The rational-coefficient statement is checked in Lean.
+
+[Arm construction](ParametricDiamondArms.lean) · [Cubic family and optimal coefficient](ParametricCubicTriameter.lean) · [Exact independence and order](ParametricCubicExact.lean) · [Exact triameter](ParametricCubicMetric.lean)

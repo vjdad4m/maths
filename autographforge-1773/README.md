@@ -7,3 +7,9 @@ The graph is a 13-rung ladder with a diamond at each end. In each diamond, the t
 Without the connectedness requirement, four seeds suffice. Three seeds start propagation at the left cap and one right-cap twin breaks the symmetry at the far end. Adding the other right twin gives a total zero forcing set of size five. Selecting one twin at each end instead initially observes both entire caps, giving a power domination set of size two. Lean verifies the forcing order and the straight-line planar drawing.
 
 [Graph](CappedLadderGraph.lean) · [Forcing bounds and exact connected number](CappedLadderForcing.lean) · [Planar certificate](CappedLadderPlanar.lean) · [Sources](sources.md)
+
+## All four invariants are exact
+
+The small upper bounds are also attained: ordinary zero forcing 4, total zero forcing 5, power domination 2, and connected zero forcing 17. For ordinary forcing, a first force requires three initially colored vertices in one closed neighborhood, but every forcing seed set already meets both far-apart end-twin pairs. For total forcing, each end twin needs a colored neighbor in its own cap. A first force would require a local three-vertex group and a separate two-vertex group at the other end. For power domination, a single closed neighborhood cannot meet both end-twin pairs.
+
+[Exact lower bounds for the small invariants](CappedLadderSmallExact.lean)

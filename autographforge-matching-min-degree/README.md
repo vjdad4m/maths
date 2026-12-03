@@ -79,3 +79,13 @@ on the connected domain and
 [row 5087](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5087)
 for trees. The checked triameter is the maximum over distinct triples,
 with value zero if none exists.
+
+The unrestricted finite-distance version of row 5086 also holds.
+In a disconnected bipartite graph, a triple not entirely in one component
+contributes at most one nonzero distance. If that distance is at least two,
+a neighbor on a walk between the two endpoints gives a distinct triple
+whose score is at least twice as large. Consequently an odd triameter is
+necessarily one. A triple attaining one contains an adjacent pair, which
+forces matching number at least one, so triameter cannot be twice the
+matching number plus one. `TriameterComponents.lean` checks the argument
+with Mathlib's convention that distance across components is zero.

@@ -8,7 +8,7 @@ set_option linter.unusedSimpArgs false
 
 variable {V : Type*} (G : SimpleGraph V)
 
-private theorem walk_parity (c : V→Fin 2) (color : ∀ {i j},G.Adj i j → c i≠c j)
+theorem walk_parity (c : V→Fin 2) (color : ∀ {i j},G.Adj i j → c i≠c j)
     {i j : V} (p : G.Walk i j) : ((c i).val+p.length)%2=(c j).val := by
   induction p with
   | nil =>

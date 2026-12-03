@@ -13,3 +13,9 @@ Without the connectedness requirement, four seeds suffice. Three seeds start pro
 The small upper bounds are also attained: ordinary zero forcing 4, total zero forcing 5, power domination 2, and connected zero forcing 17. For ordinary forcing, a first force requires three initially colored vertices in one closed neighborhood, but every forcing seed set already meets both far-apart end-twin pairs. For total forcing, each end twin needs a colored neighbor in its own cap. A first force would require a local three-vertex group and a separate two-vertex group at the other end. For power domination, a single closed neighborhood cannot meet both end-twin pairs.
 
 [Exact lower bounds for the small invariants](CappedLadderSmallExact.lean)
+
+## An infinite separation
+
+For any positive number n of rungs, the two capped rails form a connected cubic graph of order 2n+8. One seed in each end-twin pair is necessary, and the level function forces a connected seed set to use at least n+4 vertices. One complete rail is a connected forcing set of that size. In contrast, the ordinary, total and power upper bounds stay at 4, 5 and 2 for every n. Consequently connected zero forcing is unbounded even when all three of those parameters are simultaneously bounded.
+
+[The uniformly cubic graph](ParametricLadderGraph.lean) · [Uniform forcing sequences](ParametricLadderForcing.lean) · [Exact connected number and unbounded separation](ParametricLadderConnected.lean)

@@ -312,3 +312,13 @@ The original outdegree profile is already reconstructible, so the known emitter 
 [Receiver signature theorem](DagDegreeSignatures.lean) · [Reconstruction and reversal](DagDistinctDegreeReconstruction.lean)
 
 The same deck infrastructure now also checks [directed Kelly counting](DagMotifDeck.lean): for any fixed directed motif on fewer vertices than the graph, the number of injective, not necessarily induced, embeddings is reconstructible. Every occurrence is counted once for each deletion outside its image.
+
+## Arbitrary degree-one emitters and the complete three-emitter case
+
+The distinct-degree criterion needs distinctness only among emitters with outdegree at least two. Match receivers with equal incoming degree signatures. Their first coordinates count the degree-one emitters attached to each receiver, and those emitters can be matched independently within each receiver's group. Higher-degree emitters are still identified by their degrees. This proves reconstruction for any number of degree-one emitters when the higher degrees are distinct.
+
+Together with the earlier no-degree-one theorem, only one pattern remains for three or fewer emitters: two equal higher degrees and one degree-one emitter. Its unique receiver is identified by the first signature coordinate. The two equal emitters can be interchanged to align which of them points to that receiver. The signature also counts receivers shared by both equal-degree emitters, so all one-, two-, and three-emitter common successor counts agree. The checked subset inversion completes reconstruction.
+
+**Theorem:** every loopless height-one digraph of order at least four with at most three emitters is reconstructible from its full vertex-deletion deck. The comparison digraph is arbitrary. The dual allows at most three receivers instead. The in-fork and out-fork show that the order threshold cannot be reduced.
+
+[Arbitrary degree-one emitters](DagLeafTails.lean) · [Equal pair and one leaf](DagThreeTailPair.lean) · [Complete three-emitter theorem](DagThreeTailComplete.lean)

@@ -163,3 +163,21 @@ nontrivial tree is one, which makes the matching number in
 [row 5091](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5091)
 equal to 7/2. For the one-vertex tree both the minimum degree and matching
 number are zero, so it cannot satisfy that equality either.
+
+Positive-degree regular graphs satisfy `n ≤ 3m` by the unmatched
+attachment count above. This also handles three equality rows:
+
+* [5090](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5090):
+  a regular graph cannot have `|E|=3m+1`. Degrees 1 and 2 give
+  `|E|≤n≤3m`; degree 3 gives divisibility by 3. Degree at least 4
+  would force `n≤2` from `2m≤n`, contradicting the degree. Degree
+  zero is immediate.
+* [5093](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5093):
+  in a positive-degree regular graph the annihilation number is at most
+  ⌊n/2⌋, so it cannot be `2m` when `n≤3m` and the graph is nonempty.
+  In degree zero the annihilation number is n and m is zero.
+* [5096](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5096):
+  the independent domination number cannot be `3m/2` in a nonempty
+  regular graph. A nonempty independent set of that size contradicts
+  the matching bound for independent sets, with degree zero handled
+  separately.

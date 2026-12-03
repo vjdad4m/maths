@@ -31,3 +31,11 @@ The 40-vertex counterexample extends to an infinite family. For each m≥0, use 
 Each new two-diamond tile adds six to an arm's length and three to its independence contribution. The triameter is exactly 4α−10, so no coefficient smaller than four works with any fixed additive allowance, even restricted to connected cubic graphs. The rational-coefficient statement is checked in Lean.
 
 [Arm construction](ParametricDiamondArms.lean) · [Cubic family and optimal coefficient](ParametricCubicTriameter.lean) · [Exact independence and order](ParametricCubicExact.lean) · [Exact triameter](ParametricCubicMetric.lean)
+
+## Triangle-free refinement
+
+For every finite connected triangle-free graph, **triameter ≤ 4α−2**. The four-vertex path attains equality.
+
+An odd-perimeter triple can be treated with three floored tripod lengths A, B, C, so its distances are A+B+1, A+C+1 and B+C+1. In the only parity configuration where the universal bound could be tight, all three floored lengths are even. Choose one marker at each floored length from its endpoint. The markers are distinct, and two are nonadjacent by triangle-freeness. Those two can be added to the independent sets on the earlier even layers. This rules out the remaining equality case directly, including when one or more of the floored lengths is zero.
+
+[Triangle-free theorem](TriangleFreeTriameterIndep.lean) · [Sharp four-vertex path](TriangleFreeTriameterSharp.lean)

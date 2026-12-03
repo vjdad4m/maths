@@ -466,3 +466,23 @@ The seven-vertex toolchain is being checked separately from the six-vertex theor
 [Bitwise local-minimum checks](DagSevenFastMinimum.lean) prove that compact mask operations have exactly the prescribed adjacent-swap action on all seven-vertex adjacency entries. The [full packer](dag-seven-pack.py) emits compressed tag, bucket and permutation tables; [tag-check](dag-seven-tag-checks.py) and [coverage-check](dag-seven-replay-checks.py) generators emit the corresponding Lean obligations in bounded blocks. The [compact-table pilot](DagSevenReplayPilot.lean) checks a second 32-mask slice beginning at `0x1ac200`, using witness group 107. These are replay infrastructure and checked pilots; they do not assert completion of all blocks.
 
 [Factored certificate replay](DagSevenForcedReplay.lean) checks the chosen representative once per candidate, then verifies a two-sided permutation and every arc separately. [The soundness theorem](DagSevenForcedSound.lean) shows that a successful replay on all local minima suffices to reconstruct every seven-vertex DAG, even against an arbitrary comparison digraph. Lean first recognizes acyclicity from the deck, then brings both digraphs into topological order. This theorem uses only the standard axioms; its finite replay premise is not asserted here. The [shard generator](dag-seven-forced-checks.py) emits bounded 256-mask obligations for that premise.
+
+### Replay the first 65,536 masks
+
+Lean has checked the first contiguous interval `0 ≤ mask < 65,536` of the factored replay. The checked theorem `DagSeven.first_slice_iso` identifies each local minimum in that interval with the representative of its mathematical deck key. It uses only `propext`, `Classical.choice`, and `Quot.sound`. This remains a slice, not the full order-seven result.
+
+Generate the candidate data and the Lean files, then use Lean 4.33.1 from an already built matching Mathlib checkout:
+
+```sh
+repo=/absolute/path/to/maths/dag-reconstruction
+work="$(mktemp -d)"
+c++ -O3 -std=c++17 "$repo/dag-seven-generate.cpp" -o "$work/generate"
+"$work/generate" "$work/cert.bin"
+python3 "$repo/dag-seven-pack.py" "$work/cert.bin" "$work/lean" --group 0
+python3 "$repo/dag-seven-tag-checks.py" "$work/lean"
+python3 "$repo/dag-seven-forced-checks.py" "$work/cert.bin" "$work/lean" --end 256
+python3 "$repo/dag-seven-forced-assembly.py" "$work/lean"
+lake env python3 "$repo/check-seven.py" "$work/lean" DagSevenForcedFirstSlice
+```
+
+For the full replay, omit `--end 256` and target `DagSevenForcedAll`. That route assembles 8,192 checked blocks in bounded fan-in groups; its existence as a build target does not assert that all blocks have passed.

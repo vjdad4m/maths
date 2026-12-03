@@ -9,3 +9,11 @@ In each arm, the two outward triangles and the bridge between the diamonds parti
 Every vertex is within nine edges of the center. The chosen endpoint in each arm is exactly nine edges away, and every edge changes each signed arm-height label by at most one. The three chosen endpoints are pairwise distance eighteen. Thus the ordinary distinct-triple triameter is exactly 54.
 
 [Graph, regularity, connectivity and independence](DiamondArmWitness.lean) · [Triameter certificate](DiamondArmTriameter.lean) · [Source](sources.md)
+
+## Universal replacement
+
+For every finite connected graph, the triameter is at most **4α−1**. In fact every triple with even perimeter has perimeter at most **4α−2**. For the universally valid coefficient-four bound, see Hak and Kozerenko, [Triameter, distance packings, and vertex connectivity](https://arxiv.org/abs/2611.17259), Corollary 5.1. The Lean proof here uses a direct distance-layer argument rather than a projection of the whole graph.
+
+For each of three vertices, select one vertex at every even distance up to a chosen radius. The selected sets are independent and have no cross edges if the radii leave a gap of at least two between centers. With even perimeter, set each radius to one less than its integer tripod length. If all three lengths are even, the layer count needs one more vertex. The three radius balls have no edges joining them, so connectedness gives a vertex outside their union that avoids every selected vertex. A zero arm reduces to the two-vertex geodesic bound. For odd perimeter, retain one even floored arm as a radius, if possible, and decrease the other two; when two arms floor to zero, use the farthest pair instead.
+
+[Radial independent sets](IndependentRadialPacking.lean) · [Universal theorem and parity refinement](UniversalTriameterIndep.lean)

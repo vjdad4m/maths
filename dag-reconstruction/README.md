@@ -380,3 +380,7 @@ Consider a height-one digraph with two emitters of the same outdegree d>1, with 
 Delete one of the two equal-degree emitters. At each receiver the remaining equal-degree predecessor is a single labeled bit. The full deck also determines the histogram of the sum of the two predecessor bits, within each class defined by the other predecessor-degree counts. These two histograms determine the joint bit histogram: a sum of two forces both bits on, a sum of zero forces both off, and the surviving-bit count splits the two mixed types. Thus the original receiver sets can be matched with the two equal-degree emitters distinguished. The degree-one emitters are then matched within their receiver classes.
 
 [Two-bit histogram lemma](DagTwoBitHistogram.lean) · [Distinguished deletion and receiver refinement](DagRepeatedPair.lean) · [Reconstruction and degree-gap corollary](DagRepeatedPairRestore.lean)
+
+A missing positive **indegree** at most d also makes the deletion distinguishable. A receiver deletion that matched the degree-d emitter would have to remove an indegree-d receiver. Its indegree threshold signature there includes every threshold through d, whereas deleting an emitter cannot contribute at an unoccupied indegree. This gives a second criterion, even when all outdegrees from one through d occur.
+
+[Indegree-gap corollary](DagRepeatedPairDualGap.lean)

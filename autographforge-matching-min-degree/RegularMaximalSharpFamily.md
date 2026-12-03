@@ -4,6 +4,12 @@ For every positive degree d, there is a connected bipartite d-regular
 graph on 4d−2 vertices whose smallest maximal matching has size d and
 whose maximum matching has size 2d−1. This attains the general lower
 bound `d/(2d−1)` for the ratio of these two numbers.
+ 
+The sharp bipartite bound and this construction already appear in
+[Alon Eden, Uriel Feige and Michal Feldman, *Max-Min Greedy Matching*
+(2022), Proposition 3.1 and Remark 3.2](https://theoryofcomputing.org/articles/v018a006/v018a006.pdf#page=15).
+The contribution here is the Lean verification and its application
+to the AutoGraphForge row.
 
 Make the graph from two central groups of d vertices and two outer
 groups of d−1 vertices. Pair the two central groups by a matching.

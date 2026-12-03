@@ -453,7 +453,9 @@ Apply the reciprocal-pair/nonedge swap only to pairs selected by the rule, prese
 
 The stronger `DagOrderedLoopSwitch.lean` drops the requirement that cross arcs be symmetric. Use any Boolean rule on the ordered pair of loop labels, and XOR it with each off-diagonal arc. Loops are unchanged, so applying the same rule twice is the identity. A cut whose two cross-arc directions each follow the rule becomes an empty cut. Lean checks the general theorem and a three-vertex example with a one-way arc across every nontrivial cut, which is outside the symmetric criterion.
 
-## Order-seven certificate pilot
+## Order-seven certificate replay
+
+**Complete:** the [full order-seven reconstruction](#full-order-seven-reconstruction) is kernel-checked. The earlier pilot and prefix checks are retained below as reproducible smaller targets.
 
 The seven-vertex toolchain is being checked separately from the six-vertex theorem. There are 2,097,152 forward masks on seven vertices. The optional generator groups them by a deck invariant and proposes an isomorphism to a representative for each mask. As a numerical check it produced 243,668 representative keys. This is not a Lean theorem for all seven-vertex DAGs.
 
@@ -465,7 +467,7 @@ The seven-vertex toolchain is being checked separately from the six-vertex theor
 
 [Bitwise local-minimum checks](DagSevenFastMinimum.lean) prove that compact mask operations have exactly the prescribed adjacent-swap action on all seven-vertex adjacency entries. The [full packer](dag-seven-pack.py) emits compressed tag, bucket and permutation tables; [tag-check](dag-seven-tag-checks.py) and [coverage-check](dag-seven-replay-checks.py) generators emit the corresponding Lean obligations in bounded blocks. The [compact-table pilot](DagSevenReplayPilot.lean) checks a second 32-mask slice beginning at `0x1ac200`, using witness group 107. These are replay infrastructure and checked pilots; they do not assert completion of all blocks.
 
-[Factored certificate replay](DagSevenForcedReplay.lean) checks the chosen representative once per candidate, then verifies a two-sided permutation and every arc separately. [The soundness theorem](DagSevenForcedSound.lean) shows that a successful replay on all local minima suffices to reconstruct every seven-vertex DAG, even against an arbitrary comparison digraph. Lean first recognizes acyclicity from the deck, then brings both digraphs into topological order. This theorem uses only the standard axioms; its finite replay premise is not asserted here. The [shard generator](dag-seven-forced-checks.py) emits bounded 256-mask obligations for that premise.
+[Factored certificate replay](DagSevenForcedReplay.lean) checks the chosen representative once per candidate, then verifies a two-sided permutation and every arc separately. [The soundness theorem](DagSevenForcedSound.lean) shows that a successful replay on all local minima suffices to reconstruct every seven-vertex DAG, even against an arbitrary comparison digraph. Lean first recognizes acyclicity from the deck, then brings both digraphs into topological order. This theorem uses only the standard axioms; the full replay below discharges its finite premise. The [shard generator](dag-seven-forced-checks.py) emits bounded 256-mask obligations for that premise.
 
 ### Replay the first 65,536 masks
 
@@ -485,11 +487,11 @@ python3 "$repo/dag-seven-forced-assembly.py" "$work/lean"
 lake env python3 "$repo/check-seven.py" "$work/lean" DagSevenForcedFirstSlice
 ```
 
-For the full replay, omit `--end 256` and target `DagSevenForcedAll`. That route assembles 8,192 checked blocks in bounded fan-in groups; its existence as a build target does not assert that all blocks have passed.
+For the full replay, omit `--end 256` and target `DagSevenForcedAll`. That route assembles 8,192 checked blocks in bounded fan-in groups; all 8,192 blocks and the final assembly have passed the strict replay.
 
 The checked contiguous slice now extends through all `0 ≤ mask < 262,144`, exactly one eighth of the mask space. To reproduce the larger slice, use `--end 1024` in the same generation recipe and target `DagSevenForcedFirstEighth`. Lean's final `first_eighth_iso` theorem uses only the standard axioms. The full 2,097,152-mask replay is separate and is not asserted here.
 
-The checked contiguous slice now extends through all `0 ≤ mask < 524,288`, exactly one quarter of the mask space. To reproduce it, use `--end 2048` in the same generation recipe and target `DagSevenForcedFirstQuarter`. Lean's final `first_quarter_iso` theorem uses only the standard axioms. The full 2,097,152-mask replay is not asserted here.
+The checked contiguous slice now extends through all `0 ≤ mask < 524,288`, exactly one quarter of the mask space. To reproduce it, use `--end 2048` in the same generation recipe and target `DagSevenForcedFirstQuarter`. Lean's final `first_quarter_iso` theorem uses only the standard axioms. The full 2,097,152-mask replay is documented below.
 
 The checked contiguous slice now extends through all `0 ≤ mask < 786,432`,
 exactly three eighths of the mask space. To reproduce it, pass `--end 3072`
@@ -497,7 +499,7 @@ instead of `--end 256`, keep the assembly step, and also run
 `python3 "$repo/dag-seven-forced-prefix.py" "$work/lean" 12`.
 The replay target is `DagSevenForcedPrefix12`. Its final theorem
 `DagSeven.Prefix12.iso` uses only the standard axioms. The full
-2,097,152-mask replay remains separate.
+2,097,152-mask replay is documented separately below.
 
 The checked contiguous slice now extends through all `0 ≤ mask < 1,048,576`,
 exactly half the mask space. In the same recipe, use `--end 4096`, run
@@ -519,3 +521,32 @@ exactly three quarters of the mask space. In the same recipe, use
 and target `DagSevenForcedPrefix24`. The final `DagSeven.Prefix24.iso`
 theorem uses only the standard axioms. The remaining blocks and the final
 full reconstruction theorem are separate.
+
+### Full order-seven reconstruction
+
+The final target `DagSevenForcedAll` checks all 8,192 blocks, covering
+all 2,097,152 forward masks, and proves [`DagSeven.reconstruct_seven_checked`](DagSevenForcedAll.lean).
+A seven-vertex DAG is determined up to isomorphism by its multiset of
+unlabeled one-vertex deletions, even if the comparison digraph is not
+assumed acyclic. In Lean, the target theorem has the following form:
+
+```lean
+theorem reconstruct_seven_checked {G H : DagPathSquare.Graph 7}
+    (d : DagPathSquare.SameDeck G H) (g : WellFounded (fun i j => G i j = true)) :
+    DagPathSquare.Iso G H
+```
+
+The strict replay used Lean 4.33.1 with the matching Mathlib checkout.
+The final theorem uses only `propext`, `Classical.choice`, and
+`Quot.sound`. Independently regenerated sources matched all 9,505 local
+dependencies of the final replay. The binary certificate generated
+in that run had SHA-256
+`a7cbc3c59f83ae9ddcff35d56c817313e8f6c5122eb4f3cfc7a7109d303e5589`.
+Neither the generator nor its output is assumed correct by the theorem;
+the Lean checks establish the certificate's soundness and coverage.
+
+To reproduce, use the commands above without `--end 256` and set the
+final target to `DagSevenForcedAll`. This is an independently
+kernel-checked replay of the known order-seven result in
+[McKay's catalogue](https://users.cecs.anu.edu.au/~bdm/data/digraphs.html),
+not a claim about arbitrary orders.

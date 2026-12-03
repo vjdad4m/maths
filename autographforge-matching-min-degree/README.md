@@ -115,3 +115,17 @@ uses at least two edges per triangle, so its size is at least 12.
 Then `7m+5 ≤ 47 < 48 ≤ 4ρ`, exactly the row's strict premise.
 `TriangleEdgeCoverGap.lean` checks the statements and existence of a
 minimum edge cover. This witness does not have connectedness.
+
+### The connected domain of row 5053
+
+The implication **does hold** for connected graphs that have an edge cover.
+The formal proof first removes the first two vertices of a longest path in
+a connected claw-free graph. The remaining graph is connected: an edge to
+a separated component at the second vertex would, by claw-freeness, allow
+the first two vertices to be swapped and the path extended. Strong
+induction now gives a matching of size at least ⌊n/2⌋. Extending a maximum
+matching by one edge for its possible unmatched vertex gives an edge cover
+of size at most `m+1`. This contradicts the strict premise `7m+5<4ρ`.
+The connected theorem and the disjoint-triangle counterexample together
+locate exactly the domain distinction, without relying on an external
+near-perfect-matching theorem. Both are kernel-audited with standard axioms.

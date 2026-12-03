@@ -1,0 +1,20 @@
+# Four AutoGraphForge rows on Eulerian subcubic graphs
+
+Every finite nontrivial Eulerian subcubic simple graph is a connected cycle: every degree is positive, even, and at most three, so it is exactly two. This reduces four normalized catalogue rows to the same family.
+
+| Normalized row | Checked conclusion |
+| --- | --- |
+| [1758](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1758) | Triameter is at most outer-connected domination number plus two. |
+| [1759](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1759) | Outer-connected domination number plus two is at most triameter. |
+| [1460](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1460) | Total domination number minus one is at most radius. |
+| [1462](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1462) | Total domination number minus one is at most diameter. |
+
+The first two rows comprise a single exact identity: on an (n)-cycle, triameter is (n) and outer-connected domination number is (n-2). For triameter, the three distance scores are bounded by the three consecutive arc lengths, which sum to (n). The vertices at positions (0,lfloor n/3
+floor,lfloor2n/3
+floor) attain equality. For outer-connected domination, domination leaves each vertex of the connected complement with at most one neighbor in that complement, so the complement has at most two vertices. Leaving out the endpoints of any edge attains two. These are machine-checked confirmations, not claims of novelty for the cycle identities.
+
+The radius and diameter both equal (lfloor n/2
+floor). Selecting positions congruent to 0 or 1 modulo 4 gives a total dominating set of size at most (lfloor n/2
+floor+1), including across the wraparound edge.
+
+Lean sources: [cycle classification](TwoRegularCycleIso.lean), [cycle metric](GeneralCycleMetric.lean), [outer-connected domination](RegularTwoOuter.lean), [triameter equality](EulerianSubcubicTriameter.lean), [total domination, radius and diameter](CycleTotalRadius.lean). All audited theorems depend only on the standard axioms.

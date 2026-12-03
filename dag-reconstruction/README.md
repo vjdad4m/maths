@@ -559,3 +559,11 @@ and [sparse Lean theorem](DagSparseArcReconstruct.md) are independent formal
 verification of their stated cases, not new mathematical settlements of
 those finite orders. The full order-eight theorem has not yet been replayed
 in Lean here.
+
+Independent Lean coverage at order eight now includes [zero through seven
+arcs](DagEightTree.md), [24 through 28 arcs](DagEightFour.md), and the
+23-arc cases with [three sources or sinks](DagEightThreeSinks.md) or
+[at least two of each](DagEightTwoExtrema.md). The latter two leave only
+the source/sink count pairs (1,1), (1,2), and (2,1) at 23 arcs. The
+[universal-emitter theorem](DagUniversalEmitter.md) is a separate
+arbitrary-order result for height-one digraphs.

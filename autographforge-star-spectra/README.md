@@ -37,3 +37,5 @@ For any finite simple graph on `N` vertices, `L(G)+L(Gᶜ)=NI−J` where `J` is 
 [Gap above four for connected graphs](LapConnectedGap.lean): if the largest Laplacian root exceeds 4, it is at least 25/6. A connected graph of order at least five with degree three contains the five-vertex fork; its checked test vector (6, -2, -2, -3, 1) has energy 225 and squared norm 54. An injective edge-preserving map transports this Rayleigh lower bound without requiring an induced subgraph.
 
 [Global gap](LapGlobalGap.lean): connectivity is not required. Restrict a largest-root eigenvector to a connected component on which it is nonzero, show the host spectral bound still bounds that component, and apply the connected result. Thus no finite simple graph has largest Laplacian root strictly between 4 and 25/6.
+
+[Sharp global gap](LapGlobalSharpGap.lean): the exact least possible largest Laplacian root above 4 is the unique root above 4 of `x³ − 7x² + 13x − 5` (approximately 4.17008649). The five-vertex fork attains it. The cubic is strictly increasing above four, and the proof obtains it by eliminating the five eigenvector coordinates rather than relying on a numerical spectrum.

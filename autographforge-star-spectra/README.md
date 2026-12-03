@@ -13,3 +13,7 @@ For a star on `m+2` vertices, the Laplacian has characteristic polynomial `X (X�
 `StarLapAction.lean` shows that the Laplacian is the identity on leaf deviations. Its remaining two-dimensional block, on the center and the mean leaf value, is the matrix with rows `(m+1,−(m+1))` and `(−1,1)`. `StarMatrixPolynomials.lean` checks its characteristic factorization. `StarLapDegrees.lean` and `StarLapFactorization.lean` identify the explicit matrix with Mathlib's graph Laplacian; `StarLapIso.lean` proves invariance under arbitrary graph relabeling.
 
 `StarLapTransfer.lean` gives the full characteristic polynomial directly for any nontrivial cograph tree. `StarLapCographMax.lean` identifies its largest root as the order. `StarLapCatalogue.lean` then proves the pinned physical rows 1288, 1320, 1345, 1393, 1418, and 1426, relating that root to adjacency nullity, size, and maximum degree. These are six formulations arising from one spectrum theorem.
+
+## Complementary Laplacians and complete joins
+
+For any finite simple graph on `N` vertices, `L(G)+L(Gᶜ)=NI−J` where `J` is the all-ones matrix. `LapComplement.lean` checks the identity and its action on zero-sum vectors in the complement's kernel. `LapOrderBound.lean` uses positivity of the complement Laplacian to show that no Laplacian eigenvalue exceeds `N`. If every cross edge is present between two nonempty parts, a vector constant on either part and with total sum zero attains eigenvalue `N`. `LapJoinOrder.lean` checks this sharp case for arbitrary edges inside the two parts.

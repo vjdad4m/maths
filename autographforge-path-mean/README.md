@@ -75,3 +75,5 @@ The proof uses the signed vertex-edge incidence matrix `B`. Lean checks every en
 - [One- and two-vertex cases; all-orders theorem](PathLapAllOrders.lean)
 - [Zero is simple and the nonzero roots lie in (0,4)](PathLapPositive.lean)
 - [Root characterization and the largest root](PathLapLargest.lean)
+
+[Transport to all claw-free trees](PathLapClawFree.lean): the full characteristic factorization applies to each claw-free tree, via its path isomorphism.

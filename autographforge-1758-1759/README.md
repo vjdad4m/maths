@@ -20,3 +20,9 @@ Lean sources: [cycle classification](TwoRegularCycleIso.lean), [cycle metric](Ge
 [Normalized row 1832](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1832) predicts two thirds of the triameter is at most the Roman domination number. Lean proves it: each label-2 vertex accounts for at most two label-0 vertices, since the maximum degree is two. If z, o and t count the labels 0, 1 and 2, then the order satisfies n = z+o+t ≤ o+3t, so 2n ≤ 3(o+2t). The triameter is n.
 
 [Lean proof](CycleRomanLower.lean)
+
+## Row 1793
+
+[Normalized row 1793](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1793) predicts half the sub-total domination number is at most the mean distance. Every degree on a cycle is two, so the sub-total domination number is ⌈n/2⌉. For n=2q the mean distance is q²/(2q−1), which exceeds q/2. For n=2q+1 it is (q+1)/2, giving equality on every odd cycle.
+
+[Lean proof](CycleMeanDistance.lean) · [GraphCalc definition of sub-total domination](https://github.com/RandyRDavila/GraphCalc/blob/ce66ac7390d945885e33f372e29c896fa32e9bc4/src/graphcalc/graphs/invariants/degree.py#L342-L408)

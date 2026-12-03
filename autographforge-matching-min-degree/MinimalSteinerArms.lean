@@ -75,11 +75,11 @@ def SteinerArms.length {x y z : V} (D : SteinerArms G x y z) : ℕ := D.a+D.b+D.
 
 /-- A common-center system of internally disjoint paths joining any
 three vertices of a connected graph. Its arms may have length zero. -/
-theorem steiner_arms_exists (conn : G.Connected) (x y z : V) :
+theorem steiner_arms_exists_of_reachable {x y z : V} (xy : G.Reachable x y) (zx : G.Reachable z x) :
     Nonempty (SteinerArms G x y z) := by
   classical
-  obtain ⟨p,hp,_⟩ := conn.exists_path_of_dist x y
-  obtain ⟨q,hq,_⟩ := conn.exists_path_of_dist z x
+  obtain ⟨p,hp,_⟩ := xy.exists_path_of_dist
+  obtain ⟨q,hq,_⟩ := zx.exists_path_of_dist
   obtain ⟨w,wp,q',qp,_,qh⟩ := first_path_hit (·∈p.support) q hq p.start_mem_support
   obtain ⟨l,r,lp,rp,lr⟩ := hp.mem_support_iff_exists_append.mp wp
   let A := PathArm.ofWalk l.reverse lp.reverse
@@ -112,6 +112,9 @@ theorem steiner_arms_exists (conn : G.Connected) (x y z : V) :
       C.root_not_tail (qh v (Cq v hc) (holder v (Al v ha)) ▸ hc)
   · exact Set.disjoint_left.mpr fun v hb hc=>
       C.root_not_tail (qh v (Cq v hc) (holdr v (Br v hb)) ▸ hc)
+
+theorem steiner_arms_exists (conn : G.Connected) (x y z : V) :
+    Nonempty (SteinerArms G x y z) := steiner_arms_exists_of_reachable (conn x y) (conn z x)
 
 theorem minimal_steiner_arms_exists (conn : G.Connected) (x y z : V) :
     ∃ D : SteinerArms G x y z, ∀ T : SteinerArms G x y z,D.length≤T.length := by

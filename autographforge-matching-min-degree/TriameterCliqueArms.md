@@ -2,8 +2,8 @@
 
 These lemmas address two configurations relevant to
 [normalized rows 5103 and 5104](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5103-L5104).
-They do not yet establish that every terminal triple in a graph
-containing a four-clique admits one of the certified configurations.
+The two configurations below are the local bounds used in the full
+connected-graph proof later on this page.
 
 * **An external edge.** Suppose three paths run from a common root to
   the terminals, sharing no vertex except the root. If there is an edge
@@ -31,3 +31,36 @@ proves that an edge cannot skip vertices along an arm in a minimum
 system: replacing the skipped interval preserves the path endpoints
 and arm disjointness. Restricting edges between different arms is a
 separate step.
+
+## The full connected-graph bound
+
+[TriameterCliqueBound.lean](TriameterCliqueBound.lean) completes the
+argument: **if a finite connected graph contains a four-clique, its
+triameter plus 2 is at most four times its matching number.** It
+proves the numerical implication in rows 5103 and 5104 wherever the
+catalogue's finite triameter is defined. The proof does not treat an
+undefined or infinite distance on disconnected inputs as a finite
+triameter.
+
+Fix any three terminals and minimize the total length of a joining
+system of three disjoint arms. If no more than two vertices of a
+four-clique belong to that system, the other two give an external edge.
+Otherwise no clique vertex can lie beyond depth one on any arm.
+An edge joining different arms farther from the root would shorten
+the system: retain the suffix of the farther arm, the other two
+arms, and the crossing edge. Within one arm, any such edge is a
+shortcut. A depth-two or deeper clique vertex would consequently
+confine the intersecting clique vertices to two adjacent positions
+on just one arm.
+
+With at least three intersecting clique vertices the root must be
+in the clique, since otherwise the three first vertices allow
+replacing their three root edges by two clique edges. Trimming
+each arm to its last clique vertex then leaves three distinct
+ports. The two already-verified arm bounds therefore cover every
+terminal triple.
+
+The constant 2 is sharp. [TriameterCliqueSharp.lean](TriameterCliqueSharp.lean)
+checks a four-clique with two leaves attached to one clique vertex.
+Its matching number is 2. A non-hub clique vertex and the two leaves
+have all three distances equal to 2, so the triameter is 6.

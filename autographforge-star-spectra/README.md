@@ -35,3 +35,5 @@ For any finite simple graph on `N` vertices, `L(G)+L(Gᶜ)=NI−J` where `J` is 
 [Connected and tree cases](TreeLapThresholdPath.lean): among finite trees every Laplacian eigenvalue is below four exactly for paths, including a one-vertex path. The endpoint condition for a connected graph is exactly degree two everywhere and bipartiteness, provided degrees are at most two.
 
 [Gap above four for connected graphs](LapConnectedGap.lean): if the largest Laplacian root exceeds 4, it is at least 25/6. A connected graph of order at least five with degree three contains the five-vertex fork; its checked test vector (6, -2, -2, -3, 1) has energy 225 and squared norm 54. An injective edge-preserving map transports this Rayleigh lower bound without requiring an induced subgraph.
+
+[Global gap](LapGlobalGap.lean): connectivity is not required. Restrict a largest-root eigenvector to a connected component on which it is nonzero, show the host spectral bound still bounds that component, and apply the connected result. Thus no finite simple graph has largest Laplacian root strictly between 4 and 25/6.

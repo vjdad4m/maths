@@ -181,3 +181,12 @@ attachment count above. This also handles three equality rows:
   regular graph. A nonempty independent set of that size contradicts
   the matching bound for independent sets, with degree zero handled
   separately.
+
+[Row 5094](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5094)
+holds even if Eulerian is weakened to all vertices having even degree
+(on a nonempty graph). If a maximum clique has size 2m, every clique vertex
+has odd internal degree and therefore an outside neighbor. Two distinct
+outside vertices attached to distinct clique vertices would permit a
+matching of size m+1, by pairing the remaining clique vertices. Thus all
+clique vertices must share a single outside neighbor, contradicting
+maximality of clique size. Lean checks the even-clique pairing by induction.

@@ -25,3 +25,5 @@ For any finite simple graph on `N` vertices, `L(G)+L(Gᶜ)=NI−J` where `J` is 
 [Dimension of the order eigenspace](LapOrderMultiplicity.lean): its vectors are exactly the zero-sum vectors in the complement Laplacian kernel. The dimension is one less than the number of complement components, by rank-nullity for the sum functional on that kernel.
 
 [Interior eigenspace reflection](LapSpectrumReflection.lean): for a spectral value other than zero or the graph order, reflection about half the order preserves the whole eigenspace when taking the complement. This follows because every eigenvector for a nonzero eigenvalue has total sum zero.
+
+[Algebraic multiplicities](LapAlgebraicMultiplicity.lean): equality with eigenspace dimensions follows from the real Hermitian spectral theorem. In particular, the characteristic-polynomial root at the order has multiplicity one less than the number of complement components, and the interior reflection preserves algebraic multiplicity.

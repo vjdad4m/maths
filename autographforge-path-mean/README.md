@@ -41,3 +41,11 @@ The sub-total domination number is max(2, ceil(n/2)) for n≥2, and the edge cov
 - [PathOuterDoubleRoman.lean](PathOuterDoubleRoman.lean) disproves [line 2419](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L2419) on every path whose order is divisible by three and at least 18, using the checked double Roman value n on these paths.
 
 The axiom audits use only the standard kernel axioms. These are formal resolutions of the listed catalogue statements, not priority claims about the classical path invariants.
+
+## Exact double Roman domination, Slater, domination, and mean degree
+
+For n≥2 the double Roman domination number is n when n is divisible by three and n+1 otherwise. The lower bound counts charges sent and received. At weight n every charge bound is tight; on a path this forces the periodic labelling (0,3,0), so n must be divisible by three. A periodic labelling with a terminal adjustment gives the upper bound. [Exact value](DoubleRomanPathExact.lean) · [Equality rigidity](DoubleRomanPathRigidity.lean).
+
+Consequently [line 2419](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L2419) holds exactly when n≤15 or n≤26 and n is not divisible by three. The smallest failing nontrivial path is P18. Lean also proves [line 1823](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1823) by the Slater lower bound, and [line 2519](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L2519) by the exact mean degree 2(n−1)/n and the separate two-vertex case. [Lean proofs](PathDoubleRomanRows.lean).
+
+Finally, domination, independent domination, and the Slater degree-sequence bound all equal ceil(n/3). A closed neighborhood in a path has at most three vertices, and the periodic centers form an independent dominating set. For Slater, the sorted degree sequence gives the matching upper bound. This proves [lines 1540 and 1541](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1540-L1541). [Lean proofs](PathDominationSlater.lean).

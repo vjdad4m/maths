@@ -416,3 +416,9 @@ Once balance is known, the imbalance at a retained vertex determines any one-way
 The comparison digraph can be arbitrary. The theorem does not impose acyclicity and does not assume all directed degrees are even.
 
 [General squared-imbalance identity](DagMixedBalance.lean) · [Reconstruction with reciprocal arcs](DagMixedBalancedReconstruction.lean)
+
+## Balanced loopless digraphs at order four
+
+`DagMixedFourFinite.reconstruct_four` proves that every balanced loopless digraph on four vertices is determined up to isomorphism by its full vertex-deletion deck, against arbitrary comparison digraphs. Here balanced means equal indegree and outdegree at each vertex. The comparison graph is first shown loopless and balanced; no such hypothesis is imposed on it. The balance-recognition proof in `DagMixedFourBase.lean` applies to all orders at least four. The threshold is sharp: the directed triangle and the transitive tournament have the same deletion deck, but only the directed triangle is balanced (`DagMixedBalanceSharp.lean`).
+
+The finite proof covers all 4,096 loopless adjacency masks. Each balanced mask has an explicitly checked forward and inverse relabeling to a representative indexed by its deck key. The checks verify the relabelings and arc preservation in Lean; no trust is placed in the tables. Build `DagArcCount`, `DagMixedFourBase`, `DagMixedFourData`, `DagMixedFourChecks00` through `DagMixedFourChecks15`, and `DagMixedFourFinite` in that order on top of the existing DAG modules. The final axiom audit is `[propext, Classical.choice, Quot.sound]`.

@@ -344,3 +344,11 @@ A vertex is safe in both directions if no predecessor has outdegree one more tha
 Thus one such vertex suffices in an arbitrary loopless digraph of order at least five, or an acyclic one of order at least four. This includes graphs whose occupied indegree values and occupied outdegree values each have no consecutive values, in particular graphs with all indegrees and outdegrees even. The checked proof does not assume acyclicity for the order-five statement.
 
 [Signature decomposition](DagBiDegreeSignatures.lean) · [Two-direction reconstruction](DagBiSeparated.lean) · [Rank-independent and acyclic corollaries](DagBiSeparatedCorollaries.lean)
+
+## Joint degree profile from the deck
+
+For an oriented digraph, deleting another vertex either leaves a surviving vertex's degree pair unchanged or decreases exactly one coordinate. A vertex with full indegree a and outdegree b contributes to the summed card profiles at (a,b), (a−1,b) and (a,b−1), with multiplicities n−a−b, a and b respectively, where n is the order of a card.
+
+If no vertex is adjacent to every other vertex, all full-degree pairs with coordinate sum at least n are absent. This condition is recognizable from the undirected shadow deck. Starting at that zero boundary, the three-term recurrence uniquely recovers every joint degree count. The theorem applies to acyclic digraphs on at least five vertices under the same no-universal-adjacency hypothesis. It recovers the profile, not necessarily the full digraph.
+
+[Deletion transform and recurrence](DagJointDegree.lean) · [Joint-profile reconstruction](DagJointDegreeRecover.lean)

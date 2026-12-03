@@ -43,7 +43,12 @@ private theorem oddP_size : oddPlanar.size=15 := by rw [oddPlanar,ofKit_size]; r
 private theorem smallP_count : smallPlanar.count=0 := rfl
 private theorem oddP_count : oddPlanar.count=1 := rfl
 
-theorem unrestricted_attains (k : ℕ) : Nonempty (Realization (7+4*k+2*(k%2)) k) := by
+private theorem close_card (A B : BranchPack) : Fintype.card (close A B).V=A.size+B.size := by
+  change Fintype.card (A.V⊕B.V)=Fintype.card A.V+Fintype.card B.V
+  rw [Fintype.card_sum]
+
+theorem unrestricted_attains_with_ambient (k : ℕ) :
+    ∃ R : Realization (7+4*k+2*(k%2)) k,Fintype.card R.V=(7+4*k+2*(k%2))+7 := by
   let n := k/2
   by_cases h : k%2=0
   · let A := iterate smallUnrestricted smallUnrestricted n
@@ -58,7 +63,7 @@ theorem unrestricted_attains (k : ℕ) : Nonempty (Realization (7+4*k+2*(k%2)) k
       dsimp [n]
       omega
     rw [←sz,←count]
-    exact ⟨close A smallUnrestricted⟩
+    exact ⟨close A smallUnrestricted,by rw [close_card,smallU_size]⟩
   · let A := iterate oddUnrestricted smallUnrestricted n
     have sz : A.size=7+4*k+2*(k%2) := by
       change (iterate oddUnrestricted smallUnrestricted n).size=_
@@ -71,7 +76,11 @@ theorem unrestricted_attains (k : ℕ) : Nonempty (Realization (7+4*k+2*(k%2)) k
       dsimp [n]
       omega
     rw [←sz,←count]
-    exact ⟨close A smallUnrestricted⟩
+    exact ⟨close A smallUnrestricted,by rw [close_card,smallU_size]⟩
+
+theorem unrestricted_attains (k : ℕ) : Nonempty (Realization (7+4*k+2*(k%2)) k) := by
+  obtain ⟨R,_⟩ := unrestricted_attains_with_ambient k
+  exact ⟨R⟩
 
 private noncomputable def smallDraw : RootDraw smallPlanar.graph smallPlanar.port :=
   RootDraw.fromKit CanonicalCubeDrawing.drawn
@@ -85,8 +94,9 @@ private noncomputable def iterateDraw (A B : BranchPack) (asDraw : RootDraw A.gr
   | n+1 => forkDraw (iterateDraw A B asDraw bsDraw n) bsDraw
 
 /-- The planar potential bound is attained for all numbers of internal bridges. -/
-theorem planar_attains (k : ℕ) :
-    ∃ R : Realization (9+5*k+k%2) k, PlanarTheorem.HasIndependentEdgeDrawing R.graph := by
+theorem planar_attains_with_ambient (k : ℕ) :
+    ∃ R : Realization (9+5*k+k%2) k,
+      PlanarTheorem.HasIndependentEdgeDrawing R.graph ∧ Fintype.card R.V=(9+5*k+k%2)+9 := by
   let n := k/2
   by_cases h : k%2=0
   · let A := iterate smallPlanar smallPlanar n
@@ -101,7 +111,7 @@ theorem planar_attains (k : ℕ) :
       dsimp [n]
       omega
     rw [←sz,←count]
-    exact ⟨close A smallPlanar,join_planar (iterateDraw smallPlanar smallPlanar smallDraw smallDraw n) smallDraw⟩
+    exact ⟨close A smallPlanar,join_planar (iterateDraw smallPlanar smallPlanar smallDraw smallDraw n) smallDraw,by rw [close_card,smallP_size]⟩
   · let A := iterate oddPlanar smallPlanar n
     have sz : A.size=9+5*k+k%2 := by
       change (iterate oddPlanar smallPlanar n).size=_
@@ -114,7 +124,12 @@ theorem planar_attains (k : ℕ) :
       dsimp [n]
       omega
     rw [←sz,←count]
-    exact ⟨close A smallPlanar,join_planar (iterateDraw oddPlanar smallPlanar oddDraw smallDraw n) smallDraw⟩
+    exact ⟨close A smallPlanar,join_planar (iterateDraw oddPlanar smallPlanar oddDraw smallDraw n) smallDraw,by rw [close_card,smallP_size]⟩
+
+theorem planar_attains (k : ℕ) :
+    ∃ R : Realization (9+5*k+k%2) k, PlanarTheorem.HasIndependentEdgeDrawing R.graph := by
+  obtain ⟨R,draw,_⟩ := planar_attains_with_ambient k
+  exact ⟨R,draw⟩
 
 theorem realization_planar_no_more {k : ℕ} (R : Realization (9+5*k+k%2) k)
     (plane : PlanarTheorem.HasIndependentEdgeDrawing R.graph) {E : Finset (Sym2 R.V)}
@@ -135,3 +150,4 @@ theorem realization_unrestricted_no_more {k : ℕ} (R : Realization (7+4*k+2*(k%
 #print axioms unrestricted_attains
 #print axioms planar_attains
 end CubicAttachment.BranchAssembly
+

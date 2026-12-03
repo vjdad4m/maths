@@ -14,3 +14,9 @@ The first two rows comprise a single exact identity: on an n-cycle, triameter is
 The radius and diameter both equal ⌊n/2⌋. Selecting positions congruent to 0 or 1 modulo 4 gives a total dominating set of size at most ⌊n/2⌋+1, including across the wraparound edge.
 
 Lean sources: [cycle classification](TwoRegularCycleIso.lean), [cycle metric](GeneralCycleMetric.lean), [outer-connected domination](RegularTwoOuter.lean), [triameter equality](EulerianSubcubicTriameter.lean), [total domination, radius and diameter](CycleTotalRadius.lean). All audited theorems depend only on the standard axioms.
+
+## Row 1832
+
+[Normalized row 1832](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1832) predicts two thirds of the triameter is at most the Roman domination number. Lean proves it: each label-2 vertex accounts for at most two label-0 vertices, since the maximum degree is two. If z, o and t count the labels 0, 1 and 2, then the order satisfies n = z+o+t ≤ o+3t, so 2n ≤ 3(o+2t). The triameter is n.
+
+[Lean proof](CycleRomanLower.lean)

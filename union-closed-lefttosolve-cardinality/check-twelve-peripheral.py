@@ -27,6 +27,11 @@ PROFILES = {
     "six-two-singles-four": ("CardinalityTwelveSixTwoSingletonPeripheralAndFour", "twelve-six-two-single-peripheral-four-archive", 3500),
     "six-single-two-four": ("CardinalityTwelveSixSingletonTwoPeripheralAndFour", "twelve-six-single-two-peripheral-four-archive", 3500),
     "six-single-pair-three": ("CardinalityTwelveSixSingletonPeripheralPairThree", "twelve-six-single-peripheral-pair-three-archive", 3500),
+    "six-two-singles-triple-attached": ("CardinalityTwelveSixTwoSingletonPeripheralAndTriplePeripheral", "twelve-six-two-single-peripheral-triple-peripheral-archive", 3500),
+    "six-three-singles-triple": ("CardinalityTwelveSixThreeSingletonPeripheralAndTriple", "twelve-six-three-single-peripheral-triple-archive", 3500),
+    "six-one-single-two-triple": ("CardinalityTwelveSixSingletonPeripheralAndTripleTwoPeripheral", "twelve-six-single-peripheral-triple-two-peripheral-archive", 3500),
+    "six-two-single-one-triple": ("CardinalityTwelveSixSingletonTwoPeripheralAndTriplePeripheral", "twelve-six-single-two-peripheral-triple-peripheral-archive", 3500),
+    "six-two-varied-singles-triple": ("CardinalityTwelveSixSingletonOneTwoPeripheralAndTriple", "twelve-six-single-one-two-peripheral-triple-archive", 3500),
 }
 SOURCE = Path(__file__).resolve().parent
 

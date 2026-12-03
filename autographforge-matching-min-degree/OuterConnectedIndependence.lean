@@ -11,7 +11,7 @@ set_option maxHeartbeats 1300000
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-private theorem dominates_card_bound (cap : ∀ a,G.degree a≤3)
+theorem dominates_card_bound (cap : ∀ a,G.degree a≤3)
     {D : Finset V} (dom : Dominates G D) : (Dᶜ : Finset V).card≤3*D.card := by
   classical
   have B : (Dᶜ : Finset V)⊆D.biUnion (fun x=>G.neighborFinset x) := by

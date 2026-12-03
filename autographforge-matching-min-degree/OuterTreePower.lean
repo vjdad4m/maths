@@ -26,7 +26,7 @@ private theorem leaf_ok : OuterConnected graph leaves := by
   · change inside.Connected
     exact {preconnected := fun a b=>(reach a).trans (reach b).symm, nonempty := ⟨root⟩}
 
-theorem row5337_counterexample : graph.IsTree ∧
+theorem row5343_counterexample : graph.IsTree ∧
     2*outerNumber graph+3<5*power graph := by
   have cap : outerNumber graph≤10 :=
     Nat.sInf_le (s:={n | ∃ D : Finset V,D.card=n ∧ OuterConnected graph D})
@@ -34,5 +34,5 @@ theorem row5337_counterexample : graph.IsTree ∧
   have lo := power_lower
   exact ⟨tree,by omega⟩
 
-#print axioms row5337_counterexample
+#print axioms row5343_counterexample
 end MaximumMatchingAugment.OuterTreePower

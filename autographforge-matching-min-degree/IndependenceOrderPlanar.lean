@@ -6,7 +6,7 @@ open SimpleGraph Finset MatchingTotal
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-theorem rows5322_5323 (cap : Fintype.card V≤G.indepNum+2) :
+theorem rows5321_5322 (cap : Fintype.card V≤G.indepNum+2) :
     G.CliqueFree 4 ∧ BookTail.Planar G := by
   classical
   obtain ⟨S,ind⟩ := G.exists_isNIndepSet_indepNum
@@ -47,5 +47,5 @@ theorem rows5322_5323 (cap : Fintype.card V≤G.indepNum+2) :
       exact (has ⟨a,b,e⟩).elim
     exact SingleEdgePlanar.row5223 G m (by simp)
 
-#print axioms rows5322_5323
+#print axioms rows5321_5322
 end MaximumMatchingAugment.IndependenceOrderPlanar

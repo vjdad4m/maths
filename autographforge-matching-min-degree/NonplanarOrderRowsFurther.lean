@@ -49,7 +49,7 @@ private theorem outer_leaves : OuterConnected graph leaves := by
     · exact e.reachable
     · exact e.reachable.trans f.reachable
 
-theorem rows5333_5334_witness :
+theorem rows5339_5340_witness :
     graph.Connected ∧ ¬CubicAttachment.PlanarTheorem.HasIndependentEdgeDrawing graph ∧
       3*outerNumber graph+7<4*number graph := by
   have h : outerNumber graph≤18 :=
@@ -58,5 +58,5 @@ theorem rows5333_5334_witness :
   exact ⟨connected,no_independent_edge_drawing,by omega⟩
 
 #print axioms row5314_witness
-#print axioms rows5333_5334_witness
+#print axioms rows5339_5340_witness
 end MaximumMatchingAugment.NonplanarOrderRowsFurther

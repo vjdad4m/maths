@@ -31,14 +31,16 @@ Each center has an owner-assigned vertex in the path. At odd `k` the smallest-he
 
 ## Smallest equality graphs
 
-At fixed outer-connected domination number `k`, the least order of a graph with diameter `2k−1` is **`3k−2` for even `k)** and **`3k−1` for odd `k)**. The displayed constructions have exactly those orders.
+At fixed outer-connected domination number `k`, the least order of a graph with diameter `2k−1` is **`3k−2` for even `k`** and **`3k−1` for odd `k`**. The displayed constructions have exactly those orders.
 
 For the lower bound, equality in window counting leaves no room for a dominator at a label more than one step beyond the outside interval: that vertex contributes only one window rather than two. Thus `a≤1` and `L−b≤1`. The complement contains at least one vertex at each label between `a` and `b`, so the total order is at least `3k−2`.
 
-For odd `k=2m+1`, both endpoint labels cannot be absent from the complement. Otherwise `a=1`, `b=L−1), and `L=4m+1`. The `m` windows at indices 3, 7, …, `4m−1` are disjoint, each needs two dominators, and none contains the label of either diameter endpoint. This needs at least `2m` dominators apart from the endpoints, but there are only `k−2=2m−1`. Hence the complement contains at least one more layer, yielding order at least `3k−1`. The case `k=1` is the single edge.
+For odd `k=2m+1`, both endpoint labels cannot be absent from the complement. Otherwise `a=1`, `b=L−1`, and `L=4m+1`. The `m` windows at indices 3, 7, …, `4m−1` are disjoint, each needs two dominators, and none contains the label of either diameter endpoint. This needs at least `2m` dominators apart from the endpoints, but there are only `k−2=2m−1`. Hence the complement contains at least one more layer, yielding order at least `3k−1`. The case `k=1` is the single edge.
+
+The same minimum-order graphs are **bipartite and subcubic**. Color the outside path by height parity and each center by the opposite parity of its attached outside vertices. Every outside vertex has at most two path neighbors and one center; each center has at most two outside neighbors. Thus both sharp bounds stay exact even under these two restrictions.
 
 ## Lean
 
-[Window counting](OuterLayerCounting.lean) · [Universal upper bound](OuterDiameterUpper.lean) · [Equality witness arithmetic](TightOuterLabels.lean) · [Exact equality for every positive k](TightOuterDiameter.lean) · [Smallest equality witnesses](TightOuterOrder.lean)
+[Window counting](OuterLayerCounting.lean) · [Universal upper bound](OuterDiameterUpper.lean) · [Equality witness arithmetic](TightOuterLabels.lean) · [Exact equality for every positive k](TightOuterDiameter.lean) · [Smallest equality witnesses](TightOuterOrder.lean) · [Bipartite and subcubic witnesses](TightOuterBipartite.lean)
 
 All theorem audits use only the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`.

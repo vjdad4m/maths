@@ -1,4 +1,4 @@
-# AutoGraphForge 1761: well-splitting versus independence
+# AutoGraphForge 1763: well-splitting versus independence
 
 **Refuted.** The connected, K₄-free Paley graph on 17 vertices has independence number **3** and well-splitting number **12**. The proposed bound is only 6.
 

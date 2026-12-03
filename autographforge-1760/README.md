@@ -1,6 +1,6 @@
-# AutoGraphForge 1760: diameter versus outer-connected domination
+# AutoGraphForge 1762: diameter versus outer-connected domination
 
-**Refuted.** [Normalized row 1760](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1760) proposes `diam(G) ≤ γ_oc(G) + 2` for nontrivial triangle-free graphs. The example below is connected; its diameter is at least 11 and its outer-connected domination number is exactly 8. This uses the [GraphCalc definition](https://graphcalc.readthedocs.io/en/stable/api/graphs/invariants/domination.html) of a dominating set whose induced complement is connected.
+**Refuted.** [Normalized row 1762](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1762) proposes `diam(G) ≤ γ_oc(G) + 2` for nontrivial triangle-free graphs. The example below is connected; its diameter is at least 11 and its outer-connected domination number is exactly 8. This uses the [GraphCalc definition](https://graphcalc.readthedocs.io/en/stable/api/graphs/invariants/domination.html) of a dominating set whose induced complement is connected.
 
 ## A family with an unbounded gap
 

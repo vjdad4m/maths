@@ -1,4 +1,4 @@
-# AutoGraphForge 1816: diameter versus Havel–Hakimi residue
+# AutoGraphForge 1818: diameter versus Havel–Hakimi residue
 
 **Proved on the numerical diameter domain:** every connected subcubic cograph of order at least two has diameter at most its Havel–Hakimi residue.
 
@@ -6,4 +6,4 @@ A connected cograph admits a join partition into two nonempty sides, with every 
 
 The main AutoGraphForge numerical pipeline omits missing diameter values, as on disconnected graphs. The separate infinity-valued wrapper needs a different reading: on that reading the inequality without connectivity is false, and two isolated vertices are a Lean-checked counterexample. No counterexample is claimed on the connected domain.
 
-[Graph theorem and wrapper distinction](Normalized1816.lean) · [Kernel-checked list audit](SmallResidue.lean) · [Cograph structure](CographStructure1816.lean) · [Sources](sources.md)
+[Graph theorem and wrapper distinction](Normalized1818.lean) · [Kernel-checked list audit](SmallResidue.lean) · [Cograph structure](CographStructure1818.lean) · [Sources](sources.md)

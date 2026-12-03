@@ -1,4 +1,4 @@
-# AutoGraphForge 1746: diameter of claw-free regular graphs
+# AutoGraphForge 1748: diameter of claw-free regular graphs
 
 **Refuted.** A connected claw-free cubic graph on 22 vertices has diameter exactly 13 and independence number exactly 8. The proposed right-hand side is 11.5.
 

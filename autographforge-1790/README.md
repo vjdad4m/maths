@@ -1,4 +1,4 @@
-# AutoGraphForge 1790: triameter of chordal regular graphs
+# AutoGraphForge 1792: triameter of chordal regular graphs
 
 **Confirmed on GraphCalc's triameter domain.** Any connected, regular chordal graph is complete. Its pairwise distances are at most one, giving triameter at most three. The triangle attains three.
 

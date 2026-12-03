@@ -1,4 +1,4 @@
-# AutoGraphForge 1773, 1794 and 1795: connected zero forcing can be much larger
+# AutoGraphForge 1775, 1796 and 1797: connected zero forcing can be much larger
 
 **All three refuted.** A connected cubic planar graph on 34 vertices has exact connected zero forcing number 17. Its power domination number is at most 2, its total zero forcing number is at most 5, and its ordinary zero forcing number is at most 4. The three proposed upper bounds on connected zero forcing are therefore at most 7, 7 and 6, respectively.
 

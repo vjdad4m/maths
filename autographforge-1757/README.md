@@ -1,4 +1,4 @@
-# AutoGraphForge 1757: regular triameter versus independence
+# AutoGraphForge 1759: regular triameter versus independence
 
 **Refuted even for connected cubic graphs.** The graph here has 40 vertices, independence number exactly 16, and triameter exactly 54. In particular 54 > 3·16.
 

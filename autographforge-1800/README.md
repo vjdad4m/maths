@@ -1,4 +1,4 @@
-# AutoGraphForge 1800: triameter in triangle-free subcubic graphs
+# AutoGraphForge 1802: triameter in triangle-free subcubic graphs
 
 **Proved and sharpened.** A nontrivial connected triangle-free subcubic graph has triameter at least 3Δ−3. The exact smallest triameters at fixed maximum degree Δ=1, 2, 3 are **0, 4, 6**, respectively. The source's maximum starts at zero if there is no triple.
 

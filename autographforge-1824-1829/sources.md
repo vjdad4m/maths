@@ -1,5 +1,5 @@
-# Sources
+# Sources and scope
 
-- [AutoGraphForge normalized survivor row 1824](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1824).
-- [AutoGraphForge normalized survivor row 1829](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1829).
-- [Existing Lean proof of the four-vertex path's exact triameter](../autographforge-1757/TriangleFreeTriameterSharp.lean).
+- [Pinned edge-cover bound](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1826) bounds edge cover by a multiple of sub-total domination; it is not the vertex-cover versus total-domination inequality used here.
+- [Pinned zero-forcing bound](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1831) concerns zero forcing, not triameter.
+- The exact Lean results in this directory are standalone comparisons, not resolutions of either catalogue entry.

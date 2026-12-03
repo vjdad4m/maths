@@ -1,4 +1,4 @@
-# AutoGraphForge 1792: a planar graph with splitting 8 and radius 4
+# AutoGraphForge 1794: a planar graph with splitting 8 and radius 4
 
 **Refuted.** Take three concentric 12-cycles with matching edges between consecutive cycles. Join one apex to each boundary cycle. The resulting planar connected graph has 38 vertices, radius 4 and exact well-splitting number 8. The conjectured upper bound is exactly 7.
 

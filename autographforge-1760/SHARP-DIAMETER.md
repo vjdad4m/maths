@@ -4,7 +4,7 @@ A finite connected triangle-free graph that has an outer-connected dominating se
 
 **diam(G) ≤ 2γ_oc(G) − 1.**
 
-For every positive integer `k`, equality occurs in a connected triangle-free graph with `γ_oc=k`. Thus the exact maximum diameter at fixed outer-connected domination number is `2k−1`. This replaces the false AutoGraphForge #1760 bound `diam≤γ_oc+2`.
+For every positive integer `k`, equality occurs in a connected triangle-free graph with `γ_oc=k`. Thus the exact maximum diameter at fixed outer-connected domination number is `2k−1`. This replaces the false AutoGraphForge #1762 bound `diam≤γ_oc+2`.
 
 ## Why the bound holds
 

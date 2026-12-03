@@ -1,4 +1,4 @@
-# AutoGraphForge 1839: splitting versus average degree in Eulerian cographs
+# AutoGraphForge 1841: splitting versus average degree in Eulerian cographs
 
 **Refuted.** Join a two-vertex clique to the disjoint union of K₈,₈ and seven isolated vertices. The resulting connected Eulerian cograph has 25 vertices, exact well-splitting number 10 and average degree 222/25, which is less than 10.
 

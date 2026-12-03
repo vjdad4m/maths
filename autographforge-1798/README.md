@@ -1,4 +1,4 @@
-# AutoGraphForge 1798: power domination versus triameter
+# AutoGraphForge 1800: power domination versus triameter
 
 **Refuted even for subcubic trees.** A 63-vertex binary tree has power domination number 16 and triameter at most 28. The conjecture would require its triameter to be at least 30.
 

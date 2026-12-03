@@ -1,4 +1,4 @@
-# AutoGraphForge 1756: triameter of regular bipartite graphs
+# AutoGraphForge 1758: triameter of regular bipartite graphs
 
 **Proved.** For a nontrivial connected regular bipartite graph, its triameter is at most its order n, hence at most twice its vertex clique-cover number. The numerical triameter assumes connectedness.
 

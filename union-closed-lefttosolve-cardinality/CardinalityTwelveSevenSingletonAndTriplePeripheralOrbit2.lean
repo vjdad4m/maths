@@ -1,0 +1,24 @@
+import CardinalityTwelveSevenSingletonAndTriplePeripheralOrbit2Part0
+import CardinalityTwelveSevenSingletonAndTriplePeripheralOrbit2Part1
+import CardinalityTwelveSevenSingletonAndTriplePeripheralOrbit2Part2
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 55000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 3500000
+
+theorem cardinalityTwelveSevenSingletonAndTriplePeripheralOrbitOK2 : ∀ b∈cardinalityTwelveSevenSingletonAndTriplePeripheralWires2, orbitChoiceValid cardinalityTwelveSevenSingletonAndTriplePeripheralShape cardinalityTwelveSevenSingletonAndTriplePeripheralFix2 2051 b := by
+  intro b h
+  change b ∈ (cardinalityTwelveSevenSingletonAndTriplePeripheralWires2_0 ++ cardinalityTwelveSevenSingletonAndTriplePeripheralWires2_1 ++ cardinalityTwelveSevenSingletonAndTriplePeripheralWires2_2) at h
+  apply (List.mem_append.mp h).elim
+  rotate_left
+  · exact cardinalityTwelveSevenSingletonAndTriplePeripheralOrbitOK2Part2 b
+  intro h
+  apply (List.mem_append.mp h).elim
+  rotate_left
+  · exact cardinalityTwelveSevenSingletonAndTriplePeripheralOrbitOK2Part1 b
+  intro h
+  exact cardinalityTwelveSevenSingletonAndTriplePeripheralOrbitOK2Part0 b h
+
+end UnionClosedBoundary.FiniteMask

@@ -61,3 +61,17 @@ The [bound in line 1990](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a
 ## Two-rainbow domination on paths
 
 `PathTwoRainbow.lean` checks the exact formula `floor(n/2)+1` on every nonempty path, using GraphCalc's convention of at most one color per vertex. An uncolored vertex must be interior and have two differently colored neighbors; the uncolored vertices are therefore independent. Alternating the two colors on the occupied positions attains the bound. Claw-free trees are paths, so the file proves the equalities in physical catalogue lines 1567, 1586 (equivalently 1567), and 1587 for nontrivial claw-free trees.
+
+## Exact path Laplacian spectrum
+
+For the path on `N=n+1≥1` vertices, the checked Laplacian characteristic polynomial is
+`X · ∏_{k=1}^{N−1} (X − (2−2 cos(kπ/N)))`.
+The proof uses the signed vertex-edge incidence matrix `B`. Lean checks every entry of both `BBᵀ` (the path Laplacian) and `BᵀB` (twice the identity minus the adjacency matrix of the path on the edge indices). The rectangular characteristic-polynomial identity gives the extra zero factor. A separate scalar-reflection lemma transforms the previously checked sine spectrum of the smaller path.
+
+- [Entry calculations](PathIncidenceProducts.lean)
+- [Laplacian and Gram identities](PathLapMatrices.lean)
+- [Scalar reflection of characteristic polynomials](CharpolyScalarReflect.lean)
+- [Final factorization](PathLapSpectrum.lean)
+- [One- and two-vertex cases; all-orders theorem](PathLapAllOrders.lean)
+- [Zero is simple and the nonzero roots lie in (0,4)](PathLapPositive.lean)
+- [Root characterization and the largest root](PathLapLargest.lean)

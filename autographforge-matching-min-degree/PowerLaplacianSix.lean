@@ -12,12 +12,12 @@ set_option linter.unusedSectionVars false
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- At the subcubic Laplacian threshold, the largest-coordinate
-component is cubic and alternates signs on all edges. -/
-theorem threshold {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s)
-    (hs : 6≤s) (cap : ∀ v,G.degree v≤3) :
-    s=6 ∧ ∃ x : V→ℝ, ∃ M : ℝ, 0<M ∧ (∃ v,|x v|=M) ∧
-      ∀ v, |x v|=M → G.degree v=3 ∧ ∀ w,G.Adj v w → x w= -x v := by
+/-- At twice the degree cap, the largest-coordinate
+component is regular at the cap and alternates signs on all edges. -/
+theorem threshold {D : ℕ} {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s)
+    (hs : 2*(D:ℝ)≤s) (cap : ∀ v,G.degree v≤D) :
+    s=2*(D:ℝ) ∧ ∃ x : V→ℝ, ∃ M : ℝ, 0<M ∧ (∃ v,|x v|=M) ∧
+      ∀ v, |x v|=M → G.degree v=D ∧ ∀ w,G.Adj v w → x w= -x v := by
   classical
   let L : Module.End ℝ (V→ℝ) := (G.lapMatrix ℝ).toLin'
   have r : L.charpoly.IsRoot s := by simpa only [L,Matrix.charpoly_toLin'] using rt
@@ -37,10 +37,10 @@ theorem threshold {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s)
     rw [G.lapMatrix_mulVec_apply] at e
     exact e
   have sign (v : V) (h : |x v|=M) :
-      s=6 ∧ G.degree v=3 ∧ ∀ w,G.Adj v w → x w= -x v := by
+      s=2*(D:ℝ) ∧ G.degree v=D ∧ ∀ w,G.Adj v w → x w= -x v := by
     let N := G.neighborFinset v
     let d := G.degree v
-    have dcap : (d:ℝ)≤3 := by exact_mod_cast cap v
+    have dcap : (d:ℝ)≤D := by exact_mod_cast cap v
     have sv : 0≤s-d := by linarith
     have cardN : N.card=d := G.card_neighborFinset_eq_degree v
     have xsign : x v=M ∨ x v= -M := by
@@ -61,11 +61,11 @@ theorem threshold {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s)
       have hd : 0≤2*(d:ℝ)-s := by
         rw [es] at nonnegSum
         exact nonneg_of_mul_nonneg_left nonnegSum pos
-      have ss : s=6 := by linarith
-      have dd : d=3 := by
-        have : (d:ℝ)=3 := by linarith
+      have ss : s=2*(D:ℝ) := by linarith
+      have dd : d=D := by
+        have : (d:ℝ)=D := by linarith
         exact_mod_cast this
-      have zeros : ∑ w∈N,(M+x w)=0 := by rw [es,ss,dd]; norm_num
+      have zeros : ∑ w∈N,(M+x w)=0 := by rw [es,ss,dd]; ring
       refine ⟨ss,dd,fun w adj=>?_⟩
       have zz := (Finset.sum_eq_zero_iff_of_nonneg (fun w _=>nonnegative w)).mp zeros w
         ((G.mem_neighborFinset v w).mpr adj)
@@ -83,27 +83,33 @@ theorem threshold {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s)
       have hd : 0≤2*(d:ℝ)-s := by
         rw [es] at nonnegSum
         exact nonneg_of_mul_nonneg_left nonnegSum pos
-      have ss : s=6 := by linarith
-      have dd : d=3 := by
-        have : (d:ℝ)=3 := by linarith
+      have ss : s=2*(D:ℝ) := by linarith
+      have dd : d=D := by
+        have : (d:ℝ)=D := by linarith
         exact_mod_cast this
-      have zeros : ∑ w∈N,(M-x w)=0 := by rw [es,ss,dd]; norm_num
+      have zeros : ∑ w∈N,(M-x w)=0 := by rw [es,ss,dd]; ring
       refine ⟨ss,dd,fun w adj=>?_⟩
       have zz := (Finset.sum_eq_zero_iff_of_nonneg (fun w _=>nonnegative w)).mp zeros w
         ((G.mem_neighborFinset v w).mpr adj)
       linarith
   exact ⟨(sign p rfl).1,x,M,pos,⟨p,rfl⟩,fun v h=>(sign v h).2⟩
 
-/-- A cubic bipartite maximum-coordinate component is incompatible
-with observing a subcubic graph from a single power seed. -/
-theorem row5511 [Nonempty V] {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s)
-    (small : 6*(power G:ℝ)≤s) : ¬∀ v,G.degree v≤3 := by
+/-- A bipartite maximum-coordinate component of degree at least three is incompatible
+with observing the graph from a single power seed. -/
+theorem no_threshold_power [Nonempty V] {D : ℕ} (minD : 3≤D) {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s)
+    (small : (2*(D:ℝ))*(power G:ℝ)≤s) : ¬∀ v,G.degree v≤D := by
   intro cap
   have pos := PowerPositiveConsequences.power_pos G
   have hp : (1:ℝ)≤power G := by exact_mod_cast pos
-  obtain ⟨eq,x,M,pm,⟨p,hp'⟩,atPeak⟩ := threshold G rt (by linarith) cap
+  have dpos : 0<(D:ℝ) := by exact_mod_cast (show 0<D by omega)
+  have pd : 0<2*(D:ℝ) := by positivity
+  have lower : (2*(D:ℝ))*1≤(2*(D:ℝ))*(power G:ℝ) := mul_le_mul_of_nonneg_left hp pd.le
+  rw [mul_one] at lower
+  obtain ⟨eq,x,M,pm,⟨p,hp'⟩,atPeak⟩ := threshold G rt (lower.trans small) cap
   have one : power G=1 := by
-    have e : (power G:ℝ)=1 := by linarith
+    rw [eq] at small
+    have ub : (power G:ℝ) ≤ 1 := le_of_mul_le_mul_left (by simpa only [mul_one] using small) pd
+    have e : (power G:ℝ)=1 := le_antisymm ub hp
     exact_mod_cast e
   have ex : {n | ∃ S : Finset V,n=S.card ∧ ∀ v,Observed G S v}.Nonempty :=
     ⟨_,univ,rfl,fun _=>Observed.root (mem_univ _)⟩
@@ -151,7 +157,7 @@ theorem row5511 [Nonempty V] {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s
         have high : ({u,v}:Finset V).card≤2 := (card_insert_le _ _)
           |>.trans (by simp)
         omega
-  obtain ⟨a,ua⟩ := (G.degree_pos_iff_exists_adj u).mp (by rw [(atPeak u ap).1]; decide)
+  obtain ⟨a,ua⟩ := (G.degree_pos_iff_exists_adj u).mp (by rw [(atPeak u ap).1]; omega)
   have aa := step ap ua
   have cover : G.neighborFinset a ⊆ ({u}:Finset V) := by
     intro w mw
@@ -165,10 +171,15 @@ theorem row5511 [Nonempty V] {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s
   rw [G.card_neighborFinset_eq_degree,(atPeak a aa).1,card_singleton] at low
   omega
 
+theorem row5511 [Nonempty V] {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s)
+    (small : 6*(power G:ℝ)≤s) : ¬∀ v,G.degree v≤3 :=
+  no_threshold_power G (by decide : 3≤3) rt (by norm_num; exact small)
+
 theorem row5510 [Nonempty V] {s : ℝ} (rt : (G.lapMatrix ℝ).charpoly.IsRoot s)
     (small : 6*(power G:ℝ)≤s) : ¬G.IsRegularOfDegree 3 :=
   fun cubic=>row5511 G rt small (fun v=>(cubic v).le)
 
+#print axioms no_threshold_power
 #print axioms row5510
 #print axioms row5511
 #print axioms threshold

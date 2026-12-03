@@ -23,9 +23,25 @@ private theorem walk_cross {V : Type*} {H : SimpleGraph V} (level : V→ℕ)
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V)
 
-theorem outer_set_diam (conn : G.Connected)
+/-- Distance layers from a diameter endpoint, retaining the two boundary windows. -/
+structure LayerProfile (S : Finset V) where
+  source : V
+  target : V
+  left : ℕ
+  right : ℕ
+  ordered : left≤right
+  right_le : right≤G.diam
+  diameter_at : G.dist source target=G.diam
+  vertexOutsideCard : right+1-left≤(univ\S).card
+  outliers : left+(G.diam-right)≤(S.filter (Extreme (G.dist source) left right)).card
+  extreme_mem : ∀ v,Extreme (G.dist source) left right v → v∈S
+  first : 0<(S.filter (Near (G.dist source) left)).card
+  last : 0<(S.filter (Near (G.dist source) (right+1))).card
+  middle : ∀ j,left<j→j≤right→2≤(S.filter (Near (G.dist source) j)).card
+
+theorem outer_layers (conn : G.Connected)
     (tri : ∀ a b c,G.Adj a b → G.Adj a c → ¬G.Adj b c)
-    {S : Finset V} (ok : OuterDominates G S) : G.diam+1≤2*S.card := by
+    {S : Finset V} (ok : OuterDominates G S) : Nonempty (LayerProfile G S) := by
   let _ : Nonempty V := conn.nonempty
   obtain ⟨s,t,st⟩ := G.exists_dist_eq_diam
   let L := G.diam
@@ -126,7 +142,39 @@ theorem outer_set_diam (conn : G.Connected)
     have Dm : d∈S.filter (Near level j) := mem_filter.mpr ⟨ds,⟨by omega,by omega⟩⟩
     have Em : e∈S.filter (Near level j) := mem_filter.mpr ⟨es,⟨by omega,by omega⟩⟩
     exact one_lt_card.mpr ⟨d,Dm,e,Em,dif⟩
-  exact window_bound level S ab bL extCapacity first last mid
+  have sz : b+1-a≤U.card := by
+    have cover : Icc a b⊆Z := by
+      intro j hj
+      obtain ⟨low,high⟩ := mem_Icc.mp hj
+      by_cases e : j=a
+      · exact e.symm ▸ aZ
+      · let T : Set V := {x|x∉S}
+        let H := G.induce T
+        let A : T := ⟨u,ua⟩
+        let B : T := ⟨v,vb⟩
+        have hA : level A.val≤j-1 := by change level u≤j-1; rw [hu]; omega
+        have hB : j-1<level B.val := by change j-1<level v; rw [hv]; omega
+        have Hstep (x y : T) (e : H.Adj x y) :
+            level y.val≤level x.val+1 ∧ level x.val≤level y.val+1 := step x.val y.val e
+        obtain ⟨p,q,pq,cp,cq⟩ := walk_cross (fun z : T=>level z.val) Hstep (ok.2 A B).some hA hB
+        change level q.val=j-1+1 at cq
+        exact mem_image.mpr ⟨q.val,mem_sdiff.mpr ⟨mem_univ _,q.prop⟩,cq.trans (by omega)⟩
+    have H := (card_le_card cover).trans card_image_le
+    rw [Nat.card_Icc] at H
+    exact H
+  have forced (v : V) (e : Extreme level a b v) : v∈S := by
+    by_contra hs
+    have mem : level v∈Z := mem_image.mpr ⟨v,mem_sdiff.mpr ⟨mem_univ _,hs⟩,rfl⟩
+    have lo := min'_le Z _ mem
+    have hi := le_max' Z _ mem
+    rcases e with lo'|hi' <;> omega
+  exact ⟨⟨s,t,a,b,ab,bL,tL,sz,extCapacity,forced,first,last,mid⟩⟩
+
+theorem outer_set_diam (conn : G.Connected)
+    (tri : ∀ a b c,G.Adj a b → G.Adj a c → ¬G.Adj b c)
+    {S : Finset V} (ok : OuterDominates G S) : G.diam+1≤2*S.card := by
+  obtain ⟨P⟩ := outer_layers G conn tri ok
+  exact window_bound (G.dist P.source) S P.ordered P.right_le P.outliers P.first P.last P.middle
 
 theorem outer_gamma_diam (conn : G.Connected)
     (tri : ∀ a b c,G.Adj a b → G.Adj a c → ¬G.Adj b c)

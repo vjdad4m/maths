@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay archived Lean sources for the two twelve-point peripheral profiles."""
+"""Replay archived Lean sources for twelve-point peripheral profiles."""
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -13,6 +13,7 @@ import tempfile
 PROFILES = {
     "nine": ("CardinalityTwelveNineTiedPairPeripheral", "twelve-nine-tied-pair-peripheral-archive", 5150),
     "eight": ("CardinalityTwelveEightTwoSingletonPeripheralTiedPair", "twelve-eight-singleton-peripheral-pair-archive", 3500),
+    "eight-pair": ("CardinalityTwelveEightTiedPairTwoPeripheral", "twelve-eight-tied-pair-two-peripheral-archive", 4550),
 }
 SOURCE = Path(__file__).resolve().parent
 

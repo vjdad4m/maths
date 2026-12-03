@@ -1,0 +1,12 @@
+import CardinalityTwelveSevenTiedPairTripleOrbit18Part0
+
+namespace UnionClosedBoundary.FiniteMask
+open Finset NineMask
+set_option maxRecDepth 55000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 3500000
+
+theorem cardinalityTwelveSevenTiedPairTripleOrbitOK18 : ∀ b∈cardinalityTwelveSevenTiedPairTripleWires18, orbitChoiceValid cardinalityTwelveSevenTiedPairTripleShape cardinalityTwelveSevenTiedPairTripleFix18 56 b := by
+  exact cardinalityTwelveSevenTiedPairTripleOrbitOK18Part0
+
+end UnionClosedBoundary.FiniteMask

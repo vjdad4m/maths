@@ -53,3 +53,7 @@ Finally, domination, independent domination, and the Slater degree-sequence boun
 ## Exact adjacency spectrum
 
 [Lean checks the characteristic polynomial](PathSineSpectrum.lean) by diagonalizing the path's adjacency matrix with sine eigenvectors. In decreasing order, its eigenvalues are 2 cos(jπ/(n+1)), for j=1,…,n. In particular, zero has multiplicity one for odd n and zero for even n. [Verified consequences](PathSpectralRows.lean) prove [line 1897](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1897), [line 2456](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L2456) and [line 2464](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L2464). The tight small-order cosine bounds, including the six-vertex case, use exact identities, not a numeric approximation.
+
+## Burning versus total domination
+
+The [bound in line 1990](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1990) is false: the 74-vertex path is a subcubic counterexample. Combining the exact path burning and total-domination formulas, Lean proves that the proposed bound holds on nontrivial paths exactly for n≤73 or 82≤n≤84. [Proof and witness](PathBurningTotal.lean).

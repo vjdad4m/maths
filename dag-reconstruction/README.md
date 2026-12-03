@@ -372,3 +372,11 @@ For a retained vertex of card degree pair (i,j), the full pair can only be (i,j)
 Lean proves the criterion for oriented digraphs without universal adjacency, including DAGs. One sufficient condition is that distinct full imbalances (outdegree minus indegree) differ by at least three. In particular, it suffices that all imbalances have the same residue modulo three. Unlike the separate coordinate-gap criterion, this can hold even when there are consecutive indegrees and consecutive outdegrees.
 
 [Joint separation and an imbalance corollary](DagJointSeparated.lean)
+
+## One repeated higher emitter degree
+
+Consider a height-one digraph with two emitters of the same outdegree d>1, with all other outdegrees greater than one distinct. There may be arbitrarily many degree-one emitters. Assume deleting a degree-d emitter can be distinguished from deleting a receiver by the outdegree threshold signature. In particular, this holds when some positive degree at most d is absent.
+
+Delete one of the two equal-degree emitters. At each receiver the remaining equal-degree predecessor is a single labeled bit. The full deck also determines the histogram of the sum of the two predecessor bits, within each class defined by the other predecessor-degree counts. These two histograms determine the joint bit histogram: a sum of two forces both bits on, a sum of zero forces both off, and the surviving-bit count splits the two mixed types. Thus the original receiver sets can be matched with the two equal-degree emitters distinguished. The degree-one emitters are then matched within their receiver classes.
+
+[Two-bit histogram lemma](DagTwoBitHistogram.lean) · [Distinguished deletion and receiver refinement](DagRepeatedPair.lean) · [Reconstruction and degree-gap corollary](DagRepeatedPairRestore.lean)

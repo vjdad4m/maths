@@ -30,22 +30,25 @@ private theorem to_finset {S : Finset V} (h : CherryForcing.Forces G S) :
   rw [card_singleton] at small
   exact st a ha small ((G.mem_neighborFinset _ _).mpr e)
 
-theorem power_seed_witness (cap : ∀ a,G.degree a≤3) {S : Finset V}
+/-- At each power seed retain at least one adjacent vertex, when there
+is one, and omit at most one neighbor. This yields an ordinary forcing
+set of size at most the degree cap times the power seed count. -/
+theorem power_seed_witness_degree {D : ℕ} (minD : 2≤D) (cap : ∀ a,G.degree a≤D) {S : Finset V}
     (seen : ∀ a,Observed G S a) :
-    ∃ T : Finset V,T.card≤3*S.card ∧ CherryForcing.Forces G T ∧
+    ∃ T : Finset V,T.card≤D*S.card ∧ CherryForcing.Forces G T ∧
       (∀ a∈T,(∃ b,G.Adj a b) → ∃ b∈T,G.Adj a b) := by
   classical
-  have design (v : V) : ∃ T : Finset V,T⊆G.neighborFinset v ∧ T.card≤2 ∧
+  have design (v : V) : ∃ T : Finset V,T⊆G.neighborFinset v ∧ T.card≤D-1 ∧
       (G.neighborFinset v\T).card≤1 ∧
       ((∃ b,G.Adj v b) → T.Nonempty) := by
-    by_cases small : G.degree v≤2
+    by_cases small : G.degree v≤D-1
     · exact ⟨G.neighborFinset v,Subset.rfl,by rw [card_neighborFinset_eq_degree]; exact small,
         by simp,fun ⟨b,e⟩=>⟨b,(G.mem_neighborFinset _ _).mpr e⟩⟩
-    · have eq : G.degree v=3 := by have hi := cap v; omega
+    · have eq : G.degree v=D := by have hi := cap v; omega
       obtain ⟨a,e⟩ := (G.degree_pos_iff_exists_adj v).mp (by omega)
       have m := (G.mem_neighborFinset _ _).mpr e
       let T := (G.neighborFinset v).erase a
-      have size : T.card=2 := by rw [card_erase_of_mem m,card_neighborFinset_eq_degree,eq]
+      have size : T.card=D-1 := by rw [card_erase_of_mem m,card_neighborFinset_eq_degree,eq]
       have diff : (G.neighborFinset v)\T⊆({a}:Finset V) := by
         intro b hb
         obtain ⟨bv,bt⟩ := mem_sdiff.mp hb
@@ -54,12 +57,16 @@ theorem power_seed_witness (cap : ∀ a,G.degree a≤3) {S : Finset V}
         fun _=>card_pos.mp (by omega)⟩
   choose B sub size shortage nonempty using design
   let T := S∪S.biUnion B
-  have cost : T.card≤3*S.card := by
-    have d : (S.biUnion B).card≤2*S.card := calc
+  have cost : T.card≤D*S.card := by
+    have d : (S.biUnion B).card≤(D-1)*S.card := calc
       _ ≤ ∑ v∈S,(B v).card := card_biUnion_le
-      _ ≤ ∑ _v∈S,(2:ℕ) := sum_le_sum (fun v _=>size v)
+      _ ≤ ∑ _v∈S,(D-1) := sum_le_sum (fun v _=>size v)
       _ = _ := by simp [Nat.mul_comm]
-    exact (card_union_le _ _).trans (by omega)
+    calc
+      _ ≤ S.card+(S.biUnion B).card := card_union_le _ _
+      _ ≤ S.card+(D-1)*S.card := Nat.add_le_add_left d _
+      _ = (1+(D-1))*S.card := by rw [Nat.add_mul,Nat.one_mul]
+      _ = D*S.card := by congr 1; omega
   refine ⟨T,cost,?_,?_⟩
   · intro X inc stable
     have blue (v : V) (hv : v∈S) : v∈X := inc (mem_union_left _ hv)
@@ -93,22 +100,22 @@ private theorem min_power :
   apply Nat.sInf_mem (s:={n | ∃ S : Finset V,n=S.card ∧ ∀ v,Observed G S v})
   exact ⟨_,univ,rfl,fun _=>Observed.root (mem_univ _)⟩
 
-theorem zero_bound (cap : ∀ a,G.degree a≤3) : zero G≤3*power G := by
+theorem zero_bound_degree {D : ℕ} (minD : 2≤D) (cap : ∀ a,G.degree a≤D) : zero G≤D*power G := by
   obtain ⟨S,sz,h⟩ := min_power G
-  obtain ⟨T,ct,t,_⟩ := power_seed_witness G cap h
+  obtain ⟨T,ct,t,_⟩ := power_seed_witness_degree G minD cap h
   have q : zero G≤T.card :=
     Nat.sInf_le (s:={n | ∃ W : Finset V,W.card=n ∧ CherryForcing.Forces G W}) ⟨T,rfl,t⟩
-  omega
+  exact q.trans (sz.symm ▸ ct)
 
-theorem psd_bound (cap : ∀ a,G.degree a≤3) : psd G≤3*power G := by
+theorem psd_bound_degree {D : ℕ} (minD : 2≤D) (cap : ∀ a,G.degree a≤D) : psd G≤D*power G := by
   obtain ⟨S,sz,h⟩ := min_power G
-  obtain ⟨T,ct,t,_⟩ := power_seed_witness G cap h
+  obtain ⟨T,ct,t,_⟩ := power_seed_witness_degree G minD cap h
   have q : psd G≤T.card :=
     Nat.sInf_le (s:={n | ∃ W : Finset V,n=W.card ∧ AutoGraphForge373.PSDSet G W})
       ⟨T,rfl,OrdinaryForcingPSD.ordinary_to_psd G _ t⟩
-  omega
+  exact q.trans (sz.symm ▸ ct)
 
-theorem total_bound (cap : ∀ a,G.degree a≤3) : CographPSD.totalForcingNumber G≤3*power G := by
+theorem total_bound_degree {D : ℕ} (minD : 2≤D) (cap : ∀ a,G.degree a≤D) : CographPSD.totalForcingNumber G≤D*power G := by
   by_cases iso : ∃ v,∀ u,¬G.Adj v u
   · obtain ⟨v,hv⟩ := iso
     have impossible : {n | ∃ S : Finset V,S.card=n ∧ CographPSD.TotalForces G S}=∅ := by
@@ -128,14 +135,30 @@ theorem total_bound (cap : ∀ a,G.degree a≤3) : CographPSD.totalForcingNumber
     rw [impossible,Nat.sInf_empty]
     omega
   · obtain ⟨S,sz,h⟩ := min_power G
-    obtain ⟨T,ct,t,ne⟩ := power_seed_witness G cap h
+    obtain ⟨T,ct,t,ne⟩ := power_seed_witness_degree G minD cap h
     have good : CographPSD.TotalForces G T := by
       refine ⟨to_finset G t,fun v mv=>ne v mv ?_⟩
       by_contra! h
       exact iso ⟨v,h⟩
     have q : CographPSD.totalForcingNumber G≤T.card :=
       Nat.sInf_le (s:={n | ∃ W : Finset V,W.card=n ∧ CographPSD.TotalForces G W}) ⟨T,rfl,good⟩
-    omega
+    exact q.trans (sz.symm ▸ ct)
+
+
+theorem power_seed_witness (cap : ∀ a,G.degree a≤3) {S : Finset V}
+    (seen : ∀ a,Observed G S a) :
+    ∃ T : Finset V,T.card≤3*S.card ∧ CherryForcing.Forces G T ∧
+      (∀ a∈T,(∃ b,G.Adj a b) → ∃ b∈T,G.Adj a b) :=
+  power_seed_witness_degree G (by decide : 2≤3) cap seen
+
+theorem zero_bound (cap : ∀ a,G.degree a≤3) : zero G≤3*power G :=
+  zero_bound_degree G (by decide : 2≤3) cap
+
+theorem psd_bound (cap : ∀ a,G.degree a≤3) : psd G≤3*power G :=
+  psd_bound_degree G (by decide : 2≤3) cap
+
+theorem total_bound (cap : ∀ a,G.degree a≤3) : CographPSD.totalForcingNumber G≤3*power G :=
+  total_bound_degree G (by decide : 2≤3) cap
 
 theorem row5485 [Nonempty V] (small : 3*power G<G.maxDegree) : ¬∀ a,G.degree a≤3 := by
   intro cap
@@ -165,6 +188,9 @@ theorem row5498 (h : power G<psd G) : ¬G.IsTree := by
   have z := TreePSDOne.exact_one G t
   omega
 
+#print axioms zero_bound_degree
+#print axioms psd_bound_degree
+#print axioms total_bound_degree
 #print axioms row5484
 #print axioms row5485
 #print axioms row5486

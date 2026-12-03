@@ -59,14 +59,18 @@ theorem zero_count_eq_kernel :
   rw [Nat.card_eq_fintype_card]
   omega
 
-theorem nullity_bound (cap : ∀ a,G.degree a≤3) :
-    AdjacencyNullityTwo.zeroCount G ≤ 3*power G := by
+theorem nullity_bound_degree {D : ℕ} (minD : 2≤D) (cap : ∀ a,G.degree a≤D) :
+    AdjacencyNullityTwo.zeroCount G ≤ D*power G := by
   have ex : {n | ∃ S : Finset V,n=S.card ∧ ∀ v,AutoGraphPowerBurning.Observed G S v}.Nonempty :=
     ⟨_,univ,rfl,fun _=>AutoGraphPowerBurning.Observed.root (mem_univ _)⟩
   obtain ⟨S,eq,h⟩ := Nat.sInf_mem ex
   change power G=S.card at eq
-  obtain ⟨T,sz,ht,_⟩ := SubcubicPowerZero.power_seed_witness G cap h
+  obtain ⟨T,sz,ht,_⟩ := SubcubicPowerZero.power_seed_witness_degree G minD cap h
   exact ((zero_count_eq_kernel G).le.trans (adjacency_ker_le G ht)).trans (eq.symm ▸ sz)
+
+theorem nullity_bound (cap : ∀ a,G.degree a≤3) :
+    AdjacencyNullityTwo.zeroCount G ≤ 3*power G :=
+  nullity_bound_degree G (by decide : 2≤3) cap
 
 theorem row5490 (h : 3*power G<AdjacencyNullityTwo.zeroCount G) :
     ¬∀ a,G.degree a≤3 := fun cap=>(nullity_bound G cap).not_gt h
@@ -75,6 +79,7 @@ theorem row5489 (h : 3*power G<AdjacencyNullityTwo.zeroCount G) :
     ¬G.IsRegularOfDegree 3 := fun cub=>row5490 G h (fun a=>(cub a).le)
 
 #print axioms adjacency_ker_le
+#print axioms nullity_bound_degree
 #print axioms row5489
 #print axioms row5490
 end SubcubicPowerNullity

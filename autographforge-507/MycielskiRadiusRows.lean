@@ -18,6 +18,25 @@ theorem radius_le_two (n : ℕ) : radius (family (n+1)) ≤ 2 := by
     exact_mod_cast a
   exact (Nat.sInf_le (s:=Set.range (eccentricity G)) ⟨apex,rfl⟩).trans small
 
+/-- The apex gives radius at most two, and every vertex misses a
+different vertex, so the radius is exactly two. -/
+theorem radius_eq_two (n : ℕ) : radius (family (n+1)) = 2 := by
+  apply le_antisymm (radius_le_two n)
+  apply le_csInf
+  · exact ⟨_,apex,rfl⟩
+  · rintro k ⟨v,rfl⟩
+    let G := family (n+1)
+    have m : ∃ w, v≠w ∧ ¬G.Adj v w := by
+      rcases v with (v|(v|v))
+      · exact ⟨apex,(by intro h; cases h),fun h=>h⟩
+      · exact ⟨old v,(by intro h; cases h),fun h=>(family n).loopless.irrefl v h⟩
+      · obtain ⟨a⟩ := vertsNonempty n
+        exact ⟨old a,(by intro h; cases h),fun h=>h⟩
+    obtain ⟨w,ne,na⟩ := m
+    have d0 : G.dist v w ≠ 0 := fun h=>ne ((family_connected (n+1)).dist_eq_zero_iff.mp h)
+    have d1 : G.dist v w ≠ 1 := fun h=>na (G.dist_eq_one_iff_adj.mp h)
+    exact (show 2≤G.dist v w by omega).trans (Finset.le_sup (f:=G.dist v) (mem_univ w))
+
 /-- Bounded radius does not bound the chromatic number, even for
 connected triangle-free graphs. -/
 theorem arbitrary_chromatic_at_radius_two (n : ℕ) :
@@ -46,6 +65,7 @@ theorem row5538 :
   rw [k]
   simpa using (show radius (family 2)+1<4 by omega)
 
+#print axioms radius_eq_two
 #print axioms arbitrary_chromatic_at_radius_two
 #print axioms row5528
 #print axioms row5538

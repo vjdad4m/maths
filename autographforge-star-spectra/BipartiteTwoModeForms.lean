@@ -14,7 +14,8 @@ theorem bipartite_modes (c : G.Coloring (Fin 2)) (x : V→ℝ) (a : ℝ)
       x ⬝ᵥ ((G.lapMatrix ℝ).mulVec x)=modeDegree G x-a ∧
       y ⬝ᵥ ((G.lapMatrix ℝ).mulVec y)=modeDegree G x+a ∧
       x ⬝ᵥ ((G.lapMatrix ℝ).mulVec y)=modeDegreeImbalance G c x ∧
-      y ⬝ᵥ ((G.lapMatrix ℝ).mulVec x)=modeDegreeImbalance G c x := by
+      y ⬝ᵥ ((G.lapMatrix ℝ).mulVec x)=modeDegreeImbalance G c x ∧
+      y=(fun i=>colorSign c i*x i) := by
   let y : V→ℝ := fun i=>colorSign c i*x i
   have hy : (G.adjMatrix ℝ).mulVec y=(-a) • y := by
     funext i
@@ -48,5 +49,5 @@ theorem bipartite_modes (c : G.Coloring (Fin 2)) (x : V→ℝ) (a : ℝ)
     have H := Matrix.dotProduct_transpose_mulVec (G.lapMatrix ℝ) x y
     rw [G.isSymm_lapMatrix ℝ,xy] at H
     exact H.symm
-  exact ⟨y,sy,ortho,rev,xx,yy,xy,yx⟩
+  exact ⟨y,sy,ortho,rev,xx,yy,xy,yx,rfl⟩
 end LapComplement

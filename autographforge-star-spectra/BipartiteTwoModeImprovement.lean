@@ -11,7 +11,7 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 theorem bipartite_modeDegree_ge_abs (c : G.Coloring (Fin 2)) (x : V→ℝ) (a : ℝ)
     (an : a≠0) (hn : x ⬝ᵥ x=1) (hx : (G.adjMatrix ℝ).mulVec x=a • x) :
     |a|≤modeDegree G x := by
-  obtain ⟨y,_,_,_,xx,yy,_,_⟩ := bipartite_modes G c x a an hn hx
+  obtain ⟨y,_,_,_,xx,yy,_,_,_⟩ := bipartite_modes G c x a an hn hx
   have p := lap_num_nonneg G x
   have q := lap_num_nonneg G y
   rw [xx] at p

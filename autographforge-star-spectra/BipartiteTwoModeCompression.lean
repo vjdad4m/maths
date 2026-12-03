@@ -34,7 +34,7 @@ theorem bipartite_two_mode_compression (c : G.Coloring (Fin 2)) (x : V→ℝ) (a
     (an : a≠0) (hn : x ⬝ᵥ x=1) (hx : (G.adjMatrix ℝ).mulVec x=a • x)
     (ub : ∀ t : ℝ,(G.lapMatrix ℝ).charpoly.IsRoot t → t≤s) :
     modeDegree G x + Real.sqrt (a^2+(modeDegreeImbalance G c x)^2) ≤ s := by
-  obtain ⟨y,sy,ortho,rev,xx,yy,xy,yx⟩ := bipartite_modes G c x a an hn hx
+  obtain ⟨y,sy,ortho,rev,xx,yy,xy,yx,_⟩ := bipartite_modes G c x a an hn hx
   exact quad_bound_from_modes _ x y _ a _ s
     (rayleigh_bound _ s (G.isHermitian_lapMatrix (R:=ℝ)) ub) hn sy ortho rev xx yy xy yx
 

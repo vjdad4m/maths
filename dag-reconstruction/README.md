@@ -384,3 +384,21 @@ Delete one of the two equal-degree emitters. At each receiver the remaining equa
 A missing positive **indegree** at most d also makes the deletion distinguishable. A receiver deletion that matched the degree-d emitter would have to remove an indegree-d receiver. Its indegree threshold signature there includes every threshold through d, whereas deleting an emitter cannot contribute at an unoccupied indegree. This gives a second criterion, even when all outdegrees from one through d occur.
 
 [Indegree-gap corollary](DagRepeatedPairDualGap.lean)
+
+## Complete reconstruction at order six
+
+**Theorem.** A directed acyclic graph on six vertices is determined up to isomorphism by its complete vertex-deletion deck. The comparison digraph is not assumed acyclic; that property is recovered from the deck first.
+
+In topological order there are 15 possible arcs and hence 32,768 masks. A deck invariant is calculated from the six card invariants by summing fixed integer scores modulo a fixed modulus. The proof does not assume that this fingerprint is collision-free. For every mask, Lean checks an explicit permutation and its inverse to the representative decoded from that fingerprint. Thus if two masks have the same deck, they have the same representative and are isomorphic. Lean also verifies every entry of the five-vertex card-score cache used to speed the calculations.
+
+An untrusted offline generator produced the tables and found 5,984 distinct representatives. The theorem itself depends only on propext, Classical.choice and Quot.sound. It does not rely on native computation or an external enumeration result. This settles the six-vertex case of MO-105613, not the unrestricted conjecture.
+
+[Final theorem](DagSixFinite.lean) · [Deck invariant](DagSixBase.lean) · [Certificate checks](DagSixEval.lean) · [Replay script](check-six.sh)
+
+Replay with Lean 4.33.1 and an already built matching Mathlib checkout:
+
+```sh
+bash check-six.sh /path/to/mathlib
+```
+
+To regenerate the optional data tables independently, compile [the witness generator](dag-six-generate.cpp), pass it an output data file, then run [the packing script](dag-six-pack.py) with that input and a temporary output directory. No generated file needs to be trusted for replay.

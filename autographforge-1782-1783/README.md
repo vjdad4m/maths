@@ -11,3 +11,9 @@
 Lean certifies the full shortest-path matrix. The diagonal is zero, each row changes by at most one across each edge, and from each nonzero entry an edge leads to an entry one smaller. Together these show every reported distance is both a lower bound on path lengths and the length of an actual path. Summing the matrix and maximizing three-distance sums gives the two exact invariants.
 
 [Mean-distance proof](DiamondMeanDistance.lean) · [Triameter and double Roman proof](DiamondDoubleRoman.lean) · [Sources](sources.md)
+
+## Row 1805
+
+The same graph also refutes [normalized row 1805](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L1805). A checked two-color labeling assigns one color to each of ten vertices, with every uncolored vertex seeing both colors. The proposed triameter bound is therefore at most (17/6)·10−5/3 = 80/3, below 27. The witness also works if a vertex may carry both colors, since it does not need that option.
+
+[Lean proof](DiamondRainbow.lean)

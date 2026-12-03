@@ -79,11 +79,35 @@ theorem cut_not_unique (evenDeg : ∀ v,Even (G.degree v)) (S : Finset V)
   rw [count] at parity
   exact (by decide : ¬ Even (1:ℕ)) parity
 
+/-- There is no cut of size one. This is the only structural property
+used by the distance-layer estimates below. -/
+def NoSingletonCut : Prop :=
+  ∀ (S : Finset V) {a b : V}, a∈S → b∉S → G.Adj a b →
+    (∀ u∈S,∀ v∉S,G.Adj u v → u=a ∧ v=b) → False
+
+theorem even_no_singleton_cut (ev : ∀ v,Even (G.degree v)) : NoSingletonCut G := by
+  intro S a b ha hb e h
+  exact cut_not_unique G ev S ha hb e h
+
+open scoped Sym2 in
+omit [Fintype V] [DecidableRel G.Adj] in
+theorem no_bridge_no_singleton_cut
+    (nob : ∀ a b,G.Adj a b → ¬G.IsBridge s(a,b)) : NoSingletonCut G := by
+  intro S a b ha hb e one
+  have nr := nob a b e
+  rw [isBridge_iff,not_not] at nr
+  obtain ⟨w⟩ := nr
+  obtain ⟨u,hu,v,hv,f⟩ := walk_cross (G.deleteEdges {s(a,b)}) S w ha hb
+  obtain ⟨g,avoid⟩ := deleteEdges_adj.mp f
+  obtain ⟨rfl,rfl⟩ := one u hu v hv g
+  exact avoid (Set.mem_singleton _)
+
 noncomputable def ball (x : V) (r : ℕ) : Finset V := univ.filter (fun v=>G.dist x v≤r)
 private noncomputable def layer (x : V) (r : ℕ) : Finset V := univ.filter (fun v=>G.dist x v=r)
 
+omit [DecidableRel G.Adj] in
 private theorem consecutive_layers {x y : V} (h : G.Reachable x y)
-    (evenDeg : ∀ v,Even (G.degree v)) (r : ℕ) (d : r<G.dist x y) :
+    (cuts : NoSingletonCut G) (r : ℕ) (d : r<G.dist x y) :
     3≤(layer G x r).card+(layer G x (r+1)).card := by
   let S := ball G x r
   have cross (u v : V) (hu : u∈S) (hv : v∉S) (e : G.Adj u v) :
@@ -110,7 +134,7 @@ private theorem consecutive_layers {x y : V} (h : G.Reachable x y)
   have W : (layer G x (r+1))={v} := by
     rw [eqV,mem_singleton] at mv
     rw [eqV,mv]
-  apply cut_not_unique G evenDeg S hu hv e
+  apply cuts S hu hv e
   intro a ha b hb e'
   obtain ⟨al,bl⟩ := cross a b ha hb e'
   rw [U,mem_singleton] at al
@@ -137,13 +161,14 @@ private theorem ball_succ (x : V) (r : ℕ) :
   have b := (mem_filter.mp h).2
   omega
 
-theorem ball_order (conn : G.Connected) (evenDeg : ∀ v,Even (G.degree v)) (x y : V)
+omit [DecidableRel G.Adj] in
+theorem ball_order_of_cut (conn : G.Connected) (cuts : NoSingletonCut G) (x y : V)
     (r : ℕ) : r≤G.dist x y → 3*r+2≤2*(ball G x r).card := by
   induction r using Nat.twoStepInduction with
   | zero => intro _; rw [ball_zero G conn,card_singleton]
   | one =>
     intro h
-    have z := consecutive_layers G (conn x y) evenDeg 0 (by omega)
+    have z := consecutive_layers G (conn x y) cuts 0 (by omega)
     have eq : layer G x 0=ball G x 0 := by
       ext v
       simp [layer,ball]
@@ -156,25 +181,41 @@ theorem ball_order (conn : G.Connected) (evenDeg : ∀ v,Even (G.degree v)) (x y
   | more n hn _ =>
     intro nd
     have h := hn (by omega)
-    have z := consecutive_layers G (conn x y) evenDeg (n+1) (by omega)
+    have z := consecutive_layers G (conn x y) cuts (n+1) (by omega)
     have a := ball_succ G x n
     have b := ball_succ G x (n+1)
     change (ball G x (n+2)).card=(ball G x (n+1)).card+(layer G x (n+2)).card at b
     change 3≤(layer G x (n+1)).card+(layer G x (n+2)).card at z
     omega
-theorem pair_distance_bound (conn : G.Connected) (evenDeg : ∀ v,Even (G.degree v)) (x y : V) :
+omit [DecidableRel G.Adj] in
+theorem pair_distance_bound_of_cut (conn : G.Connected) (cuts : NoSingletonCut G) (x y : V) :
     3*G.dist x y+2≤2*Fintype.card V := by
-  have h := ball_order G conn evenDeg x y _ le_rfl
+  have h := ball_order_of_cut G conn cuts x y _ le_rfl
   have cap := card_le_univ (ball G x (G.dist x y))
   omega
 
-theorem row5253 (conn : G.Connected) (evenDeg : ∀ v,Even (G.degree v)) :
+omit [DecidableRel G.Adj] in
+theorem diameter_bound_of_cut (conn : G.Connected) (cuts : NoSingletonCut G) :
     3*G.diam+2≤2*Fintype.card V := by
   let _ : Nonempty V := conn.nonempty
   obtain ⟨x,y,h⟩ := G.exists_dist_eq_diam
   rw [←h]
-  exact pair_distance_bound G conn evenDeg x y
+  exact pair_distance_bound_of_cut G conn cuts x y
 
+theorem ball_order (conn : G.Connected) (ev : ∀ v,Even (G.degree v)) (x y : V)
+    (r : ℕ) : r≤G.dist x y → 3*r+2≤2*(ball G x r).card :=
+  ball_order_of_cut G conn (even_no_singleton_cut G ev) x y r
+
+theorem pair_distance_bound (conn : G.Connected) (ev : ∀ v,Even (G.degree v)) (x y : V) :
+    3*G.dist x y+2≤2*Fintype.card V :=
+  pair_distance_bound_of_cut G conn (even_no_singleton_cut G ev) x y
+
+theorem row5253 (conn : G.Connected) (ev : ∀ v,Even (G.degree v)) :
+    3*G.diam+2≤2*Fintype.card V :=
+  diameter_bound_of_cut G conn (even_no_singleton_cut G ev)
+
+#print axioms no_bridge_no_singleton_cut
+#print axioms diameter_bound_of_cut
 #print axioms row5253
 #print axioms cut_not_unique
 #print axioms consecutive_layers

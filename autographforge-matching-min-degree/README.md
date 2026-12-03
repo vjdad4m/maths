@@ -56,3 +56,26 @@ on that same domain. If the rows are read as including singletons, the
 one-vertex graph is a counterexample to all three: its matching number is
 zero and both Slater and PSD forcing numbers are one. Lean checks the domain
 boundary and the singleton values on standard axioms.
+
+## Spectral radius and parity
+
+For a subcubic graph the adjacency spectrum lies in [-3,3]. If its
+maximum matching has at least two edges this already gives
+`spectral_radius ≤ matching_number + 1`. If it has just one edge and a
+degree-three vertex c, all edges must touch c: otherwise an edge not
+incident to c is disjoint from one of c's three incident edges. The
+nonzero eigenvalues of this star with possible isolates satisfy
+`λ² = degree(c)`, by the eigenvector equations. The remaining cases
+have maximum degree at most two, or no edges. This proves [row 5071](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5071).
+
+[Row 5085](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5085)
+follows from the handshaking lemma: a cubic graph has even order.
+
+For a connected two-colored graph the parity of the distance between two
+vertices is exactly whether their colors differ. Thus the sum of the three
+distances of any triple is even. This gives
+[row 5086](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5086)
+on the connected domain and
+[row 5087](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5087)
+for trees. The checked triameter is the maximum over distinct triples,
+with value zero if none exists.

@@ -96,6 +96,46 @@ theorem first_slice_iso (m : Mask) (hm : m.val < 65536) (low : IsFastMinimum m) 
 #print axioms first_slice_iso
 end DagSeven
 """)
+    write(out, "DagSevenForcedFirstEighth", """import DagSevenForcedOuter00
+import DagSevenForcedOuter01
+import DagSevenForcedOuter02
+import DagSevenForcedOuter03
+import DagSevenFullTagSound
+
+open DagPathSquare
+namespace DagSeven
+
+private theorem first_eighth_outer (k : Fin 4) (g j : Fin 16) (i : Fin 256) :
+    ForcedWitness (forcedIndex ⟨256*k.val+16*g.val+j.val,
+      by have := k.isLt; have := g.isLt; have := j.isLt; omega⟩ i) := by
+  fin_cases k
+  · exact forced_outer_00 g j i
+  · exact forced_outer_01 g j i
+  · exact forced_outer_02 g j i
+  · exact forced_outer_03 g j i
+
+/-- All 262,144 masks in the first contiguous slice pass the checked replay. -/
+theorem first_eighth_witness (m : Mask) (hm : m.val < 262144) : ForcedWitness m := by
+  let k : Fin 4 := ⟨m.val/65536, by omega⟩
+  let g : Fin 16 := ⟨(m.val%65536)/4096, by omega⟩
+  let j : Fin 16 := ⟨(m.val%4096)/256, by omega⟩
+  let i : Fin 256 := ⟨m.val%256, Nat.mod_lt _ (by decide)⟩
+  have eq : forcedIndex ⟨256*k.val+16*g.val+j.val,
+      by have := k.isLt; have := g.isLt; have := j.isLt; omega⟩ i = m := by
+    apply Fin.ext
+    change 256*(256*(m.val/65536)+16*((m.val%65536)/4096)+(m.val%4096)/256)+m.val%256=m.val
+    omega
+  rw [←eq]
+  exact first_eighth_outer k g j i
+
+theorem first_eighth_iso (m : Mask) (hm : m.val < 262144) (low : IsFastMinimum m) :
+    Iso (graph m) (graph (decode fullBucket 32 (key (graph m)))) := by
+  obtain ⟨data,h⟩ := first_eighth_witness m hm
+  exact verifyFactored_sound h low full_tag_sound
+
+#print axioms first_eighth_iso
+end DagSeven
+""")
     imports = "".join(f"import DagSevenForcedOuter{k:02}\n" for k in range(32))
     code = """
 namespace DagSeven

@@ -486,3 +486,5 @@ lake env python3 "$repo/check-seven.py" "$work/lean" DagSevenForcedFirstSlice
 ```
 
 For the full replay, omit `--end 256` and target `DagSevenForcedAll`. That route assembles 8,192 checked blocks in bounded fan-in groups; its existence as a build target does not assert that all blocks have passed.
+
+The checked contiguous slice now extends through all `0 ≤ mask < 262,144`, exactly one eighth of the mask space. To reproduce the larger slice, use `--end 1024` in the same generation recipe and target `DagSevenForcedFirstEighth`. Lean's final `first_eighth_iso` theorem uses only the standard axioms. The full 2,097,152-mask replay is separate and is not asserted here.

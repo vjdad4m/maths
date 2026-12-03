@@ -107,3 +107,11 @@ Each unmatched vertex has d attachments in total, so there are at most as
 many unmatched vertices as matched edges. The isolated-vertex case is
 excluded by existence of an edge cover. Hence in either case the minimum
 edge cover has size at most twice the maximum matching.
+
+For the unrestricted reading of [row 5053](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5053),
+six disjoint triangles give a claw-free counterexample. A matching uses
+at most one edge per triangle, so its size is at most 6. An edge cover
+uses at least two edges per triangle, so its size is at least 12.
+Then `7m+5 ≤ 47 < 48 ≤ 4ρ`, exactly the row's strict premise.
+`TriangleEdgeCoverGap.lean` checks the statements and existence of a
+minimum edge cover. This witness does not have connectedness.

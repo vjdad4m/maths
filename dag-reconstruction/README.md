@@ -364,3 +364,11 @@ Once both graphs are known to be balanced and oriented, use any matched card. A 
 **Theorem:** every balanced oriented digraph on at least five vertices is reconstructible from its complete vertex-deletion deck, even against an arbitrary comparison digraph. Acyclicity and even degrees are not required.
 
 [Recognition and reconstruction](DagBalanced.lean)
+
+## Separating joint degree pairs
+
+For a retained vertex of card degree pair (i,j), the full pair can only be (i,j), (i+1,j), or (i,j+1) in an oriented digraph. Suppose at most one of these three pairs occurs in the full graph, for every (i,j). Whenever the joint profile is reconstructible, the card pair then identifies both incident-arc losses. Consequently a single matched card extends to an isomorphism.
+
+Lean proves the criterion for oriented digraphs without universal adjacency, including DAGs. One sufficient condition is that distinct full imbalances (outdegree minus indegree) differ by at least three. In particular, it suffices that all imbalances have the same residue modulo three. Unlike the separate coordinate-gap criterion, this can hold even when there are consecutive indegrees and consecutive outdegrees.
+
+[Joint separation and an imbalance corollary](DagJointSeparated.lean)

@@ -402,3 +402,17 @@ bash check-six.sh /path/to/mathlib
 ```
 
 To regenerate the optional data tables independently, compile [the witness generator](dag-six-generate.cpp), pass it an output data file, then run [the packing script](dag-six-pack.py) with that input and a temporary output directory. No generated file needs to be trusted for replay.
+
+## Balanced digraphs with pairs of opposite arcs
+
+Balance is recognizable from the deck even when pairs of opposite arcs are allowed. When a vertex is deleted, an opposite pair changes indegree and outdegree together and does not change the imbalance. The squared-imbalance formula therefore has the same leading factor as before, with total incident degree corrected by subtracting twice the reciprocal degree. The reciprocal graph also has a reconstructible deck, so the correction is determined by the original cards.
+
+Once balance is known, the imbalance at a retained vertex determines any one-way arc lost. A zero imbalance leaves only a choice between no incident arc and a pair of opposite arcs. This proves reconstruction on at least five vertices if the reciprocal graph has any of the following properties:
+
+- A vertex with no reciprocal neighbor.
+- All reciprocal degrees even.
+- A degree-separating vertex, in the sense of the earlier single-card criterion.
+
+The comparison digraph can be arbitrary. The theorem does not impose acyclicity and does not assume all directed degrees are even.
+
+[General squared-imbalance identity](DagMixedBalance.lean) · [Reconstruction with reciprocal arcs](DagMixedBalancedReconstruction.lean)

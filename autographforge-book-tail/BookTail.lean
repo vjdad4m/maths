@@ -2,7 +2,7 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Data.Multiset.Sort
 import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Data.Nat.Lattice
+import Mathlib.Order.Lattice.Nat
 import Mathlib.Topology.Path
 import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Tactic.Linarith
@@ -65,8 +65,8 @@ instance (x y : V) : Decidable (edge x y) := by unfold edge; infer_instance
 
 def graph : SimpleGraph V where
   Adj := edge
-  symm := by change ∀ x y, edge x y → edge y x; decide
-  loopless := by change ∀ x, ¬edge x x; decide
+  symm := ⟨by decide⟩
+  loopless := ⟨by decide⟩
 
 instance (x y : V) : Decidable (graph.Adj x y) := inferInstanceAs (Decidable (edge x y))
 
@@ -76,8 +76,8 @@ theorem noK4 : graph.CliqueFree 4 := by
   have check : ∀ a b : V, graph.Adj a b → ∀ c : V, graph.Adj a c → graph.Adj b c →
       ∀ d : V, graph.Adj a d → graph.Adj b d → ¬graph.Adj c d := by decide
   by_contra bad
-  obtain ⟨f⟩ := (not_cliqueFree_iff _).mp bad
-  have adj (i j : Fin 4) (ne : i≠j) : graph.Adj (f i) (f j) := f.map_adj_iff.mpr ne
+  obtain ⟨f⟩ := (not_cliqueFree_iff_top_isContained _).mp bad
+  have adj (i j : Fin 4) (ne : i≠j) : graph.Adj (f i) (f j) := f.toHom.map_adj ne
   exact check (f 0) (f 1) (adj 0 1 (by decide)) (f 2) (adj 0 2 (by decide))
     (adj 1 2 (by decide)) (f 3) (adj 0 3 (by decide)) (adj 1 3 (by decide)) (adj 2 3 (by decide))
 
@@ -307,7 +307,7 @@ noncomputable def witnessDrawing : PlaneDrawing graph where
     apply Path.ext
     funext t
     change mix (point b) (point a) t = mix (point a) (point b) (1-(t:ℝ))
-    apply Prod.ext <;> change _ = _ <;> dsimp [mix] <;> ring
+    apply Prod.ext <;> dsimp [mix] <;> ring
   avoids_vertex := by
     intro a b e v s hs ht meet
     let arc := segmentPath (point a) (point b)

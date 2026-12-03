@@ -21,3 +21,11 @@ For vertex cover, the disjoint triangles already cost 20t+18 vertices. A connect
 Thus no fixed additive constant repairs the proposed bound, even within connected K₄-free cubic graphs.
 
 [Family graph](CubicHubTreeModel.lean) · [Cubicity](CubicHubTreeDegrees.lean) · [K₄-freeness](CubicHubTreeClique.lean) · [Exact matching](CubicHubMatchingExact.lean) · [Cover lower bound and unbounded gap](CubicHubTreeCover.lean)
+
+## Both parameters are exact in the family
+
+The vertex-cover number is exactly **20t+18+ceiling(t/2)**. For the lower bound, each covered spine hub can account for at most two connector triangles with an uncovered port, and a covered pendant hub can account for at most one. For the upper bound, select every odd-indexed spine hub. Omit the connector port attached to that selected endpoint, and use a fixed six-vertex cover in every cap that includes its attachment port.
+
+The scaled difference is exactly 3·ceiling(t/2)+2. Along even parameters, the ratio of the cover number to the matching number tends to 41/30. Lean therefore rules out every smaller rational slope on this class with any fixed additive allowance. This is a lower bound on the best universal slope, not a proof that 41/30 is universally sufficient.
+
+[Exact cover and affine obstruction](CubicHubCoverExact.lean)

@@ -23,3 +23,5 @@ For any finite simple graph on `N` vertices, `L(G)+L(Gᶜ)=NI−J` where `J` is 
 [The standalone equivalence theorem](LapOrderEquality.lean) assembles both directions for every nonempty graph using a reachable-set cut in the complement. It includes the one-vertex case.
 
 [Dimension of the order eigenspace](LapOrderMultiplicity.lean): its vectors are exactly the zero-sum vectors in the complement Laplacian kernel. The dimension is one less than the number of complement components, by rank-nullity for the sum functional on that kernel.
+
+[Interior eigenspace reflection](LapSpectrumReflection.lean): for a spectral value other than zero or the graph order, reflection about half the order preserves the whole eigenspace when taking the complement. This follows because every eigenvector for a nonzero eigenvalue has total sum zero.

@@ -7,3 +7,5 @@ The physical rows [5012–5016 in the pinned normalized catalogue](https://githu
 - [5014](CographSpectralOrder.lean): on the same connected nontrivial domain, `3 diameter/2 ≤ λmax`. The only order below three is two, where connectedness makes the diameter one.
 
 The mean uses the sum over ordered distinct vertex pairs divided by `n(n−1)`. The cograph definition is induced-`P₄)-free. The statements use the three standard Lean axioms only.
+
+[All Laplacian roots of a finite cograph are integral](CographSpectralIntegral.lean). The proof is by strong induction on the vertex count. An induced subgraph of a cograph is a cograph, and complementation preserves the cograph condition because the complementary four-vertex path is again a path. If the graph is disconnected, each root belongs to a smaller component. If it is connected with at least two vertices, its complement is disconnected. Every root other than 0 and the order reflects to a root of the complement, then reduces to a smaller component. This is a formal proof of the classical integrality property.

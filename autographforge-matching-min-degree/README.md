@@ -34,3 +34,25 @@ a claw with v. If there are one or two unmatched neighbors, add an edge
 from v to one of them. The resulting matching always has at least half the
 degree of v. `MatchingClawFree.lean` checks the argument and uses the
 definition of claw-freeness in `ClawFreeTreePath.lean`.
+
+## Domination, Slater number, and PSD forcing
+
+A maximum matching in any graph without isolated vertices has a choice of
+one endpoint from each matched edge that dominates the graph. For a fixed
+matched edge ab, choose a if every unmatched neighbor of b is also adjacent
+to a. Otherwise one unmatched neighbor of b is not adjacent to a, which
+precludes any unmatched neighbor of a by two-edge augmentation. In that case
+choose b. Every unmatched vertex has a matched neighbor and is therefore
+covered by this choice. Counting closed neighborhoods gives the Slater
+bound `slater ≤ matching_number`.
+
+This proves [row 5077](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5077)
+for connected graphs of order at least two, and
+[row 5078](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5078)
+for trees of order at least two. The PSD forcing number of a tree is one;
+on at least two vertices it has an edge and hence matching number at least
+one, which proves [row 5076](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5076)
+on that same domain. If the rows are read as including singletons, the
+one-vertex graph is a counterexample to all three: its matching number is
+zero and both Slater and PSD forcing numbers are one. Lean checks the domain
+boundary and the singleton values on standard axioms.

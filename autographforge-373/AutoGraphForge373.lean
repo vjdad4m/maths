@@ -1,5 +1,5 @@
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Data.Nat.Lattice
+import Mathlib.Order.Lattice.Nat
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Lean.Elab.Tactic.Omega
 
@@ -236,7 +236,7 @@ private theorem forest_unique (forest : G.IsAcyclic) {B : Set V} {v w u : V}
     rcases Sym2.eq_iff.mp eq with h | h
     · exact different h.2
     · exact vw.ne h.1)
-  exact (isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp forest vw)).2
+  exact (isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp forest vw))
     (other.reachable.trans (ru.map embed).symm)
 
 private theorem forest_adj_step (forest : G.IsAcyclic) {B : Set V} {v w : V}
@@ -268,9 +268,9 @@ private theorem uniform [Fintype V] {S : Finset V} (h : ∀ v, ∃ n, v ∈ roun
 every vertex by itself PSD-forces a finite tree. -/
 theorem tree_psd_one [Fintype V] (tree : G.IsTree) : psd G = 1 := by
   classical
-  obtain ⟨s⟩ := tree.isConnected.nonempty
+  obtain ⟨s⟩ := tree.connected.nonempty
   have full : PSDSet G {s} := uniform G (fun v =>
-    forest_reaches G tree.IsAcyclic (mem_singleton_self s) (tree.isConnected.preconnected v s))
+    forest_reaches G tree.isAcyclic (mem_singleton_self s) (tree.connected.preconnected v s))
   have ex : {n | ∃ S : Finset V, n = S.card ∧ PSDSet G S}.Nonempty :=
     ⟨_,{s},rfl,full⟩
   obtain ⟨A,cost,n,all⟩ := Nat.sInf_mem ex
@@ -298,7 +298,7 @@ theorem cograph_tree_values [Fintype V] (cg : Cograph G) (tree : G.IsTree) :
     have cw : c ∉ B := bc.ne'
     have same : WhiteConnected G B a c :=
       ⟨aw,cw,(show (G.induce Bᶜ).Adj ⟨a,aw⟩ ⟨c,cw⟩ from ac).reachable⟩
-    exact ac.ne' (forest_unique G tree.IsAcyclic (B := B) rfl ab.symm bc same)
+    exact ac.ne' (forest_unique G tree.isAcyclic (B := B) rfl ab.symm bc same)
   have rect : Rectangle G := fun a b c d ab bc cd => cg a b c d ab bc cd (tri ab bc) (tri bc cd)
   have one := tree_psd_one G tree
   have hi := (power_le_psd G rect).trans one.le
@@ -306,7 +306,7 @@ theorem cograph_tree_values [Fintype V] (cg : Cograph G) (tree : G.IsTree) :
     ⟨_,univ,rfl,fun v => .root (mem_univ v)⟩
   obtain ⟨S,cost,full⟩ := Nat.sInf_mem ex
   change power G = S.card at cost
-  obtain ⟨v⟩ := tree.isConnected.nonempty
+  obtain ⟨v⟩ := tree.connected.nonempty
   exact ⟨Nat.le_antisymm hi (cost.symm ▸ card_pos.mpr (seed_of_observed G (full v))),one⟩
 
 theorem row1221 [Fintype V] (_nontrivial : 2 ≤ Fintype.card V) (cg : Cograph G)

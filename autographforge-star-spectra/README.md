@@ -27,3 +27,5 @@ For any finite simple graph on `N` vertices, `L(G)+L(Gᶜ)=NI−J` where `J` is 
 [Interior eigenspace reflection](LapSpectrumReflection.lean): for a spectral value other than zero or the graph order, reflection about half the order preserves the whole eigenspace when taking the complement. This follows because every eigenvector for a nonzero eigenvalue has total sum zero.
 
 [Algebraic multiplicities](LapAlgebraicMultiplicity.lean): equality with eigenspace dimensions follows from the real Hermitian spectral theorem. In particular, the characteristic-polynomial root at the order has multiplicity one less than the number of complement components, and the interior reflection preserves algebraic multiplicity.
+
+[Degree from the Laplacian spectrum](LapLargestRoot.lean): at a vertex of positive degree d, some Laplacian root is at least d+1. If all roots are below 4 then maximum degree is at most 2. Thus [physical row 5029](LapDegreeThreshold.lean) and [physical row 5025](LapDegreeThresholdClique.lean) hold at AutoGraphForge revision 4d1a8afc99447cacd2328cca20e47b6493e8dbc5.

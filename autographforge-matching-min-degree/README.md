@@ -129,3 +129,37 @@ of size at most `m+1`. This contradicts the strict premise `7m+5<4ρ`.
 The connected theorem and the disjoint-triangle counterexample together
 locate exactly the domain distinction, without relying on an external
 near-perfect-matching theorem. Both are kernel-audited with standard axioms.
+
+## Vertex covers in bipartite graphs, and independent sets in regular graphs
+
+A maximum matching and a minimum vertex cover have the same size in a
+bipartite graph. Here is the Hall proof checked by `KonigCatalogue.lean`.
+Let A be the left side and m the maximum matching size. If m≥|A|, A is
+already a cover of size at most m. Otherwise add |A|−m−1 dummy targets
+adjacent to all left vertices. Hall cannot match all of A to the augmented
+targets: at most that many vertices can use dummies, so the real edges
+would give a larger matching. A deficient subset S therefore yields the
+vertex cover (A∖S)∪N(S) of size at most m. The reverse bound follows
+because a cover must hit each of the disjoint matching edges.
+
+This gives rows [5081–5082](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5081-L5082).
+For [row 5052](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5052),
+a nontrivial tree has m≥1 and vertex-cover number m, so the advertised
+strict inequality cannot hold. The one-vertex tree is the exception,
+with both numbers zero.
+
+In a positive-degree regular graph any independent set satisfies Hall's
+condition: each of its subsets sends d edges per vertex to its neighborhood
+and each neighbor receives at most d of them. A matching therefore
+saturates the independent set. This proves [row 5073](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5073)
+and [row 5095](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5095)
+when the independent set is nonempty. For degree zero the matching number
+is zero, so it cannot be half a positive independent-set size.
+
+The PSD forcing number of a tree is one, making the equality of
+[row 5089](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5089)
+impossible (it would require m=11/3). Likewise the minimum degree of a
+nontrivial tree is one, which makes the matching number in
+[row 5091](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5091)
+equal to 7/2. For the one-vertex tree both the minimum degree and matching
+number are zero, so it cannot satisfy that equality either.

@@ -1,4 +1,4 @@
-import CardinalityEightOneSevenBoard
+import CardinalityEightMaskTools
 
 namespace UnionClosedBoundary.NineMask
 open Finset

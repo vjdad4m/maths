@@ -299,3 +299,16 @@ A subset-sum inversion, verified by induction on inclusion, recovers the
 number of vertices with each exact incoming neighborhood from those common
 successor counts. Matching the vertices within each neighborhood class
 extends the alignment to a graph isomorphism.
+
+## Receiver signatures from the deletion deck
+
+For a height-one digraph, count the vertices with outdegree at least j before and after deleting a vertex. The difference at a positive threshold j has two interpretations:
+
+- If the deleted vertex is an emitter of outdegree d, the difference is 1 when j≤d and 0 otherwise.
+- If it is a receiver or an isolated vertex, the difference is exactly the number of its predecessors of original outdegree j.
+
+The original outdegree profile is already reconstructible, so the known emitter contributions can be removed from the histogram of these vectors. The remaining histogram gives the multiset of predecessor outdegrees at every receiving or isolated vertex, up to relabeling. Lean turns this into reconstruction whenever the positive outdegrees are pairwise distinct, **including when an emitter has outdegree one**. Reversal gives the corresponding indegree result. These are additional cases of MO-105613, not a resolution of the full conjecture.
+
+[Receiver signature theorem](DagDegreeSignatures.lean) · [Reconstruction and reversal](DagDistinctDegreeReconstruction.lean)
+
+The same deck infrastructure now also checks [directed Kelly counting](DagMotifDeck.lean): for any fixed directed motif on fewer vertices than the graph, the number of injective, not necessarily induced, embeddings is reconstructible. Every occurrence is counted once for each deletion outside its image.

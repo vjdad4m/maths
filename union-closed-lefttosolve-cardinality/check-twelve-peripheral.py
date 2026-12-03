@@ -15,6 +15,9 @@ PROFILES = {
     "eight": ("CardinalityTwelveEightTwoSingletonPeripheralTiedPair", "twelve-eight-singleton-peripheral-pair-archive", 3500),
     "eight-pair": ("CardinalityTwelveEightTiedPairTwoPeripheral", "twelve-eight-tied-pair-two-peripheral-archive", 4550),
     "six-pairs": ("CardinalityTwelveSixThreeTiedPairs", "twelve-six-three-tied-pairs-archive", 3500),
+    "six-pair-pair": ("CardinalityTwelveSixTiedPairAndPairTwoPeripheral", "twelve-six-pair-pair-two-peripheral-archive", 3500),
+    "six-pair-triple": ("CardinalityTwelveSixTiedPairAndTriplePeripheral", "twelve-six-pair-triple-peripheral-archive", 3500),
+    "six-two-pair-attachments": ("CardinalityTwelveSixTwoTiedPairPeripheral", "twelve-six-two-pair-peripheral-archive", 3500),
 }
 SOURCE = Path(__file__).resolve().parent
 

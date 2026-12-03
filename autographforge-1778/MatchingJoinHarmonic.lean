@@ -120,6 +120,16 @@ theorem cover_not_affine_in_harmonic (A K : ℕ) :
   have nn : (0:ℚ)≤k := Nat.cast_nonneg k
   nlinarith
 
+theorem normalized1811_counterexample :
+    (graph 2 14).Connected ∧ cover 2 14=16 ∧ harmonic 2 14=1427/174 ∧
+      ¬(cover 2 14 : ℚ)≤(35/18)*harmonic 2 14 := by
+  have c := cover_exact 2 14 (by decide)
+  have h : harmonic 2 14=1427/174 := by rw [harmonic_formula _ _ (by decide)]; norm_num [D,d]
+  refine ⟨connected 2 14 (by decide),c,h,?_⟩
+  rw [c,h]
+  norm_num
+
+#print axioms normalized1811_counterexample
 #print axioms harmonic_formula
 #print axioms normalized1778_counterexample
 #print axioms cover_not_affine_in_harmonic

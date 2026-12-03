@@ -322,3 +322,15 @@ Together with the earlier no-degree-one theorem, only one pattern remains for th
 **Theorem:** every loopless height-one digraph of order at least four with at most three emitters is reconstructible from its full vertex-deletion deck. The comparison digraph is arbitrary. The dual allows at most three receivers instead. The in-fork and out-fork show that the order threshold cannot be reduced.
 
 [Arbitrary degree-one emitters](DagLeafTails.lean) · [Equal pair and one leaf](DagThreeTailPair.lean) · [Complete three-emitter theorem](DagThreeTailComplete.lean)
+
+## A separating sink works beyond height one
+
+Call a sink p separating if no predecessor of p has outdegree exactly one larger than a nonpredecessor's outdegree. This excludes a degree-one predecessor automatically, because p itself is a nonpredecessor of outdegree zero.
+
+The threshold-one deletion signature characterizes a card deleting a sink with no degree-one predecessors: deleting an emitter would lose at least one positive outdegree, as would deleting the unique successor of a degree-one emitter. Thus a matching card deletes another sink, and the full signature matches the degree histogram of vertices pointing to the two deleted sinks.
+
+Compare a retained vertex and its image in that card. If one pointed to the deleted sink and the other did not, their full outdegrees would differ by exactly one. The matched degree histograms of predecessors and nonpredecessors would then give a forbidden consecutive pair in the original graph. Since the deleted sinks emit nothing, restoring them now extends the card isomorphism.
+
+Lean proves this for loopless digraphs on at least five vertices, or from four vertices for acyclic digraphs using the checked order-four obstruction classification. The dual criterion uses a separating source. In particular, every acyclic digraph of order at least four with only even outdegrees is reconstructible; there is no bound on its height or number of emitters.
+
+[Separating-sink theorem](DagSeparatedSink.lean) · [Acyclic and even-degree corollaries](DagSeparatedSinkCorollaries.lean)

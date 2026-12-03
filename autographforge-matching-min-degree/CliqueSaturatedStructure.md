@@ -23,3 +23,17 @@ crossing edges. The Lean proof uses only the standard kernel axioms.
 To replay the cross-directory imports, use the `ChordalBasis` module
 from `autographforge-book-forts`, which provides the elimination-order
 lemma.
+
+## Exact characterization
+
+[CliqueSaturatedConverse.lean](CliqueSaturatedConverse.lean) proves the
+converse. The matching condition holds
+exactly when there is a maximum clique C whose outside is independent,
+no two crossing edges are
+disjoint, and either C has even size or C has no crossing edges.
+
+Indeed, those restrictions mean a matching uses at most one outside
+vertex, and none when the clique has odd size. Counting endpoints and
+using parity gives the bound. The same file shows that the crossing
+edges, when present, all have one common endpoint: either a vertex of
+C or a vertex outside C.

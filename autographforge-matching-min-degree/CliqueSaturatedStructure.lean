@@ -28,12 +28,13 @@ private theorem no_extra {M : Family V} (m : IsMaximum G M) {C : Finset V}
   rw [card_insert_of_notMem pm,hc] at bound
   omega
 
-theorem extreme_clique_partition {M : Family V} (m : IsMaximum G M)
+theorem extreme_clique_partition_full {M : Family V} (m : IsMaximum G M)
     (h : 2*M.card≤G.cliqueNum) :
-    ∃ C : Finset V, G.IsClique (C:Set V) ∧
+    ∃ C : Finset V, G.IsClique (C:Set V) ∧ C.card=G.cliqueNum ∧
       (∀ ⦃x y⦄, x∉C → y∉C → ¬G.Adj x y) ∧
       (∀ ⦃a b x y⦄, a∈C → b∈C → a≠b → x∉C → y∉C → x≠y →
-        G.Adj x a → G.Adj y b → False) := by
+        G.Adj x a → G.Adj y b → False) ∧
+      (Even C.card ∨ (∀ ⦃x b⦄,x∉C → b∈C → ¬G.Adj x b)) := by
   classical
   obtain ⟨C,c⟩ := G.exists_isNClique_cliqueNum
   have sz := c.card_eq
@@ -43,7 +44,7 @@ theorem extreme_clique_partition {M : Family V} (m : IsMaximum G M)
     obtain ⟨N,hn,hm,_,hnc⟩ := match_even_clique G _ B hb (c.isClique.subset hB)
     have mm := m.2.2 _ hn hm
     omega
-  refine ⟨C,c.isClique,?_,?_⟩
+  refine ⟨C,c.isClique,sz,?_,?_,?_⟩
   · intro x y hx hy e
     by_cases q : C.card=2*M.card
     · exact no_extra G m c.isClique q hx hy e
@@ -62,6 +63,26 @@ theorem extreme_clique_partition {M : Family V} (m : IsMaximum G M)
       omega
     exact no_extra G m (c.isClique.subset sub) s (fun h=>hx (sub h))
       (fun h=>ne_of_mem_erase h rfl) xa
+
+  · by_cases q : C.card=2*M.card
+    · exact Or.inl ⟨M.card,by omega⟩
+    · refine Or.inr ?_
+      intro x b hx hb e
+      have sub : C.erase b⊆C := erase_subset _ _
+      have s : (C.erase b).card=2*M.card := by
+        rw [card_erase_of_mem hb]
+        omega
+      exact no_extra G m (c.isClique.subset sub) s (fun h=>hx (sub h))
+        (fun h=>ne_of_mem_erase h rfl) e
+
+theorem extreme_clique_partition {M : Family V} (m : IsMaximum G M)
+    (h : 2*M.card≤G.cliqueNum) :
+    ∃ C : Finset V, G.IsClique (C:Set V) ∧
+      (∀ ⦃x y⦄, x∉C → y∉C → ¬G.Adj x y) ∧
+      (∀ ⦃a b x y⦄, a∈C → b∈C → a≠b → x∉C → y∉C → x≠y →
+        G.Adj x a → G.Adj y b → False) := by
+  obtain ⟨C,c,_,i,t,_⟩ := extreme_clique_partition_full G m h
+  exact ⟨C,c,i,t⟩
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 theorem p4free_of_partition {C : Finset V} (c : G.IsClique (C:Set V))

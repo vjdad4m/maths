@@ -36,7 +36,7 @@ theorem mem_used {M : Family V} {v : V} :
 theorem not_mem_used_of_mem {M : Family V} {p : Finset V} {x : V}
     (hx : x∉used M) (hp : p∈M) : x∉p := fun h => hx (mem_used.mpr ⟨p,hp,h⟩)
 
-private theorem add_matching {M : Family V} {p : Finset V} (m : Matching M)
+theorem add_matching {M : Family V} {p : Finset V} (m : Matching M)
     (d : ∀ q∈M, Disjoint p q) : Matching (insert p M) := by
   intro a ha b hb ab
   rcases mem_insert.mp ha with eq|ha

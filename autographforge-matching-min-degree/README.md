@@ -24,3 +24,13 @@ Build [MatchingTotal.lean](../autographforge-604/MatchingTotal.lean)
 before the three modules in this directory, in the order
 `MaximumMatchingAugment`, `MatchingDegreeBound`, `MatchingTriangleFree`.
 The final theorems use only standard Lean axioms.
+
+## The maximum-degree bound for claw-free graphs
+
+[Row 5056](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5056)
+also holds. Match maximally inside the neighbors of a vertex v. There are
+at most two unmatched neighbors: any three would be independent and form
+a claw with v. If there are one or two unmatched neighbors, add an edge
+from v to one of them. The resulting matching always has at least half the
+degree of v. `MatchingClawFree.lean` checks the argument and uses the
+definition of claw-freeness in `ClawFreeTreePath.lean`.

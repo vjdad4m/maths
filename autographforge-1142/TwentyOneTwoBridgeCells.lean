@@ -132,7 +132,7 @@ private theorem eleven_connected (m : ElevenPort.Model) (h : ElevenPort.Distingu
   obtain ⟨i,e⟩ := eq
   exact e ▸ ElevenWitnessPort.model_connected i
 
-private theorem cell_tag_shape (cub : ∀ x,G.degree x=3)
+theorem cell_tag_shape (cub : ∀ x,G.degree x=3)
     (tri : ∀ a b c,G.Adj a b→G.Adj a c→¬G.Adj b c)
     (plane : PlanarTheorem.HasIndependentEdgeDrawing G)
     {m : Fin 4} {B : Finset V} (h : CellTag G m B) :

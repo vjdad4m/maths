@@ -1,16 +1,27 @@
-# Planar one-exit regions on 21 vertices: the two-bridge decomposition
+# Exactly four planar 21-vertex one-exit types with two internal bridges
 
-Let `A` be an induced region of order 21 with exactly one edge to the rest of a finite simple cubic triangle-free graph that has an independent-edge straight-line drawing. If the induced graph has two internal bridges, it is connected, has exactly two bridges, and deleting them gives three connected components. Exactly the following component profiles are permitted by the decomposition theorem:
+Let `A` be an induced region of order 21 with exactly one edge to the rest of a finite simple cubic triangle-free graph with an independent-edge straight-line drawing. If the induced graph has at least two internal bridges, it has **exactly two**, and there are **exactly four** possible graphs up to isomorphism. All four occur in connected planar cubic triangle-free ambient graphs with 30 vertices, the smallest possible ambient order for a 21-vertex one-exit region.
 
-| Orders | Number of exits from each component in the ambient graph | Internal shapes |
+## Catalog
+
+| Models | Bridge-deletion components | Attachment pattern |
 | --- | --- | --- |
-| 9, 6, 6 | 1, 2, 2 | Edge-subdivided cube; two copies of the edge-deleted `K₃,₃` |
-| 9, 11, 1 | 1, 1, 3 | Edge-subdivided cube; one of the three eleven-vertex one-exit models; a single vertex |
+| 0 | Edge-subdivided cube and two copies of edge-deleted `K₃,₃` | One path of pieces, with the cube on one end and the exterior edge at the other end. |
+| 1–3 | Edge-subdivided cube, one of the three eleven-vertex one-exit models, and a single vertex | The single vertex touches both larger components and carries the exterior edge. |
 
-These are **necessary component profiles**. The decomposition theorem alone does not enumerate all ways to join the components or assert that each profile occurs.
+The two degree-two vertices in each six-vertex piece can be exchanged by an automorphism. Thus the path does not produce additional cases from choosing which port faces in which direction. This result does not classify pieces with zero or one internal bridge.
 
-## Why only these profiles?
+## Proof outline
 
-Cut both bridges. There are three cells, the total number of exits across the cells is five, and the order sum is 21. Give a cell of order `n` with `d` exits weight `n+4d`. Each cell has weight at least 13 by the planar port bounds, and the total is 41, so each has weight at most 15. Parity, the six-vertex lower bound for two exits, and the three-vertex boundary bound leave only `(n,d)=(9,1),(11,1),(6,2),(1,3)`. Satisfying the two sums then gives precisely the displayed profiles. The cell models are connected and have no internal bridges, so they really are the components after deletion. Marking a third bridge would force order at least 25 by the general bound.
+Cut both bridges. There are three cells, their combined exit count is five, and their order sum is 21. Give a cell of order `n` with `d` exits weight `n+4d`. The planar port bounds give each cell weight at least 13, and the total is 41, so each has weight at most 15. Parity and the smaller port bounds leave only `(n,d)=(9,1),(11,1),(6,2),(1,3)`. This gives exactly two cell profiles. The cell models are connected and bridge-free, so they are exactly the components after deletion. Three marked bridges would force order at least 25.
 
-Lean: [`TwentyOneTwoBridgeCells.lean`](TwentyOneTwoBridgeCells.lean), in particular `twenty_one_two_bridge_decomposition`. The kernel audit reports only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
+The single exterior edge and the inter-cell links then force the two attachment patterns in the table. The four splices are pairwise nonisomorphic by checked closed-walk signatures. Explicit integer-coordinate drawings certify all four ambient graphs. Finally, the complement of a one-exit region is also one-exit and needs at least nine vertices in a planar cubic triangle-free graph.
+
+## Checked files
+
+- [Exact classification and four realizations](TwentyOneTwoBridgeComplete.lean)
+- [Bridge-deletion components](TwentyOneTwoBridgeCells.lean), [attachment patterns](TwentyOneTwoBridgeLinks.lean), and [catalog completeness](TwentyOneTwoBridgeGlue.lean)
+- [Explicit model graphs and bridge certificates](TwentyOneTwoBridgeModels.lean) and [pairwise distinctness](TwentyOneTwoBridgeDistinct.lean)
+- [Ambient order lower bounds](BridgeAmbientBounds.lean)
+
+The classification and realizations use only the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`.

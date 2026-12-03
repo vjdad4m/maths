@@ -498,3 +498,10 @@ instead of `--end 256`, keep the assembly step, and also run
 The replay target is `DagSevenForcedPrefix12`. Its final theorem
 `DagSeven.Prefix12.iso` uses only the standard axioms. The full
 2,097,152-mask replay remains separate.
+
+The checked contiguous slice now extends through all `0 ≤ mask < 1,048,576`,
+exactly half the mask space. In the same recipe, use `--end 4096`, run
+`python3 "$repo/dag-seven-forced-prefix.py" "$work/lean" 16`, and target
+`DagSevenForcedPrefix16`. Lean's final `DagSeven.Prefix16.iso` theorem uses
+only the standard axioms. This is still a prefix, not the full order-seven
+reconstruction theorem.

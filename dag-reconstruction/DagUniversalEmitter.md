@@ -23,3 +23,8 @@ The theorem against arbitrary comparison digraphs is checked in
 emitter degrees 2, 3, 4, 5, repetitions at both 2 and 3, and no
 separating sink in the displayed orientation. The proof uses only
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+Two universal emitters also suffice without any missing degree: each
+receiver has at least two predecessors in their common outdegree class,
+whereas deleting an emitter has signature one in that position. The
+same reconstruction proof therefore applies.

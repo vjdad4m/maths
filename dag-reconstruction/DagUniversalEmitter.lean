@@ -146,6 +146,32 @@ theorem reconstruct_with_more_receivers {G H : Graph (n+1)}
   obtain ⟨k,lo,hi,no⟩ := gap
   exact reconstruct_of_missing_degree hn deck gl gt lo hi no all
 
+/-- Two universal emitters make their cards recognizable even if every
+positive degree below their outdegree occurs. Every receiver has at least
+two incoming arcs from the top degree class. -/
+theorem reconstruct_with_two_universal_emitters {G H : Graph (n+1)}
+    (hn : 4≤n) (deck : SameDeck G H) (gl : Loopless G) (gt : NoTwoStep G)
+    {p q : Fin (n+1)} (pt : p∈tails G) (qt : q∈tails G) (ne : p≠q)
+    (allP : ∀ v∈Recv G,G p v=true) (allQ : ∀ v∈Recv G,G q v=true) : Iso G H := by
+  apply reconstruct hn deck gl gt pt allP
+  intro r rr bad
+  let d := outdeg G p
+  have pos : 0<d := tail_mem.mp pt
+  have cap : d≤n := indeg_le (transpose G) p
+  let j : Fin (n+1) := ⟨d-1,by omega⟩
+  have je : j.val+1=d := by dsimp [j]; omega
+  have same : outdeg G q=d := (fan_count gt qt allQ).trans (fan_count gt pt allP).symm
+  have sub : ({p,q}:Finset (Fin (n+1)))⊆
+      univ.filter (fun v=>G v r=true ∧ outdeg G v=j.val+1) :=
+    insert_subset (mem_filter.mpr ⟨mem_univ _,allP r rr,je.symm⟩)
+      (singleton_subset_iff.mpr (mem_filter.mpr ⟨mem_univ _,allQ r rr,same.trans je.symm⟩))
+  have two := card_le_card sub
+  rw [card_pair ne] at two
+  change 2≤headCode G r j at two
+  have single := congrFun bad j
+  rw [tailCode,je,if_pos (le_refl _)] at single
+  omega
+
 private def targets : Fin 11 → List (Fin 11) :=
   ![[6,7,8,9,10],[6,7,8,9],[6,7,8],[6,7,8],[6,7],[8,9],[],[],[],[],[]]
 
@@ -166,6 +192,7 @@ theorem example_reconstruct {H : Graph 11} (deck : SameDeck exampleGraph H) :
   · decide +kernel
 
 #print axioms example_reconstruct
+#print axioms reconstruct_with_two_universal_emitters
 #print axioms reconstruct_with_more_receivers
 #print axioms reconstruct
 #print axioms reconstruct_of_missing_degree

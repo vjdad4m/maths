@@ -89,3 +89,21 @@ necessarily one. A triple attaining one contains an adjacent pair, which
 forces matching number at least one, so triameter cannot be twice the
 matching number plus one. `TriameterComponents.lean` checks the argument
 with Mathlib's convention that distance across components is zero.
+
+## Edge cover versus matching
+
+For graphs with an edge cover, [rows 5054 and 5055](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5054-L5055)
+follow by extending a maximum matching with at most one edge for each
+unmatched vertex. In a claw-free graph each matched edge touches at most
+one unmatched vertex: opposite-side attachments would augment, while two
+same-side attachments either augment or produce a claw. Thus there are
+at most as many unmatched vertices as matching edges.
+
+For a d-regular graph, count edges between the unmatched vertices and each
+matched edge. If only one endpoint has unmatched neighbors, there are at
+most d attachments. If both endpoints do, they can only attach to the same
+unmatched vertex, by augmentation; there are two attachments and d≥2.
+Each unmatched vertex has d attachments in total, so there are at most as
+many unmatched vertices as matched edges. The isolated-vertex case is
+excluded by existence of an edge cover. Hence in either case the minimum
+edge cover has size at most twice the maximum matching.

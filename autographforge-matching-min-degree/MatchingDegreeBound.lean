@@ -22,7 +22,7 @@ theorem unmatched_neighbors_used {M : Family V} (m : IsMaximum G M) {x : V}
 
 def picked (p : Finset V) (x : V) := p.filter (G.Adj x)
 
-private theorem degree_neighborhood_sum {M : Family V} (m : IsMaximum G M) {x : V}
+theorem degree_neighborhood_sum {M : Family V} (m : IsMaximum G M) {x : V}
     (hx : x∉used M) : G.degree x ≤ ∑ p∈M, (picked G p x).card := by
   classical
   rw [←G.card_neighborFinset_eq_degree]
@@ -33,7 +33,7 @@ private theorem degree_neighborhood_sum {M : Family V} (m : IsMaximum G M) {x : 
   exact (card_le_card sub).trans card_biUnion_le
 
 omit [Fintype V] in
-private theorem picked_pair (x a b : V) (ab : a≠b) :
+theorem picked_pair (x a b : V) (ab : a≠b) :
     (picked G {a,b} x).card =
       (if G.Adj x a then 1 else 0)+(if G.Adj x b then 1 else 0) := by
   by_cases ha : G.Adj x a <;> by_cases hb : G.Adj x b <;> simp [picked,filter_insert,filter_singleton,ha,hb,ab]

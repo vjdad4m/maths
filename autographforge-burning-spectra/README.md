@@ -31,3 +31,14 @@ one cycle from the zero rung.
 [The path results](BurningObstructionResults.lean) and
 [the prism result](BurningPrism.lean) check in Lean with only
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+## The same prism also refutes row 5033
+
+The 448-vertex cubic prism has Havel–Hakimi residue exactly 112, by the
+largest-first replay for cubic degree sequences and its uniqueness proof.
+It has an induced claw at any rung: the two cycle neighbors and the
+opposite rung endpoint are pairwise nonadjacent. Therefore its Laplacian
+cap 6 is below the bound `(112+44)/15 = 52/5`, even though the graph
+is not claw-free. [Row 5033](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5033)
+requires both planarity and claw-freeness, so the claw alone refutes it.
+[The exact Lean counterexample](AutoGraphForge5033.lean) uses only standard axioms.

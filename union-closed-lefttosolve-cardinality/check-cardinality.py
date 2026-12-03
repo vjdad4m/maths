@@ -43,8 +43,11 @@ def plan(root: Path, module: str) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("module", nargs="?", default="CardinalityNineComplete")
+    parser.add_argument("--lean-memory-mb", type=int, default=3500)
     parser.add_argument("--list-only", action="store_true")
     args = parser.parse_args()
+    if args.lean_memory_mb <= 0:
+        parser.error("--lean-memory-mb must be positive")
     if not re.fullmatch(r"[A-Za-z0-9_]+", args.module):
         parser.error("Give a local Lean module name, without .lean.")
     root = Path(__file__).resolve().parent
@@ -60,7 +63,7 @@ def main() -> None:
         for i, m in enumerate(order, 1):
             print(f"[{i}/{len(order)}] {m}", flush=True)
             subprocess.run(
-                ["lean", "-j1", "-DwarningAsError=true", f"--root={root}",
+                ["lean", "-j1", "-M", str(args.lean_memory_mb), "-DwarningAsError=true", f"--root={root}",
                  "-o", str(Path(output) / (m + ".olean")), str(root / (m + ".lean"))],
                 check=True,
                 env=env,

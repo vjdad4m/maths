@@ -334,3 +334,13 @@ Compare a retained vertex and its image in that card. If one pointed to the dele
 Lean proves this for loopless digraphs on at least five vertices, or from four vertices for acyclic digraphs using the checked order-four obstruction classification. The dual criterion uses a separating source. In particular, every acyclic digraph of order at least four with only even outdegrees is reconstructible; there is no bound on its height or number of emitters.
 
 [Separating-sink theorem](DagSeparatedSink.lean) · [Acyclic and even-degree corollaries](DagSeparatedSinkCorollaries.lean)
+
+## Recovering both directions at a separating vertex
+
+The deleted-vertex signature decomposes for every loopless digraph, not just height-one graphs. At each outdegree threshold, its difference is the indicator for the deleted vertex's own outdegree plus the number of its predecessors at that exact degree. The indegree signature has the dual interpretation. Either signature sums to the deleted vertex's total incident degree.
+
+A vertex is safe in both directions if no predecessor has outdegree one more than a nonpredecessor's, and no successor has indegree one more than a nonsuccessor's. These conditions force the two signatures to vanish just above the vertex's original degrees. They bound the corresponding degrees at the matched card from above; equality of the sums forces both degrees to agree. Subtract the own-vertex contributions and use the degree-class reconstruction to restore every incoming and outgoing arc.
+
+Thus one such vertex suffices in an arbitrary loopless digraph of order at least five, or an acyclic one of order at least four. This includes graphs whose occupied indegree values and occupied outdegree values each have no consecutive values, in particular graphs with all indegrees and outdegrees even. The checked proof does not assume acyclicity for the order-five statement.
+
+[Signature decomposition](DagBiDegreeSignatures.lean) · [Two-direction reconstruction](DagBiSeparated.lean) · [Rank-independent and acyclic corollaries](DagBiSeparatedCorollaries.lean)

@@ -190,3 +190,22 @@ outside vertices attached to distinct clique vertices would permit a
 matching of size m+1, by pairing the remaining clique vertices. Thus all
 clique vertices must share a single outside neighbor, contradicting
 maximality of clique size. Lean checks the even-clique pairing by induction.
+
+## The cubic residue thresholds 5063 and 5068
+
+[Row 5063](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5063)
+is false even among connected triangle-free cubic graphs. For every integer
+a≥2, the checked sharp-edge-cover construction has order 24a, matching
+number exactly 11a and Havel–Hakimi residue exactly 6a. Thus 11a<12a−1.
+The smallest graph in this family has order 48, with matching number 22
+and residue 12.
+
+[Row 5068](https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch_normalised.txt#L5068)
+does hold for all cubic graphs, including disconnected ones: (2m≥3r).
+For a connected cubic component, a single-edge odd shore has at least five
+vertices. Degree and component counting bound the Tutte deficiency by
+`(n+2)/9`; the padding argument gives
+`m ≥ n/2 − floor((n+2)/18)`. Evaluating that bound on even orders at least
+four yields (2m≥3⌈n/4⌉). For disconnected graphs, form the disjoint union
+of the component matchings and use subadditivity of the ceiling. The
+cubic Havel–Hakimi replay gives (r=⌈n/4⌉), completing the proof.

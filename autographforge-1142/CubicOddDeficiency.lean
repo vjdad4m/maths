@@ -141,12 +141,15 @@ theorem independent_of_global_cross_eq (hG : ∀ x,G.degree x=3) (S : Set V)
 def branchSize (stronger : Bool) : ℕ := if stronger then 9 else 7
 def scale (stronger : Bool) : ℕ := if stronger then 15 else 12
 
-theorem deficiency_scaled (stronger : Bool) (hG : ∀ x,G.degree x=3) (conn : G.Connected)
+theorem deficiency_counting (branch : ℕ) (hG : ∀ x,G.degree x=3) (conn : G.Connected)
     (small : ∀ s : Finset V,s.Nonempty → s≠univ → Odd s.card →
-      crossing G s=1 → branchSize stronger≤s.card)
+      crossing G s=1 → branch≤s.card)
     (S : Set V) :
-    scale stronger*(Deleted G S).coe.oddComponents.ncard ≤
-      Fintype.card V+scale stronger*S.ncard+2 := by
+    ∃ light heavy : ℕ,
+      light+heavy=(Deleted G S).coe.oddComponents.ncard ∧
+      3*heavy+light≤3*S.ncard ∧
+      S.ncard+heavy+branch*light≤Fintype.card V ∧
+      (Deleted G S).coe.oddComponents.ncard≤2*S.ncard+1 := by
   classical
   let : Fintype (CC G S) := Fintype.ofFinite _
   let OddC := (Deleted G S).coe.oddComponents.toFinset
@@ -185,7 +188,8 @@ theorem deficiency_scaled (stronger : Bool) (hG : ∀ x,G.degree x=3) (conn : G.
       by_contra h
       have E : (Deleted G (∅ : Set V)).coe.oddComponents.ncard=1 := by omega
       exact hn (E ▸ (show Odd (1:ℕ) by decide))
-    rw [H]; simp
+    rw [H]
+    exact ⟨0,0,by simp⟩
   · have sNonempty : S.Nonempty := Set.nonempty_iff_ne_empty.mpr eS
     have odd (c : CC G S) (hc : c∈OddC) : Odd (region G S c).card := by
       rw [region_card]
@@ -201,7 +205,7 @@ theorem deficiency_scaled (stronger : Bool) (hG : ∀ x,G.degree x=3) (conn : G.
       obtain ⟨q,hq⟩ := crossing_odd G hG (odd c o)
       have p := pos c
       omega
-    have hLight (c : CC G S) (hc : c∈Light) : branchSize stronger≤(region G S c).card := by
+    have hLight (c : CC G S) (hc : c∈Light) : branch≤(region G S c).card := by
       obtain ⟨o,e⟩ := mem_filter.mp hc
       exact small _ (region_nonempty G S c) (proper c) (odd c o) e
     have bound_cross := global_cross G hG S
@@ -219,9 +223,9 @@ theorem deficiency_scaled (stronger : Bool) (hG : ∀ x,G.degree x=3) (conn : G.
         sum_le_sum_of_subset (subset_univ _)
       have P := sum_split (fun c=>crossing G (region G S c))
       omega
-    have split_size : S.ncard + Heavy.card + branchSize stronger*Light.card ≤ Fintype.card V := by
-      have L : branchSize stronger*Light.card ≤ ∑ c∈Light,(region G S c).card := by
-        simpa [Nat.mul_comm] using (sum_le_sum (f:=fun _=>branchSize stronger) hLight)
+    have split_size : S.ncard + Heavy.card + branch*Light.card ≤ Fintype.card V := by
+      have L : branch*Light.card ≤ ∑ c∈Light,(region G S c).card := by
+        simpa [Nat.mul_comm] using (sum_le_sum (f:=fun _=>branch) hLight)
       have H : Heavy.card ≤ ∑ c∈Heavy,(region G S c).card := by
         simpa using (sum_le_sum (f:=fun _=>1) (g:=fun c=>(region G S c).card)
           (fun c (_ : c∈Heavy)=>card_pos.mpr (region_nonempty G S c)))
@@ -229,8 +233,17 @@ theorem deficiency_scaled (stronger : Bool) (hG : ∀ x,G.degree x=3) (conn : G.
         sum_le_sum_of_subset (subset_univ _)
       have P := sum_split (fun c=>(region G S c).card)
       omega
-    change scale stronger*(Deleted G S).coe.oddComponents.ncard ≤ _
-    cases stronger <;> simp [branchSize,scale] at split_size ⊢ <;> omega
+    exact ⟨Light.card,Heavy.card,by omega,split_cross,split_size,by omega⟩
+
+theorem deficiency_scaled (stronger : Bool) (hG : ∀ x,G.degree x=3) (conn : G.Connected)
+    (small : ∀ s : Finset V,s.Nonempty → s≠univ → Odd s.card →
+      crossing G s=1 → branchSize stronger≤s.card)
+    (S : Set V) :
+    scale stronger*(Deleted G S).coe.oddComponents.ncard ≤
+      Fintype.card V+scale stronger*S.ncard+2 := by
+  obtain ⟨light,heavy,eq,cross,bound,cc⟩ :=
+    deficiency_counting G (branchSize stronger) hG conn small S
+  cases stronger <;> simp [branchSize,scale] at bound ⊢ <;> omega
 
 noncomputable def bridgeCount : ℕ := by
   classical

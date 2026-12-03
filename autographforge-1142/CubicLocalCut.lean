@@ -252,3 +252,40 @@ theorem one_edge_degree_profile (hG : ∀ x,G.degree x=3)
 #print axioms crossing_parity
 #print axioms seven_of_single_crossing
 end CubicLocalCut
+
+namespace CubicLocalCut
+open Finset SimpleGraph
+variable {V : Type*} [Fintype V] [DecidableEq V]
+variable (G : SimpleGraph V) [DecidableRel G.Adj]
+
+/-- Without triangle-freeness an odd side of a cubic single-edge cut
+still needs at least five vertices. -/
+theorem five_of_single_crossing (hG : ∀ x,G.degree x=3)
+    {s : Finset V} (ho : Odd s.card) (h1 : crossing G s=1) : 5≤s.card := by
+  classical
+  obtain ⟨a,ha,y,hy,ay,_,unique⟩ := single_crossing_is_bridge G h1
+  have B : boundary G s a={y} := by
+    ext z
+    simp only [boundary,mem_sdiff,mem_neighborFinset,mem_singleton]
+    exact ⟨fun h=>(unique a ha z h.2 h.1).2,fun e=>e.symm ▸ ⟨ay,hy⟩⟩
+  have da := per_vertex G s ha
+  rw [B,card_singleton,hG] at da
+  have hp : (inside G s).neighborFinset a ≠ ∅ := by
+    intro e
+    rw [←card_neighborFinset_eq_degree,e,card_empty] at da
+    omega
+  obtain ⟨b,hb⟩ := nonempty_iff_ne_empty.mpr hp
+  have ab := ((inside G s).mem_neighborFinset a b).mp hb
+  have sub : G.neighborFinset b⊆s.erase b := by
+    intro x hx
+    have e := (G.mem_neighborFinset b x).mp hx
+    refine mem_erase.mpr ⟨e.ne.symm,?_⟩
+    by_contra h
+    exact ab.ne ((unique b ab.2.1 x h e).1.symm)
+  have bound := card_le_card sub
+  rw [card_neighborFinset_eq_degree,hG,card_erase_of_mem ab.2.1] at bound
+  obtain ⟨k,hk⟩ := ho
+  omega
+
+#print axioms five_of_single_crossing
+end CubicLocalCut

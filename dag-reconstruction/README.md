@@ -490,3 +490,11 @@ For the full replay, omit `--end 256` and target `DagSevenForcedAll`. That route
 The checked contiguous slice now extends through all `0 ≤ mask < 262,144`, exactly one eighth of the mask space. To reproduce the larger slice, use `--end 1024` in the same generation recipe and target `DagSevenForcedFirstEighth`. Lean's final `first_eighth_iso` theorem uses only the standard axioms. The full 2,097,152-mask replay is separate and is not asserted here.
 
 The checked contiguous slice now extends through all `0 ≤ mask < 524,288`, exactly one quarter of the mask space. To reproduce it, use `--end 2048` in the same generation recipe and target `DagSevenForcedFirstQuarter`. Lean's final `first_quarter_iso` theorem uses only the standard axioms. The full 2,097,152-mask replay is not asserted here.
+
+The checked contiguous slice now extends through all `0 ≤ mask < 786,432`,
+exactly three eighths of the mask space. To reproduce it, pass `--end 3072`
+instead of `--end 256`, keep the assembly step, and also run
+`python3 "$repo/dag-seven-forced-prefix.py" "$work/lean" 12`.
+The replay target is `DagSevenForcedPrefix12`. Its final theorem
+`DagSeven.Prefix12.iso` uses only the standard axioms. The full
+2,097,152-mask replay remains separate.

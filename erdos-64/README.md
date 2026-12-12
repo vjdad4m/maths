@@ -2,13 +2,13 @@
 
 [Erdős–Gyárfás](https://www.erdosproblems.com/64) asks whether every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length $2^k$ for some $k\ge2$. This remains open here. A *power-free* graph avoids all those lengths. All cycles below allow chords.
 
-**Result and limits.** A conditional Lean proof gives at least **136 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 32. There is no connectivity assumption on the cubic bipartite graph. An independent exhaustive C++ computation supports that exclusion. The enumeration remains outside the Lean kernel. No SAT proof or independently checked UNSAT certificate is supplied. No priority claim is made.
+**Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent exhaustive C++ computation supports both exclusions. The enumeration remains outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no checked UNSAT certificate here. No priority claim is made.
 
 ## What the search tests
 
-For every even $n$ from 4 through 32, take **connected** simple graphs on $n$ vertices having **exactly two degree-two vertices**, with every other vertex of degree three. There are $3n/2-1$ edges. The auxiliary graphs need not be bipartite or biconnected. The degree sum forces even order, and no smaller simple graph has these degrees.
+For every even $n$ from 4 through 34, take **connected** simple graphs on $n$ vertices having **exactly two degree-two vertices**, with every other vertex of degree three. There are $3n/2-1$ edges. The auxiliary graphs need not be bipartite or biconnected. The degree sum forces even order, and no smaller simple graph has these degrees.
 
-The search excludes only lengths **4, 8 and 16**, including at order 32. This enlarges the set of possible survivors. A zero count therefore rules out every power-free example in the stated class. A positive count would require checking longer powers too. With all three lengths prohibited, the [recorded run](results-32.txt) found zero completions in 589,277,082 states. Counts refer to branches, which can include isomorphic copies.
+The search excludes only lengths **4, 8 and 16**, including at orders 32 and 34. This enlarges the set of possible survivors. A zero count therefore rules out every power-free example in the stated class. A positive count would require checking longer powers too. With all three lengths prohibited, the [search through 34](results-34.txt) found zero completions in 1,868,701,926 states. The [earlier run through 32](results-32.txt) also found zero completions in 589,277,082 states. Counts refer to branches, which can include isomorphic copies.
 
 ### Why these cases suffice
 
@@ -31,29 +31,35 @@ For a graph of maximum degree at most three define the total deficit as $\sum_v(
 
 The suppression argument builds on [MathLab, §6, Lemma 6.1 and Theorem 6.2](https://hexagonmath.org/pdf/2612.01080v1#page=10). That source reports a biconnected search through 24, and gives 100 or 108 depending on the other computational inputs. An earlier argument used the [Ducoffe–Dumitru cubic search through 48](https://arxiv.org/abs/2609.28594) in the singular case. For 136, that argument needs the cubic exclusion only through order 44, since $\lfloor 2\cdot67/3\rfloor=44$. The argument below removes this dependency entirely.
 
-Write $t=34$ and assume the connected exclusion through $t-2$. Let $M$ be the binary biadjacency matrix of a power-free cubic bipartite graph. The two parts have equal size $m$ by counting incidences. For any nonzero column indicator $x$, retain the incidences from its support. A row with odd sum contributes a 1 to $Mx$. If there are at most two odd rows, discard one selected incidence at each. Each remaining row has zero or two selected entries. Replace each pair by an edge on the support. The result is simple because a repeated pair would be a 4-cycle. Each simple cycle lifts to one of twice its length using distinct rows as intermediate vertices. Thus the suppressed graph is power-free.
+Take $t=34$ or $t=36$ and assume the connected exclusion through $t-2$. Let $M$ be the binary biadjacency matrix of a power-free cubic bipartite graph. The two parts have equal size $m$ by counting incidences. For any nonzero column indicator $x$, retain the incidences from its support. A row with odd sum contributes a 1 to $Mx$. If there are at most two odd rows, discard one selected incidence at each. Each remaining row has zero or two selected entries. Replace each pair by an edge on the support. The result is simple because a repeated pair would be a 4-cycle. Each simple cycle lifts to one of twice its length using distinct rows as intermediate vertices. Thus the suppressed graph is power-free.
 
 * If $|Mx|=0$ or 2, the support has even size by parity of the column weights. Suppression yields a cubic graph or a graph of total deficit two, including a possible leaf. The preceding reduction forces $|x|\ge t$.
 * If $Mx=e_i$, choose a selected column incident to row $i$ and remove it. The remaining support has syndrome of weight two, so $|x|\ge t+1$.
 
 For each binary $y$ of length $m$, put $S_y=\{x: |Mx+y|\le1\}$. Each $x$ lies in exactly $m+1$ lists, so the mean list size is $m+1$. Distinct words in any list differ in at least $t$ places by the preceding argument. In a list of size $q$, each coordinate contributes $w(q-w)\le q^2/4$ to the sum of unordered distances. Hence
 $$2t q(q-1)\le m q^2.$$
-If $0<m<2t$ and $q\ge m+1$, cancellation gives $(2t-m)q\le2t$. Using $q\ge m+1$ forces $m=2t-1$, $q=2t$ and equality throughout. No list can be larger than average, so **all lists have size 68** and all distinct pairs have distance 34.
+If $0<m<2t$ and $q\ge m+1$, cancellation gives $(2t-m)q\le2t$. Using $q\ge m+1$ forces $m=2t-1$, $q=2t$ and equality throughout. No list can be larger than average, so **all lists have size $2t$** and all distinct pairs have distance $t$.
 
-For any attained $y$, fix a preimage. A word in $S_y$ with a different image would have a unit syndrome difference and hence distance at least 35 from this preimage. Thus every nonempty fibre has size 68, impossible since $68$ does not divide $2^{67}$. This proves $m\ge68$ without assuming that $M$ is invertible. The same argument works for even $t$ with $2t\nmid 2^{2t-1}$.
+For any attained $y$, fix a preimage. A word in $S_y$ with a different image would have a unit syndrome difference and hence distance at least $t+1$ from this preimage. So every nonempty fibre has size $2t$, which must divide $2^{2t-1}$. This fails in both cases because 68 and 72 each have an odd prime factor. We conclude $m\ge 2t$, giving at least $4t$ vertices without assuming that $M$ is invertible. The argument works for even $t$ with $2t\nmid 2^{2t-1}$.
 
 ## Independent sets without minimality
 
 In an arbitrary cubic power-free graph on $2a+d$ vertices, take an independent set of size $a$ as columns and the remaining $a+d$ vertices as rows. Each column still has weight three and each row has weight at most three. Edges between rows do not affect suppression. The same count gives a list of size at least $k=\lfloor(a+d)/2^d\rfloor+1$. Choosing exactly $k$ words and rounding the contribution of each coordinate **before** summing gives the necessary inequality
 $$t k(k-1)\le 2a\lfloor k^2/4\rfloor.$$
-Under the same exclusion through 32, the following bounds hold for every power-free cubic graph in the indicated ranges, without any minimum-order assumption.
+The following conditional bounds hold for every power-free cubic graph in the indicated ranges, without any minimum-order assumption.
 
-| Order $n$ | Independence number |
-|---|---|
-| $6\le n\le130$ | $\alpha\le n/2-2$ |
-| $28\le n\le104$ | $\alpha\le n/2-3$ |
+| Exclusion through | Order $n$ | Independence number |
+|---:|---|---|
+| 32 | $6\le n\le130$ | $\alpha\le n/2-2$ |
+| 32 | $28\le n\le104$ | $\alpha\le n/2-3$ |
+| 34 | $6\le n\le138$ | $\alpha\le n/2-2$ |
+| 34 | $28\le n\le110$ | $\alpha\le n/2-3$ |
 
-For example, $a=64,d=2$ gives $k=17$, requiring $9248\le9216$. A larger independent set would contain a subset of the forbidden size. [Rectangular.lean](Rectangular.lean) proves the inequality and checks the ranges with kernel reduction.
+For example, $a=64,d=2,t=34$ gives $k=17$, requiring $9248\le9216$. Any independent set of at least 64 vertices at order 130 would contain a subset of the forbidden size. [Rectangular.lean](Rectangular.lean) proves the inequality and checks the ranges by kernel reduction, with the last case at 138 handled separately below.
+
+### An equality case at 138 vertices
+
+Under the stronger hypothesis of exclusion through 34, take $t=36$ and suppose an independent set has size 68 in a cubic counterexample of order 138. Among the 70 rows at least one has three incidences with the set, since $3 \cdot 68 > 2 \cdot 70$. Restrict each radius-one list by disallowing a change in that row. The mean list size drops from $71/4$ to $70/4$, so choose 18 words in one list. Their distance lower bound gives $36 \binom{18}{2}=5508$, exactly the maximum $68 \cdot 9^2$. Each of the 68 coordinates therefore occurs nine times. The chosen row counts 27 incidences over the 18 words. This is impossible because all 18 row counts have the same parity. [Boundary.lean](Boundary.lean) proves the resulting bound $\alpha\le67$.
 
 ## Reproduction
 
@@ -61,7 +67,8 @@ Use a C++17 compiler with OpenMP and Python 3.10 or later. The search defaults t
 
 ```sh
 cd erdos-64
-OMP_NUM_THREADS=4 ./replay.sh 32
+OMP_NUM_THREADS=7 ./replay.sh 32
+OMP_NUM_THREADS=8 ./replay.sh 34
 ```
 
 The formal part uses Lean and Mathlib **v4.19.0**. With a built checkout of this Mathlib release and its dependencies, run the following in the same directory.
@@ -70,6 +77,6 @@ The formal part uses Lean and Mathlib **v4.19.0**. With a built checkout of this
 MATHLIB=/absolute/path/to/mathlib4 ./check-lean.sh
 ```
 
-[BinaryReduction.lean](BinaryReduction.lean) includes the original two-hypothesis route and the stronger one-hypothesis theorem `ordinary_bipartite_136`. [Connected.lean](Connected.lean) proves that the connected search covers the total-deficit hypothesis and gives the end-to-end implication `connected_bipartite_136` from `ConnectedSearch 32`. [Labelled.lean](Labelled.lean) reduces this further to `LabelledSearch 32` on Boolean adjacency matrices with the two defects at labels 0 and 1. The final theorem is `labelled_bipartite_136`. The formal cycle predicate is an injection of cyclically indexed vertices with all consecutive edges, including wraparound. The script treats warnings as errors and prints axiom dependencies. The checked results use only `propext`, `Classical.choice` and `Quot.sound`.
+[BinaryReduction.lean](BinaryReduction.lean) includes the original two-hypothesis route and the stronger one-hypothesis theorem `ordinary_bipartite_136`. [Connected.lean](Connected.lean) proves that the connected search covers the total-deficit hypothesis and gives the end-to-end implication `connected_bipartite_136` from `ConnectedSearch 32`. [Labelled.lean](Labelled.lean) expresses the remaining finite hypothesis on Boolean adjacency matrices with the two defects at labels 0 and 1. The two final implications are `labelled_bipartite_136` from `LabelledSearch 32` and `labelled_bipartite_144` from `LabelledSearch 34`. The formal cycle predicate is an injection of cyclically indexed vertices with all consecutive edges, including wraparound. The script treats warnings as errors and prints axiom dependencies. The checked results use only `propext`, `Classical.choice` and `Quot.sound`.
 
-The finite exclusion still relies on the implementation, compiler and execution. The Lean proof does not execute the C++ program. Its mathematical assumptions are explicit in the statements.
+See [the validation record](Validation.md) for the original runs, small SAT checks and reproducibility details. The finite exclusion still relies on the implementation, compiler and execution. The Lean proof does not execute the C++ program. Its mathematical assumptions are explicit in the statements.

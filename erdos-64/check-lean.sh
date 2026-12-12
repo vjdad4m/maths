@@ -19,5 +19,6 @@ done
 flags=(-j1 -DElab.async=false -DwarningAsError=true)
 lean "${flags[@]}" -o "$work/BinaryReduction.olean" BinaryReduction.lean
 lean "${flags[@]}" -o "$work/Connected.olean" Connected.lean
-lean "${flags[@]}" Rectangular.lean
+lean "${flags[@]}" -o "$work/Rectangular.olean" Rectangular.lean
+lean "${flags[@]}" Boundary.lean
 lean "${flags[@]}" Labelled.lean

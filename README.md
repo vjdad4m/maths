@@ -26,7 +26,7 @@ Start with the structure of the new problem. The **check before reuse** column i
 
 | Problem | Resolution status | References |
 |---|---|---|
-| Erdős–Gyárfás #64 | Open. Conditional lower bounds for cubic bipartite counterexamples and independent sets in cubic graphs. | [Search, proofs and assumptions](erdos-64/README.md) |
+| Erdős–Gyárfás #64 | Open. Conditional order bound of 144 for cubic bipartite counterexamples and upper bounds on independence in cubic graphs. | [Search, proofs and assumptions](erdos-64/README.md) |
 
 ## Kelmans
 

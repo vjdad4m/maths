@@ -1,0 +1,54 @@
+# Validation record for Erdős #64
+
+## Scope
+
+The search input in [Labelled.lean](Labelled.lean) is a family of symmetric zero-diagonal Boolean matrices. Vertices 0 and 1 have degree two, all other vertices have degree three, and every nontrivial cut has an edge. The conclusion is an ordinary simple cycle of length 4, 8 or 16. Relabelling lets the C++ search discover the second defect at any position.
+
+The independent search, the small SAT checks and the conditional Lean proofs have separate entry points. A run producing no output, a timeout or an interrupted log supplies no exclusion.
+
+## Supplied evidence and reproduction
+
+The input archive was `Erdos64.zip`, SHA-256 `8cd0a57bb0069a5d2d18c5f9bc2140a5504ae4a461746a6b64b4b4fcb7b198e1`. It was kept outside this package. All 12 inputs in the test directory agreed byte-for-byte with the archive after the test. Running `OMP_NUM_THREADS=4 sh reproduce.sh` in that directory produced three new logs matching the original logs after removing elapsed times.
+
+| Traversal | Forbid | Last order | Completed branches at that order | Search states reported |
+|---|---|---:|---:|---:|
+| Supplied edge traversal | 4, 8, 16 | 30 | 0 | 92,380,847 |
+| Supplied path traversal | 4, 8, 16 | 32 | 0 | 286,195,241 |
+| Independent induced-prefix traversal | 4, 8, 16 | 32 | 0 | 589,277,082 |
+| Supplied path traversal | 4, 8 | 24 | 27,459 | 36,964,634 |
+| Independent induced-prefix traversal | 4, 8 | 24 | 16,177 | 52,606,411 |
+| Independent induced-prefix traversal | 4, 8, 16 | 34 | 0 | 1,868,701,926 |
+
+The two supplied traversals freeze old vertices in discovery order. One checks paths towards a prospective endpoint, the other collects all forbidden endpoints. Their common generation rule means their agreement alone cannot check its completeness. The induced-prefix traversal chooses all older neighbours simultaneously for each new vertex. Its different symmetry rules change the number of branches in positive controls. The independent traversal through 32 was run twice, including via `./replay.sh 32`. Both outputs matched [results-32.txt](results-32.txt). The [through-34 run](results-34.txt) used the same source and `OMP_NUM_THREADS=8 ./replay.sh 34`, with 1,217 jobs and all 16 even orders present. A separate test under undefined-behaviour sanitization checked 128 path decisions, combining lengths 1 through 32 with caps 0, 4, 8 and 16.
+
+With both symmetry rules disabled, `induced 24 16 --plain` reached 45,290,740 states with zero completions. The relaxed `induced 20 8 --plain` control gave 336 completions. These counts exercise the unpruned mode independently of the two sibling-ordering rules.
+
+## Direct SAT control through order 10
+
+Run the following with CaDiCaL on PATH, or set `--solver` to its path. We used CaDiCaL 2.1.3. The optional `--save` argument creates a fresh directory for the DIMACS inputs and ASCII LRAT proofs.
+
+```sh
+python3 check_sat.py --solver cadical --save /tmp/erdos64-sat-example
+python3 check_sat.py --verify /tmp/erdos64-sat-example
+```
+
+[The script](check_sat.py) creates a variable for each unordered vertex pair. For each row of target degree $d$, every set of $d+1$ incident variables must contain a false literal and every set of $n-d$ incident variables must contain a true one. Each potential simple 4- or 8-cycle contributes one all-negative clause. Smallest label first and the order of its two adjacent labels remove duplicate orientations. There are no graph symmetry constraints or connectivity requirements in these formulas. Unsatisfiability covers disconnected graphs too.
+
+For each added proof clause, the checker sets all its literals to false and processes the indicated premises in order. Each must be unit under the current assignment until one is contradictory. Retaining deleted premises is sound for these reverse unit propagation proofs. The checker rejects missing justifications and RAT steps and requires a derived empty clause.
+
+| Order | Original clauses | Checked additions | Result |
+|---:|---:|---:|---|
+| 4 | 17 | 3 | UNSAT |
+| 6 | 135 | 28 | UNSAT |
+| 8 | 3,150 | 2,203 | UNSAT |
+| 10 | 115,512 | 283,994 | UNSAT |
+
+The second command replays existing proofs against freshly generated clauses, without invoking CaDiCaL. It matched every count. Proof sizes can vary with solver version. Tests with invalid proof fragments also rejected a non-unit step, a negative hint, a reused ID and a proof with no empty clause.
+
+At order 32 the direct encoding alone would list $32!/(24!\,16)=26{,}506{,}116{,}000$ distinct 8-cycles and $32!/(16!\,32)=393{,}008{,}709{,}555{,}221{,}760{,}000$ distinct 16-cycles. The larger orders therefore use the induced-prefix search. A compact SAT encoding or a certified proof of completeness for that implementation would further reduce the trust needed.
+
+## Lean audit
+
+`./check-lean.sh` checks the Lean and Mathlib pins, builds in a fresh temporary directory, runs sequentially with asynchronous elaboration disabled and treats warnings as errors. [The axiom log](Axioms.log) records the result. Its 27 reports use only the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`, sometimes a subset. The finite hypotheses remain explicit in the theorem types and therefore do not appear in `#print axioms`.
+
+The first proof route uses separate exclusions for total deficits zero and two. The radius-one argument and the connected and labelled corollaries need only the latter input. The SAT checks through 10 do not establish the larger exclusions.

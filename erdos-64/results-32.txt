@@ -1,0 +1,17 @@
+through=32 cap=16 plain=0 jobs=1217
+n=4 hits=0
+n=6 hits=0
+n=8 hits=0
+n=10 hits=0
+n=12 hits=0
+n=14 hits=0
+n=16 hits=0
+n=18 hits=0
+n=20 hits=0
+n=22 hits=0
+n=24 hits=0
+n=26 hits=0
+n=28 hits=0
+n=30 hits=0
+n=32 hits=0
+nodes=589277082

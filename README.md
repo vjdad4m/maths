@@ -22,6 +22,12 @@ Start with the structure of the new problem. The **check before reuse** column i
 | **Spectral radius and adjacency rank** | [Cazenave §7, 6(iv), rank half](cazenave-6iv-rank/): Lean proof and equality case. | Check which rank and index the new statement uses; do not conflate the rank half and the edge-count half. |
 | **Prescribed terminals in a path factor** | [Kelmans one-handle reduction](kelmans-one-handle/README.md) · [two-edge avoidance](kelmans-handle/README.md) · [cap validity](kelmans-theta-faithful-cap-validity/). | Check residue class of the order, connectivity, and what the boundary gadget actually preserves. The general Kelmans conjecture remains open. |
 
+## Erdős problems
+
+| Problem | Resolution status | References |
+|---|---|---|
+| Erdős–Gyárfás #64 | Open. Conditional lower bounds for cubic bipartite counterexamples and independent sets in cubic graphs. | [Search, proofs and assumptions](erdos-64/README.md) |
+
 ## Kelmans
 
 | Problem | Resolution status | References |

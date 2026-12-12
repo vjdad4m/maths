@@ -18,8 +18,11 @@ The input archive was `Erdos64.zip`, SHA-256 `8cd0a57bb0069a5d2d18c5f9bc2140a550
 | Supplied path traversal | 4, 8 | 24 | 27,459 | 36,964,634 |
 | Independent induced-prefix traversal | 4, 8 | 24 | 16,177 | 52,606,411 |
 | Independent induced-prefix traversal | 4, 8, 16 | 34 | 0 | 1,868,701,926 |
+| Widened supplied path traversal | 4, 8, 16 | 34 | 0 | 878,338,541 |
 
 The two supplied traversals freeze old vertices in discovery order. One checks paths towards a prospective endpoint, the other collects all forbidden endpoints. Their common generation rule means their agreement alone cannot check its completeness. The induced-prefix traversal chooses all older neighbours simultaneously for each new vertex. Its different symmetry rules change the number of branches in positive controls. The independent traversal through 32 was run twice, including via `./replay.sh 32`. Both outputs matched [results-32.txt](results-32.txt). The [through-34 run](results-34.txt) used the same source and `OMP_NUM_THREADS=8 ./replay.sh 34`, with 1,217 jobs and all 16 even orders present. A separate test under undefined-behaviour sanitization checked 128 path decisions, combining lengths 1 through 32 with caps 0, 4, 8 and 16.
+
+For a second traversal through 34, we widened a separate copy of the supplied `path_search.cpp` (original SHA-256 `b21056f9af8170ccc7508bcbe5de990c33b67ca5520da1792086a046e9c930d1`). We changed the vertex mask to `uint64_t`, used `__builtin_ctzll` and `__builtin_popcountll`, expanded the neighbour and hit arrays to 34 and 35 entries respectively, and raised the argument limit to 34. The search rules were unchanged. The widened copy reproduced all rows and the step count of the 24-vertex control. Built with `g++ -O3 -march=native -std=c++17 -fopenmp` and run with eight threads and arguments `34 16`, it returned zero for every even order from 4 through 34. This cross-check still relies on compiled code.
 
 With both symmetry rules disabled, `induced 24 16 --plain` reached 45,290,740 states with zero completions. The relaxed `induced 20 8 --plain` control gave 336 completions. These counts exercise the unpruned mode independently of the two sibling-ordering rules.
 

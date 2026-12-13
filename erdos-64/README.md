@@ -2,6 +2,10 @@
 
 [Erdős–Gyárfás](https://www.erdosproblems.com/64) asks whether every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length $2^k$ for some $k\ge2$. This remains open here. A *power-free* graph avoids all those lengths. All cycles below allow chords.
 
+## A fixed girth cutoff for bounded degree ratios
+
+[Repeatedly joining simple paths](PathBlocks.md) gives a written proof that **girth greater than 256 suffices** for a single power-of-two cycle when the maximum degree is at most four times the minimum degree, including cubic graphs. For arbitrary degrees the cutoff grows logarithmically in the ratio of maximum to minimum degree. Lean checks the scale arithmetic and conditional numerical induction. The graph argument remains on paper. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-blocks.sh` here.
+
 ## Prescribed cycles at doubly logarithmic girth
 
 [TreeWalks.md](TreeWalks.md) proves in Lean that a graph of minimum degree at least three on at most $2^m$ vertices has a **simple cycle of length exactly $2^k$** if $2^k\ge36(m+12)$ and every cycle is longer than $6k+48$. In particular any counterexample has girth $O(\log\log |V|)$. Lean also checks an interval of even lengths and a criterion independent of the order. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-tree.sh` here.

@@ -14,9 +14,12 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Erdos64.ordinary_bipartite_136' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.ordinary_bipartite_144' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Packing.binomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Packing.affine_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Packing.multiplicity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Packing.many' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Packing.dyadic_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Packing.space_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Packing.incidence_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Packing.incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Packing.cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
 order 4: 1 blocks, 1 maximal deletion sets

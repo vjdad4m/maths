@@ -93,37 +93,74 @@ theorem space_large (r : B) {p : ℕ} (size : p + Fintype.card B ≤ Fintype.car
   rw [pow_add] at l
   exact Nat.le_of_mul_le_mul_left (l.trans h) (Nat.pow_pos (by decide))
 
+omit ends in
+private theorem even_word (x : Finset A) (hx : x ∈ space R) (b : B) :
+    #(row R x b) % 2 = 0 := by
+  have e : syn R x = ∅ := (mem_filter.mp hx).2
+  have h : b ∉ syn R x := by simp [e]
+  simp only [syn,mem_filter,mem_univ,true_and] at h
+  omega
+
+private theorem size_cap (k : ℕ) (cap : (∑ b, #(row R univ b) / 2) < 3 * 2^k)
+    (x : Finset A) (hx : x ∈ space R) : #x < 3 * 2^k := by
+  have h := sum_mono_nat (s := (univ : Finset B)) (f := fun b => #(row R x b))
+    (g := fun b => 2 * (#(row R univ b) / 2)) (by
+      intro b _
+      dsimp only
+      have := even_word R x hx b
+      have hle : #(row R x b) ≤ #(row R univ b) :=
+        card_le_card (filter_subset_filter _ (subset_univ _))
+      omega)
+  rw [twice R ends, ← mul_sum] at h
+  omega
+
+/-- Extra independent binary choices force a quantitative lower bound
+on the number of distinct even edge sets of size p or 2p. -/
+theorem incidence_count (r : B) (k d : ℕ)
+    (size : 2^k + d + Fintype.card B ≤ Fintype.card A + 1)
+    (cap : (∑ b, #(row R univ b) / 2) < 3 * 2^k) :
+    2^(d+1) ≤ 1 + #((space R).filter fun x => #x = 2^k ∨ #x = 2^(k+1)) := by
+  have zero : ∅ ∈ space R := by simp [space,syn,row]
+  have add (x : Finset A) (hx : x ∈ space R) (y : Finset A) (hy : y ∈ space R) :
+      x ∆ y ∈ space R := by
+    refine mem_filter.mpr ⟨mem_univ _,?_⟩
+    rw [syn_add,(mem_filter.mp hx).2,(mem_filter.mp hy).2,symmDiff_eq_empty.mpr rfl]
+  have aff : AffineFamily (space R) :=
+    fun x hx y hy z hz => add z hz _ (add x hx y hy)
+  have bound := multiplicity k d (space R) aff (space_large R ends r size) ⟨∅,zero,by simp⟩
+  let Z := (space R).filter (fun x => #x = 2^k ∨ #x = 2^(k+1))
+  have sub : (space R).filter (fun x => 2^k ∣ #x) ⊆ insert ∅ Z := by
+    intro x hx
+    obtain ⟨hx,v,hv⟩ := mem_filter.mp hx
+    have short := size_cap R ends k cap x hx
+    have hlt : v < 3 := by
+      apply Nat.lt_of_mul_lt_mul_left (a := 2^k)
+      rw [← hv, Nat.mul_comm]
+      exact short
+    have h : v = 0 ∨ v = 1 ∨ v = 2 := by omega
+    rcases h with rfl | rfl | rfl
+    · have h0 : x = ∅ := card_eq_zero.mp (by simpa using hv)
+      rw [h0]
+      exact mem_insert_self _ _
+    · exact mem_insert_of_mem (mem_filter.mpr ⟨hx,Or.inl (by simpa using hv)⟩)
+    · exact mem_insert_of_mem (mem_filter.mpr ⟨hx,Or.inr (by rwa [pow_succ])⟩)
+  have huu : #(insert ∅ Z) ≤ #Z + 1 := card_insert_le _ _
+  rw [Nat.add_comm 1]
+  exact bound.trans ((card_le_card sub).trans huu)
+
 /-- The cap is the sum of the largest even degrees available at each
 vertex, divided by two. No connectivity of the input is needed. -/
 theorem incidence (r : B) (k : ℕ)
     (size : 2^k + Fintype.card B ≤ Fintype.card A + 1)
     (cap : (∑ b, #(row R univ b) / 2) < 3 * 2^k) :
     ∃ x : Finset A, (∀ b, #(row R x b) % 2 = 0) ∧ (#x = 2^k ∨ #x = 2^(k+1)) := by
-  have zero : ∅ ∈ space R := by simp [space,syn,row]
-  have add (x : Finset A) (hx : x ∈ space R) (y : Finset A) (hy : y ∈ space R) :
-      x ∆ y ∈ space R := by
-    refine mem_filter.mpr ⟨mem_univ _,?_⟩
-    rw [syn_add,(mem_filter.mp hx).2,(mem_filter.mp hy).2,symmDiff_eq_empty.mpr rfl]
-  have even (x : Finset A) (hx : x ∈ space R) (b : B) : #(row R x b) % 2 = 0 := by
-    have e : syn R x = ∅ := (mem_filter.mp hx).2
-    have h : b ∉ syn R x := by simp [e]
-    simp only [syn,mem_filter,mem_univ,true_and] at h
-    omega
-  have short (x : Finset A) (hx : x ∈ space R) : #x < 3 * 2^k := by
-    have h := sum_mono_nat (s := (univ : Finset B)) (f := fun b => #(row R x b))
-      (g := fun b => 2 * (#(row R univ b) / 2)) (by
-        intro b _
-        dsimp only
-        have := even x hx b
-        have hle : #(row R x b) ≤ #(row R univ b) :=
-          card_le_card (filter_subset_filter _ (subset_univ _))
-        omega)
-    rw [twice R ends, ← mul_sum] at h
-    omega
-  obtain ⟨x,hx,he⟩ := dyadic_weight k (space R) zero add (space_large R ends r size) short
-  exact ⟨x,even x hx,he⟩
+  have bound := incidence_count R ends r k 0 (by simpa using size) cap
+  obtain ⟨x,hx⟩ := card_pos.mp (show 0 <
+      #((space R).filter fun x => #x = 2^k ∨ #x = 2^(k+1)) by omega)
+  exact ⟨x,even_word R x (mem_filter.mp hx).1,(mem_filter.mp hx).2⟩
 
 #print axioms space_large
+#print axioms incidence_count
 #print axioms incidence
 end
 end Erdos64.Packing

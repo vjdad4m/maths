@@ -54,6 +54,11 @@ def audit(vertices, edges, adj):
             assert sum(sizes) >= 2**p
             assert sum(sizes[3*p:]) == 0
             assert sizes[0] == 1 and sum(sizes[p::p]) % 2 == 1
+            # Exercise the sharp multiplicity bound with the actual
+            # binary dimension, including any extra components.
+            dimension = sum(sizes).bit_length() - 1
+            assert sum(sizes) == 1 << dimension
+            assert 1 + sum(sizes[p::p]) >= 1 << (dimension - p + 1)
             total += 1
     assert total > 0
     return total

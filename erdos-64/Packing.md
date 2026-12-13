@@ -33,6 +33,18 @@ The even edge sets of $H$ form a binary family. Their number is at least $2^{e(H
 
 [Incidence.lean](Incidence.lean) proves the even edge set conclusion of (1). Its inputs are edge and vertex types and an incidence relation with precisely two distinct endpoints per edge. There is no assumption of connectivity.
 
+## How many such edge sets are forced?
+
+Let $p=2^k$. An affine binary family is closed under $x\mathbin{\triangle}y\mathbin{\triangle}z$ for any three of its members. An affine family of size at least $2^{p+d}$ containing one member whose size is divisible by $p$ contains **at least $2^{d+1}$ such members**, counting the empty set if present.
+
+The same parity argument works on affine families. For each small $t$, translation by $x\mathbin{\triangle}y$ still preserves the family, even if the translation vector itself is absent. Thus any one qualifying word has a distinct qualifying partner. Choose a coordinate where these two differ. Their symmetric difference interchanges the two halves defined by this coordinate. Both halves are affine, have equal size, and still contain a qualifying word. Induction on $d$ proves the assertion. This is the binary polynomial minimum-weight argument applied here to the binomial identity. It is sharp even for linear families. Take all subsets of $p-1$ individual coordinates together with arbitrary unions of $d+1$ additional disjoint blocks of size $p$. Exactly the words using no individual coordinates qualify.
+
+For a graph satisfying (1), put $d=e(H)-v(H)+1-p$. [The checked theorem](Incidence.lean) `incidence_count` yields at least
+$$
+2^{d+1}-1
+$$
+distinct even edge sets of size $p$ or $2p$. This counts edge sets, regardless of how many decompositions into cycles they admit. For instance, for any cubic graph of order 44 take $p=16$. The graph has 66 edges, $U=44<48$ and $d=7$. Thus it has at least **255** distinct unions of vertex-disjoint cycles of total length 16 or 32. The estimate still leaves the connectivity of each union open.
+
 ## Connected cubic graphs
 
 Write $v(G)=2s$ and $e(G)=3s$. Choose the largest power of two $p\le s$. Delete a connected set of $s-p$ vertices, taking the empty set if $s=p$. Such a set can be grown one vertex at a time by connectedness. At most $2(s-p)+1$ edges are lost. The first deleted vertex costs three edges and every later vertex costs at most two new edges. The remaining graph $H$ has $s+p$ vertices, at least $s+2p-1$ edges, and
@@ -87,4 +99,4 @@ With the matching Lean and Mathlib v4.19.0 toolchain, run
 MATHLIB=/absolute/path/to/mathlib4 ./check-packing.sh
 ```
 
-The [independent audit](audit_packing.py) enumerates eligible labelled blocks of orders four through six and checks every maximal deletion set above. It counts edge sets by size and boundary parity with an include-or-omit recurrence. It is a small test of the graph argument, separate from the formal proof. The counts are 1, 86 and 5,218 blocks, with 1, 131 and 9,073 maximal sets respectively. The [validation log](Packing.log) also records the axiom reports.
+The [independent audit](audit_packing.py) enumerates eligible labelled blocks of orders four through six and checks every maximal deletion set above. It counts edge sets by size and boundary parity with an include-or-omit recurrence, checking the multiplicity bound with the actual dimension of each remaining cycle space. It is a small test of the graph argument, separate from the formal proof. The counts are 1, 86 and 5,218 blocks, with 1, 131 and 9,073 maximal sets respectively. The [validation log](Packing.log) also records the axiom reports.

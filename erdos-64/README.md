@@ -10,6 +10,8 @@
 
 [The ring argument](Rings.md) excludes every order when the contracted cubic graph has a spanning collection of vertex-disjoint cycles of length at most 32. The number of cycles in this collection is unrestricted. A [separate argument using chord positions](Chords.md) excludes every order when the contracted graph has a cycle covering at least $36/37$ of its vertices. Both graph arguments are written proofs with conditional numerical lemmas checked in Lean.
 
+[Counting chords and two-edge paths](Ears.md) sharpens the coverage threshold to **$6/7$** by a written proof. For the same claw-free cubic case, [a longest-path reduction](Rotations.lean) and [a count at a shortest cycle longer than 512](Ports.md) give a **computational lower bound of 3,450 vertices**. Two searches found no permitted rim with the required Hamiltonian endpoint condition through length 512. Lean proves the reduction to this finite test and the conditional count. The search results, incidence arguments and triangle contraction remain outside the kernel. A [577-vertex example](audit_endpoint.py) shows the limit of the endpoint condition. Reproduce the checks with [these commands](Ears.md#6-reproducing-the-finite-premise).
+
 ## A power of two as a sum of cycle lengths
 
 [An independent argument](Packing.md) gives edge-disjoint cycles whose **total** length is a power of two in every nonempty finite simple graph of minimum degree at least three. In cubic graphs the cycles are vertex-disjoint. The connected cubic case has a [Lean proof](CubicPacking.lean) producing an edge set of power-of-two size with all degrees zero or two. The reduction for arbitrary minimum degree is written out on paper. This leaves the single-cycle requirement open.

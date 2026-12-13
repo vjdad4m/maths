@@ -8,6 +8,8 @@
 
 [Two-step projections](TwoBranches.md) give a further Lean-checked restriction. In a smallest counterexample, take **any** set of at least two vertices and join pairs represented by outside vertices with exactly those two neighbors in the set. At least two vertices in this projection have degree at most two. This excludes a cubic subgraph consisting of pairs and, by a parity argument, excludes cubic bipartite graphs as smallest counterexamples **among all graphs**. The smaller graph can be nonbipartite. This leaves the cubic bipartite case itself open.
 
+[Nearly bipartite cuts](NearCut.md) give a written exclusion of cubic **smallest counterexamples among all graphs** having equal parts with exactly one internal edge in each. Lean checks a neighborhood expansion bound, the three-color constraint on the cut and the two-step projection applied twice. The pairing argument is written. [Computational controls](ProjectionControls.md) show why a single projection can fail.
+
 ## A fixed girth cutoff for bounded degree ratios
 
 [Repeatedly joining simple paths](PathBlocks.md) gives a written proof that **girth greater than 256 suffices** for a single power-of-two cycle when the maximum degree is at most four times the minimum degree, including cubic graphs. For arbitrary degrees the cutoff grows logarithmically in the ratio of maximum to minimum degree. Lean checks the scale arithmetic and conditional numerical induction. The graph argument remains on paper. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-blocks.sh` here.

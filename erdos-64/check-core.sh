@@ -17,6 +17,7 @@ for dep in "$MATHLIB"/.lake/packages/*/.lake/build/lib/lean; do
     LEAN_PATH="$LEAN_PATH:$dep"
 done
 flags=(-j1 -DElab.async=false -DwarningAsError=true)
-for module in CoreProfile WalkEnergy WalkCollisions TwoStep PairHubs TwoBranches Parity; do
+for module in CoreProfile WalkEnergy WalkCollisions TwoStep PairHubs TwoBranches Parity NearCut; do
     lean "${flags[@]}" -o "$work/$module.olean" "$module.lean"
 done
+python3 -B audit_projection.py

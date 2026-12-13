@@ -24,3 +24,16 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Erdos64.Core.parity_set' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Core.parity_power' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Core.cubic_bipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.Cut.drop_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.Cut.rainbow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.Cut.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.independent_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.near_colors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.two_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.one_inside_colors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.no_split' depends on axioms: [propext, Quot.sound]
+'Erdos64.Core.color_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+CPU replay matches 24 GPU controls, candidate masks 40315650048
+Without a projection among C4/C8-free controls 10 of 14
+Switched graph, no independent one-defect set, 16-cycle [0, 13, 31, 4, 40, 12, 30, 21, 50, 5, 41, 27, 9, 37, 25, 45]
+Two projections, lifted simple cycle [18, 47, 17, 36, 24, 53, 14, 32, 23, 52, 7, 34, 25, 37, 9, 27]

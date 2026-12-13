@@ -3,3 +3,8 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Erdos64.Blocks.estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Blocks.step' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Blocks.triangle_lift' depends on axioms: [propext, Quot.sound]
+'Erdos64.Rim.rim' depends on axioms: [propext, Quot.sound]
+'Erdos64.Rim.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Rim.lift_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Rim.band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Rim.rare_stop' depends on axioms: [propext, Classical.choice, Quot.sound]

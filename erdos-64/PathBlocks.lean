@@ -20,7 +20,7 @@ theorem dyadic_lower (j : ℕ) : 1+j ≤ 2^j := by
 
 theorem budget {a d p : ℕ} (ha : 7 ≤ a) (hd : 2 ≤ d)
     (mode : (112+8*d ≤ 2^a ∧ p = 2^a-1) ∨ (21 ≤ a ∧ p = target a d) ∨
-      (a = 9 ∧ d = 2 ∧ p = 160)) :
+      (a = 9 ∧ d = 2 ∧ p = 160) ∨ (a = 10 ∧ d = 3 ∧ p = 256)) :
     let b := jump a d
     let L := a+b
     let t := target L d + 21+3*d
@@ -62,7 +62,7 @@ theorem lower_scale {p a t : ℕ} {m : ℝ} (hm : m ≤ ((2:ℝ)^p)⁻¹)
 the discarded mass fits the allowance, and the next endpoint bound follows. -/
 theorem step {a d p : ℕ} (ha : 7 ≤ a) (hd : 2 ≤ d)
     (mode : (112+8*d ≤ 2^a ∧ p = 2^a-1) ∨ (21 ≤ a ∧ p = target a d) ∨
-      (a = 9 ∧ d = 2 ∧ p = 160))
+      (a = 9 ∧ d = 2 ∧ p = 160) ∨ (a = 10 ∧ d = 3 ∧ p = 256))
     {m : ℝ} (hm : m ≤ ((2:ℝ)^p)⁻¹) (pos : 0 ≤ m) :
     let b := jump a d
     let L := a+b

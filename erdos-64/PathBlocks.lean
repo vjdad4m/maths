@@ -19,7 +19,8 @@ theorem dyadic_lower (j : ℕ) : 1+j ≤ 2^j := by
   | succ n ih => rw [pow_succ]; omega
 
 theorem budget {a d p : ℕ} (ha : 7 ≤ a) (hd : 2 ≤ d)
-    (mode : (112+8*d ≤ 2^a ∧ p = 2^a-1) ∨ (21 ≤ a ∧ p = target a d)) :
+    (mode : (112+8*d ≤ 2^a ∧ p = 2^a-1) ∨ (21 ≤ a ∧ p = target a d) ∨
+      (a = 9 ∧ d = 2 ∧ p = 160)) :
     let b := jump a d
     let L := a+b
     let t := target L d + 21+3*d
@@ -60,7 +61,8 @@ theorem lower_scale {p a t : ℕ} {m : ℝ} (hm : m ≤ ((2:ℝ)^p)⁻¹)
 /-- Assuming the two estimates on the proposal law in PathBlocks.md,
 the discarded mass fits the allowance, and the next endpoint bound follows. -/
 theorem step {a d p : ℕ} (ha : 7 ≤ a) (hd : 2 ≤ d)
-    (mode : (112+8*d ≤ 2^a ∧ p = 2^a-1) ∨ (21 ≤ a ∧ p = target a d))
+    (mode : (112+8*d ≤ 2^a ∧ p = 2^a-1) ∨ (21 ≤ a ∧ p = target a d) ∨
+      (a = 9 ∧ d = 2 ∧ p = 160))
     {m : ℝ} (hm : m ≤ ((2:ℝ)^p)⁻¹) (pos : 0 ≤ m) :
     let b := jump a d
     let L := a+b
@@ -91,9 +93,20 @@ theorem step {a d p : ℕ} (ha : 7 ≤ a) (hd : 2 ≤ d)
     unfold t L
     omega
 
+/-- Distances multiplied by four to avoid fractions. A positive overlap of the two
+cells gives strict inequalities at both ends of the interval. -/
+theorem triangle_lift {n h e : ℕ} (ends : e ≤ 2) (inside : 200 ≤ n-1 → 4 ≤ h)
+    (lo : 2048 < 4*n + 6*h + 6*e + 4)
+    (hi : 4*n + 6*h < 2052) (cap : h+1 ≤ n) :
+    204 ≤ n ∧ n ≤ 512 ∧ ∃ j ≤ h, n+h+e+j = 512 := by
+  have hn : 204 ≤ n := by omega
+  have hh := inside (by omega)
+  exact ⟨hn,by omega,512-(n+h+e),by omega,by omega⟩
+
 end
 end Erdos64.Blocks
 
 #print axioms Erdos64.Blocks.budget
 #print axioms Erdos64.Blocks.estimates
 #print axioms Erdos64.Blocks.step
+#print axioms Erdos64.Blocks.triangle_lift

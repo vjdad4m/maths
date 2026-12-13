@@ -4,6 +4,8 @@
 
 The Lean input `Erdos64.Core.Critical` is exactly the minimum degree and proper subgraph condition. It tests every nonempty retained vertex set and every subgraph on the ambient type restricted to that set. The implication from choosing a smallest counterexample is the written observation above. The results below apply to any such critical graph.
 
+**Prior work.** [Andrew Bisch (25 July 2026)](https://ajbisch.github.io/papers/erdos-gyarfas.html) proved the two-thirds bound and the unique degree-four common-neighbor conclusion for a pair of adjacent cubic vertices with all four remaining edges leading to higher-degree vertices. That paper also links a Lean verification. The proofs here recover these results. The component dichotomy below treats connected sets of arbitrary size. No novelty claim is intended.
+
 ## A short cycle with one higher-degree vertex
 
 Write $C$ for the degree-three vertices, $H$ for the remaining vertices and $n=|C|+|H|$. For every natural number $k$, at least one of the following holds.
@@ -13,7 +15,7 @@ Write $C$ for the degree-three vertices, $H$ for the remaining vertices and $n=|
 
 This is `Erdos64.Core.dichotomy`. It does not force the length to be a power of two.
 
-**Proof.** A high-degree pair cannot be adjacent since deleting its edge would preserve minimum degree three. Also every vertex has a cubic neighbor by deleting that vertex. These are Carr's two local conditions. Together they already give $4|H|\le2|C|$, sharpening the $4/7$ count in [Carr, Theorem 0.1](https://arxiv.org/abs/2605.22844) to **at least two thirds**. The formal proof gets this from the dichotomy at $k=2$.
+**Proof.** A high-degree pair cannot be adjacent since deleting its edge would preserve minimum degree three. Also every vertex has a cubic neighbor by deleting that vertex. These are Carr's two local conditions. Together they already give $4|H|\le2|C|$, sharpening the $4/7$ count in [Carr, Theorem 0.1](https://arxiv.org/abs/2605.22844) to Bisch's **two-thirds bound**. The formal proof gets this from the dichotomy at $k=2$.
 
 If $H$ is empty the first alternative holds. Otherwise take a connected component $S$ of the subgraph induced on $C$. Delete $S$. Some remaining vertex $v$ has at most two remaining neighbors, and it must belong to $H$ since no cubic vertex outside $S$ touches $S$. Thus at least $\deg(v)-2\ge2$ distinct vertices in $S$ are adjacent to $v$. Join two of them by a simple path inside $S$ and close through $v$. All vertices except $v$ are cubic, and this cycle has length at most $|S|+1$.
 

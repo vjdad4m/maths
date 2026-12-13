@@ -1,0 +1,5 @@
+'Erdos64.Prefix.Split.Order14.refutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.labelled_fourteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.bipartite_62_or_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.bipartite_62' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.above_fourteen_bipartite_144' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Use a built Mathlib checkout and the matching toolchain on PATH.
 set -euo pipefail
-if (( $# > 1 )) || [[ $# -eq 1 && "$1" != --through12 ]]; then
-    echo 'usage: ./check-lean.sh [--through12]' >&2
+if (( $# > 1 )) || [[ $# -eq 1 && "$1" != --through12 && "$1" != --through14 ]]; then
+    echo 'usage: ./check-lean.sh [--through12|--through14]' >&2
     exit 2
 fi
 cd "$(dirname "$0")"
@@ -33,15 +33,15 @@ for n in 8 10; do
     python3 split_proof.py "$n" > "$work/Order$n.lean"
     (cd "$work" && lean "${flags[@]}" -o "Order$n.olean" "Order$n.lean")
 done
-if [[ ${1:-} == --through12 ]]; then
-    lean "${flags[@]}" -o "$work/Orders.olean" Orders.lean
-    PYTHONDONTWRITEBYTECODE=1 python3 split_twelve.py "$work" 7
+build_order() {
+    local n=$1
+    PYTHONDONTWRITEBYTECODE=1 python3 split_twelve.py "$work" 7 "$n"
     (
         cd "$work"
-        lean "${flags[@]}" -o States12.olean States12.lean
+        lean "${flags[@]}" -o "States$n.olean" "States$n.lean"
         pids=()
         for i in {0..6}; do
-            lean "${flags[@]}" -o "Part12_$i.olean" "Part12_$i.lean" &
+            lean "${flags[@]}" -o "Part${n}_$i.olean" "Part${n}_$i.lean" &
             pids+=("$!")
         done
         failed=0
@@ -49,9 +49,18 @@ if [[ ${1:-} == --through12 ]]; then
             wait "$pid" || failed=1
         done
         [[ "$failed" == 0 ]] || exit 1
-        lean "${flags[@]}" -o Order12.olean Order12.lean
+        lean "${flags[@]}" -o "Order$n.olean" "Order$n.lean"
     )
-    lean "${flags[@]}" Twelve.lean
-else
+}
+
+if (( $# == 0 )); then
     lean "${flags[@]}" Orders.lean
+else
+    lean "${flags[@]}" -o "$work/Orders.olean" Orders.lean
+    build_order 12
+    lean "${flags[@]}" -o "$work/Twelve.olean" Twelve.lean
+    if [[ $1 == --through14 ]]; then
+        build_order 14
+        lean "${flags[@]}" Fourteen.lean
+    fi
 fi

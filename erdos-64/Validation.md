@@ -52,7 +52,7 @@ At order 32 the direct encoding alone would list $32!/(24!\,16)=26{,}506{,}116{,
 
 ## Lean audit
 
-`./check-lean.sh` checks the Lean and Mathlib pins, builds in a fresh temporary directory, runs sequentially with asynchronous elaboration disabled and treats warnings as errors. [The axiom log](Axioms.log) records the result. Its 52 reports use only the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`, sometimes a subset. The finite hypotheses remain explicit in the theorem types and therefore do not appear in `#print axioms`.
+`./check-lean.sh` checks the Lean and Mathlib pins, builds in a fresh temporary directory, runs sequentially with asynchronous elaboration disabled and treats warnings as errors. [The axiom log](Axioms.log) records the result. Its 54 reports use only the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`, sometimes a subset. The finite hypotheses remain explicit in the theorem types and therefore do not appear in `#print axioms`.
 
 The first proof route uses separate exclusions for total deficits zero and two. The radius-one argument and the connected and labelled corollaries need only the latter input. The SAT checks through 10 do not establish the larger exclusions.
 
@@ -87,6 +87,7 @@ The central coverage step in [Split.lean](Split.lean) is `State.branch`. For any
 | 8 | 212 | 106 | 106 | 179 | 32 |
 | 10 | 923 | 502 | 421 | 808 | 114 |
 | 12 | 3,649 | 1,975 | 1,674 | 3,294 | 354 |
+| 14 | 6,743 | 3,731 | 3,012 | 6,259 | 483 |
 
 [Orders.lean](Orders.lean) checks that the root certificate rejects a missing child, an incorrect frontier and a reused fresh label. It also tests simple paths, including rejection of a repeated vertex or a nonexistent edge. As a separate negative control, changing the last vertex of a generated path from 6 to 3 in the order-8 certificate caused Lean to reject the branch at node 15.
 
@@ -96,4 +97,10 @@ To inspect the generated terms, run `python3 split_proof.py 8` or `python3 split
 
 The `--through12` option also runs [split_twelve.py](split_twelve.py). This uses the same generator, shares the 3,649 state definitions, and cuts the proof after six transitions. The 50 resulting subtrees are grouped into seven modules with 521, 516, 521, 513, 520, 514 and 519 nodes. The upper 25 nodes use the checked subtree theorems to close the root. The grouping does not affect the mathematical coverage argument.
 
-[Twelve.lean](Twelve.lean) assembles the unconditional theorem `Erdos64.Prefix.Split.labelled_twelve : LabelledSearch 12`. The [three additional axiom reports](Axioms12.log) cover the order-12 root, the combined finite statement and its conditional 144-vertex corollary. This proof extends beyond the separate SAT controls. A full proof on this route still requires root certificates for the eleven even orders from 14 through 34.
+[Twelve.lean](Twelve.lean) assembles the unconditional theorem `Erdos64.Prefix.Split.labelled_twelve : LabelledSearch 12`. The [four additional axiom reports](Axioms12.log) include the 56-vertex consequence for the cubic bipartite case.
+
+### Extended replay through 14
+
+With `--through14`, [split_proof.py](split_proof.py) chooses a frontier vertex minimizing the number of compatible co-parents, breaking ties by the number of open slots and then by label. The score determines which vertex to consider. The kernel still checks coverage at that vertex. A cut at depth eight leaves 135 upper nodes and 153 subtrees. Their seven modules contain 943, 944, 944, 943, 944, 943 and 947 nodes. Only states through the cut are shared.
+
+[Fourteen.lean](Fourteen.lean) assembles `Erdos64.Prefix.Split.labelled_fourteen : LabelledSearch 14`. The [five additional axiom reports](Axioms14.log) include the 62-vertex theorem and its equality case. The conditional implication to 144 now requires the ten even orders from 16 through 34.

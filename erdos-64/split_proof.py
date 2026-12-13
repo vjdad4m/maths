@@ -64,6 +64,18 @@ private def a0 : State {n} := start 0""")
             print(f"{header}.leaf (by decide +kernel)")
             return
 
+        # Lean checks only that x is active. Pick a vertex with few possible
+        # co-parents first, breaking ties by slots then vertex number.
+        if n >= 14:
+            def score(v):
+                count = sum(
+                    1 for u in active
+                    if v != u and not (graph[u] & graph[v])
+                    and not old_path(graph, (v, u), 6)
+                )
+                return count, slots[v], v
+
+            active = sorted(active, key=score)
         vertex = active[0]
         retirement = "True.intro"
         if retired is None and vertex and slots[vertex] == 1:

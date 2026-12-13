@@ -702,17 +702,22 @@ theorem sphere_total (R : A → B → Prop) :
 /-- The syndrome map need not be injective. For each y collect all supports
 whose syndrome is within distance one of y. Their average number is m+1.
 The distance bound forces equality everywhere when m < 2*t. -/
-theorem sphere_bound {t : ℕ} (he : t % 2 = 0)
-    (hdiv : ¬ (2*t ∣ 2^(2*t-1))) (ex : Exclusion 2 (t-2))
+theorem sphere_alternative {t : ℕ} (he : t % 2 = 0)
+    (ex : Exclusion 2 (t-2))
     (R : A → B → Prop) (hne : 0 < Fintype.card A + Fintype.card B)
     (hc : ∀ a, #(col R a) = 3) (hr : ∀ b, #(row R univ b) = 3)
     (hfree : ¬ HasBipartitePowerCycle R) :
-    4*t ≤ Fintype.card A + Fintype.card B := by
+    4*t ≤ Fintype.card A + Fintype.card B ∨
+      (Fintype.card A + Fintype.card B + 2 = 4*t ∧
+        2*t ∣ 2^(2*t-1) ∧ ¬ Exclusion 0 t) := by
   have heq : Fintype.card A = Fintype.card B := by
     have h := totals R univ hc
     rw [sum_const_nat (m := 3) (fun b _ => hr b), card_univ, card_univ] at h
     omega
-  by_contra! hsmall
+  by_cases h : 4*t ≤ Fintype.card A + Fintype.card B
+  · exact Or.inl h
+  have hsmall := Nat.lt_of_not_ge h
+  right
   have hpos : 0 < Fintype.card A := by omega
   have ha : Fintype.card A < 2*t := by omega
   have hub (y : Finset B) : #(sphere R y) ≤ Fintype.card A + 1 := by
@@ -765,7 +770,30 @@ theorem sphere_bound {t : ℕ} (he : t % 2 = 0)
   have hm' : Fintype.card A = 2*t-1 := by omega
   rw [sum_const_nat (m := 2*t) (fun y hy => hpre y (mem_filter.mp hy).2),
       hcount, Fintype.card_finset, hm'] at hsum
-  exact hdiv ⟨#imageSet, hsum.symm.trans (Nat.mul_comm _ _)⟩
+  refine ⟨by omega, ⟨#imageSet, hsum.symm.trans (Nat.mul_comm _ _)⟩, ?_⟩
+  -- In particular the zero fibre has at least two elements. Their
+  -- symmetric difference suppresses to a power-free cubic graph on t vertices.
+  intro ex0
+  let z := syn R ∅
+  have hn : (pre z).Nonempty := ⟨∅,mem_filter.mpr ⟨mem_univ _,rfl⟩⟩
+  obtain ⟨x,hx,y,hy,hxy⟩ := one_lt_card.mp (show 1 < #(pre z) by rw [hpre z hn]; omega)
+  have hz (u : Finset A) (hu : u ∈ pre z) : u ∈ sphere R z := by
+    have e : syn R u = z := (mem_filter.mp hu).2
+    exact mem_filter.mpr ⟨mem_univ _, by rw [e, symmDiff_eq_empty.mpr rfl, card_empty]; decide⟩
+  have hd := (hcap z).2.2 x (hz x hx) y (hz y hy) hxy
+  have hzero : #(syn R (x ∆ y)) = 0 := by
+    rw [syn_add, show syn R x = z from (mem_filter.mp hx).2,
+      show syn R y = z from (mem_filter.mp hy).2, symmDiff_eq_empty.mpr rfl, card_empty]
+  exact (Nat.not_lt_of_ge hd.le) (suppression hc (fun b => (hr b).le)
+    hfree (symmDiff_nonempty.mpr hxy) hzero (by decide) ex0)
+
+theorem sphere_bound {t : ℕ} (he : t % 2 = 0)
+    (hdiv : ¬ (2*t ∣ 2^(2*t-1))) (ex : Exclusion 2 (t-2))
+    (R : A → B → Prop) (hne : 0 < Fintype.card A + Fintype.card B)
+    (hc : ∀ a, #(col R a) = 3) (hr : ∀ b, #(row R univ b) = 3)
+    (hfree : ¬ HasBipartitePowerCycle R) :
+    4*t ≤ Fintype.card A + Fintype.card B := by
+  exact (sphere_alternative he ex R hne hc hr hfree).resolve_right (fun h => hdiv h.2.1)
 
 /-- The special case t = 34 requires only the even two-deficit exclusion. -/
 theorem sphere_reduction (ex : Exclusion 2 32)
@@ -776,6 +804,7 @@ theorem sphere_reduction (ex : Exclusion 2 32)
   sphere_bound (t := 34) (by decide) (by decide) ex R hne hc hr hfree
 
 #print axioms erase_edge
+#print axioms sphere_alternative
 #print axioms sphere_bound
 #print axioms sphere_reduction
 
@@ -895,11 +924,12 @@ theorem side_degree (p : V → Prop) (E : V → V → Prop) (v : V)
 /-- The conditional bound stated on a single nonempty vertex set with
 ordinary cycles. A symmetric adjacency relation with a bipartition
 represents a simple undirected bipartite graph. -/
-theorem bipartite_bound [Nonempty V] {t : ℕ} (he : t % 2 = 0)
-    (hdiv : ¬ (2*t ∣ 2^(2*t-1))) (ex : Exclusion 2 (t-2))
+theorem bipartite_alternative [Nonempty V] {t : ℕ} (he : t % 2 = 0)
+    (ex : Exclusion 2 (t-2))
     (E : V → V → Prop) (hs : ∀ v w, E v w → E w v)
     (hbi : Bipartite E) (hd : ∀ v, degree univ E v = 3)
-    (hfree : ¬ HasPowerCycle univ E) : 4*t ≤ Fintype.card V := by
+    (hfree : ¬ HasPowerCycle univ E) : 4*t ≤ Fintype.card V ∨
+      (Fintype.card V + 2 = 4*t ∧ 2*t ∣ 2^(2*t-1) ∧ ¬ Exclusion 0 t) := by
   obtain ⟨p,hp⟩ := hbi
   let q (v : V) := ¬ p v
   let R (a : ↥(side p)) (b : ↥(side q)) := E a.val b.val
@@ -922,7 +952,14 @@ theorem bipartite_bound [Nonempty V] {t : ℕ} (he : t % 2 = 0)
     intro a b hab
     exact side_mem b (hab ▸ side_mem a)
   rw [← side_size p]
-  exact sphere_bound he hdiv ex R (by rw [side_size p]; exact Fintype.card_pos) hc hr hn
+  exact sphere_alternative he ex R (by rw [side_size p]; exact Fintype.card_pos) hc hr hn
+
+theorem bipartite_bound [Nonempty V] {t : ℕ} (he : t % 2 = 0)
+    (hdiv : ¬ (2*t ∣ 2^(2*t-1))) (ex : Exclusion 2 (t-2))
+    (E : V → V → Prop) (hs : ∀ v w, E v w → E w v)
+    (hbi : Bipartite E) (hd : ∀ v, degree univ E v = 3)
+    (hfree : ¬ HasPowerCycle univ E) : 4*t ≤ Fintype.card V := by
+  exact (bipartite_alternative he ex E hs hbi hd hfree).resolve_right (fun h => hdiv h.2.1)
 
 theorem ordinary_bipartite_136 [Nonempty V] (ex : Exclusion 2 32)
     (E : V → V → Prop) (hs : ∀ v w, E v w → E w v)
@@ -937,6 +974,7 @@ theorem ordinary_bipartite_144 [Nonempty V] (ex : Exclusion 2 34)
   bipartite_bound (t := 36) (by decide) (by decide) ex E hs hbi hd hfree
 
 #print axioms interleave
+#print axioms bipartite_alternative
 #print axioms bipartite_bound
 #print axioms ordinary_bipartite_136
 #print axioms ordinary_bipartite_144

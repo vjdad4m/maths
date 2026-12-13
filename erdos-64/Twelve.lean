@@ -20,6 +20,12 @@ theorem certificates_twelve : Certificates 12 := by
 
 theorem labelled_twelve : LabelledSearch 12 := certificates_labelled certificates_twelve
 
+theorem bipartite_56 {V : Type} [Fintype V] [Nonempty V]
+    (E : V → V → Prop) (hs : ∀ v w, E v w → E w v)
+    (hbi : Bipartite E) (hd : ∀ v, degree Finset.univ E v = 3)
+    (hfree : ¬ HasPowerCycle Finset.univ E) : 56 ≤ Fintype.card V :=
+  labelled_bipartite_bound (t := 14) (by decide) (by decide) labelled_twelve E hs hbi hd hfree
+
 /-- The outstanding order range on the extended replay route. -/
 def AboveTwelve : Prop :=
   ∀ n : ℕ, ∀ hn : 14 ≤ n, n % 2 = 0 → n ≤ 34 → RootRefuted n (by omega)
@@ -37,5 +43,6 @@ theorem above_twelve_bipartite_144 {V : Type} [Fintype V] [Nonempty V]
   certificates_bipartite_144 (finish_twelve rest) E hs hbi hd hfree
 
 #print axioms labelled_twelve
+#print axioms bipartite_56
 #print axioms above_twelve_bipartite_144
 end Erdos64.Prefix.Split

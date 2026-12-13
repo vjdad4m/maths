@@ -2,6 +2,12 @@
 
 [Erdős–Gyárfás](https://www.erdosproblems.com/64) asks whether every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length $2^k$ for some $k\ge2$. This remains open here. A *power-free* graph avoids all those lengths. All cycles below allow chords.
 
+## A single cycle at large girth
+
+[Walks.md](Walks.md) proves in Lean that a graph of minimum degree at least three has a **single simple cycle** of length $2^e$ with $6\le e\le k+5$ whenever $2|E|<2^{k(k+1)/2}$ and every cycle is longer than $6k+28$. Thus every power-free graph in the problem has girth $O(\sqrt{\log |V|})$. This result allows arbitrary degrees and disconnected graphs. It does not settle the short-cycle case. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-walks.sh` here to check all four modules and their axiom reports.
+
+## Cubic bipartite bounds
+
 **Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent C++ enumeration and a widened version of the supplied path search agree through 34. Lean checks the finite exclusions at every even order from 4 through 16. They give an unconditional lower bound of **72 vertices** for the cubic bipartite case in Lean. This is below the published computational bounds. The larger enumerations remain outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no separate checked SAT refutation here. No priority claim is made.
 
 ## A bound for claw-free cubic graphs

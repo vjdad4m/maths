@@ -17,7 +17,8 @@ for dep in "$MATHLIB"/.lake/packages/*/.lake/build/lib/lean; do
     LEAN_PATH="$LEAN_PATH:$dep"
 done
 flags=(-j1 -DElab.async=false -DwarningAsError=true)
-for module in BinaryReduction Packing Incidence CubicPacking; do
+for module in BinaryReduction Packing Incidence CubicPacking GeneralPacking SimplePacking; do
     lean "${flags[@]}" -o "$work/$module.olean" "$module.lean"
 done
 python3 audit_packing.py
+python3 audit_general.py

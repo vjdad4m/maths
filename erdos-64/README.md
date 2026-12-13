@@ -14,7 +14,9 @@
 
 ## A power of two as a sum of cycle lengths
 
-[An independent argument](Packing.md) gives edge-disjoint cycles whose **total** length is a power of two in every nonempty finite simple graph of minimum degree at least three. In cubic graphs the cycles are vertex-disjoint. The connected cubic case has a [Lean proof](CubicPacking.lean) producing an edge set of power-of-two size with all degrees zero or two. The reduction for arbitrary minimum degree is written out on paper. This leaves the single-cycle requirement open.
+[The packing argument](Packing.md) now gives a [Lean theorem for the full input class](SimplePacking.lean). In any nonempty finite simple graph of minimum degree at least three, one may **avoid any prescribed edge** and still find pairwise edge-disjoint simple cycles whose **total** length is a power of two. It also permits prescribed sets of incident edges up to a size determined by the graph. The proof uses no search or connectivity assumption.
+
+In particular, a counterexample must contain two edge-disjoint cycles whose lengths have incomparable odd parts after deleting any one edge. The odd part is the integer left after removing all factors of two. The theorem `Erdos64.power_or_separated` gives the original single-cycle conclusion or this necessary condition. A [24-vertex control](Packing.md#testing-the-gap) satisfies both alternatives. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-packing.sh` in this directory to reproduce the proofs and audits.
 
 ## What the search tests
 

@@ -30,6 +30,7 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Erdos64.labelled_bipartite_144' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Prefix.Fits.unblocked' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Prefix.Fits.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Fits.incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Prefix.Fits.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Prefix.Fits.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Prefix.Fits.sealed' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -35,8 +35,64 @@ def render(items, brackets="[]"):
     return brackets[0] + ",".join(map(str, items)) + brackets[1]
 
 
-def emit(n):
-    print(f"""import Split
+def conflict(graph, active, slots, limit):
+    """Propose an incompatible set with more slots than available neighbours."""
+    if sum(slots) <= limit:
+        return None
+    blocked = {}
+    for u, v in combinations(active, 2):
+        if graph[u] & graph[v]:
+            blocked[u, v] = None
+        else:
+            path = old_path(graph, (u, v), 6)
+            if path:
+                blocked[u, v] = path
+
+    for size in range(1, len(active) + 1):
+        for subset in combinations(active, size):
+            if sum(slots[u] for u in subset) <= limit:
+                continue
+            pairs = list(combinations(subset, 2))
+            if all(pair in blocked for pair in pairs):
+                return subset, [blocked[pair] for pair in pairs if blocked[pair]]
+    return None
+
+
+def canonical(graph, retired):
+    """Refine the ordered colour partition, then individualize a tied vertex."""
+    def visit(classes):
+        while True:
+            colours = {v: i for i, group in enumerate(classes) for v in group}
+            new = []
+            for group in classes:
+                if len(group) < 2:
+                    new.append(group)
+                    continue
+                bins = {}
+                for v in group:
+                    key = tuple(sorted(colours[u] for u in graph[v]))
+                    bins.setdefault(key, []).append(v)
+                new.extend(bins[key] for key in sorted(bins))
+            if len(new) == len(classes):
+                break
+            classes = new
+        if len(classes) == len(graph):
+            order = tuple(group[0] for group in classes)
+            rows = tuple(sum(1 << colours[u] for u in graph[v]) for v in order)
+            return rows, order
+        i = min((len(g), j) for j, g in enumerate(classes) if len(g) > 1)[1]
+        choices = classes[i]
+        return min(visit(classes[:i] + [[x], [u for u in choices if u != x]] +
+                         classes[i+1:]) for x in choices)
+    fixed = [[0]] if retired is None else [[0], [retired]]
+    others = [v for v in range(1, len(graph)) if v != retired]
+    return visit(fixed + ([others] if others else []))
+
+
+def emit(n, *, compact=False):
+    seen = {}
+    dependency = "Transfer" if compact else "Split"
+    print(f"""import {dependency}
 
 namespace Erdos64.Prefix.Split.Order{n}
 set_option maxHeartbeats 1500000
@@ -63,6 +119,27 @@ private def a0 : State {n} := start 0""")
                 raise ValueError(f"surviving graph at order {n}: {graph}")
             print(f"{header}.leaf (by decide +kernel)")
             return
+
+        # Equal keys can only occur at equal depth. In depth-first order
+        # the previous occurrence therefore has its complete proof already.
+        if compact:
+            key, order = canonical(graph, retired)
+            key = retired, key
+            if key in seen:
+                target, previous = seen[key]
+                p = dict(zip(previous, order))
+                q = dict(zip(order, previous))
+                forward = render(p[i] for i in range(k))
+                inverse = render(q[i] for i in range(k))
+                print(f"{header}.transfer a{target} {forward} {inverse} (by decide +kernel) p{target}")
+                return
+            seen[key] = (index, order)
+            evidence = conflict(graph, active, slots, n - k + int(retired is None))
+            if evidence:
+                vertices, witnesses = evidence
+                paths = render(render(p, "⟨⟩") for p in witnesses)
+                print(f"{header}.clique {render(vertices, '{}')} {paths} (by decide +kernel)")
+                return
 
         # Lean checks only that x is active. Pick a vertex with few possible
         # co-parents first, breaking ties by slots then vertex number.
@@ -127,4 +204,6 @@ end Erdos64.Prefix.Split.Order{n}""")
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("order", type=int, choices=(4, 6, 8, 10))
-    emit(parser.parse_args().order)
+    parser.add_argument("--compact", action="store_true")
+    args = parser.parse_args()
+    emit(args.order, compact=args.compact)

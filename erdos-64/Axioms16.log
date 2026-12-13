@@ -1,0 +1,7 @@
+'Erdos64.Prefix.Split.State.clique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.State.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.Controls.close_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.Order16.refutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.labelled_sixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.bipartite_72' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Prefix.Split.above_sixteen_bipartite_144' depends on axioms: [propext, Classical.choice, Quot.sound]

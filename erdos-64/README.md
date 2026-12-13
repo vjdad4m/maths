@@ -2,7 +2,7 @@
 
 [Erdős–Gyárfás](https://www.erdosproblems.com/64) asks whether every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length $2^k$ for some $k\ge2$. This remains open here. A *power-free* graph avoids all those lengths. All cycles below allow chords.
 
-**Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent C++ enumeration and a widened version of the supplied path search agree through 34. Lean checks the finite exclusions at every even order from 4 through 14. They give an unconditional lower bound of **62 vertices** for the cubic bipartite case in Lean. This is below the published computational bounds. The larger enumerations remain outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no separate checked SAT refutation here. No priority claim is made.
+**Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent C++ enumeration and a widened version of the supplied path search agree through 34. Lean checks the finite exclusions at every even order from 4 through 16. They give an unconditional lower bound of **72 vertices** for the cubic bipartite case in Lean. This is below the published computational bounds. The larger enumerations remain outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no separate checked SAT refutation here. No priority claim is made.
 
 ## A bound for claw-free cubic graphs
 
@@ -45,7 +45,7 @@ The kernel checks the slot bound by counting edges across the cut. It checks pat
 
 [Replay.lean](Replay.lean) verifies the first two orders by normalizing the complete Boolean checker. [Split.lean](Split.lean) checks larger proofs one node at a time. At each split Lean verifies the frontier, the option to retire a defect, and all required children. A missing child must be ruled out by a verified path. [Orders.lean](Orders.lean) combines the kernel proofs to give the unconditional theorem `Erdos64.Prefix.Split.labelled_ten : LabelledSearch 10`. The external generator supplies proposed proof terms. Neither zero counts nor SAT solver outputs are hypotheses of this theorem.
 
-The extended replays in [Twelve.lean](Twelve.lean) and [Fourteen.lean](Fourteen.lean) prove `LabelledSearch 12` and `LabelledSearch 14`. They give unconditional lower bounds of 56 and 62, respectively, in the cubic bipartite case. The latter proof is `Erdos64.Prefix.Split.bipartite_62`. The conditional theorem `above_fourteen_bipartite_144` still requires root refutations for the **10 even orders from 16 through 34**.
+The extended replays in [Twelve.lean](Twelve.lean) and [Fourteen.lean](Fourteen.lean) prove `LabelledSearch 12` and `LabelledSearch 14`. They give unconditional lower bounds of 56 and 62, respectively, in the cubic bipartite case. The compact replay in [Sixteen.lean](Sixteen.lean) proves `LabelledSearch 16` and the unconditional theorem `Erdos64.Prefix.Split.bipartite_72`. Its two extra rules check [sets of mutually incompatible parents](Conflict.lean) and [permutations between prefixes](Transfer.lean). The conditional theorem `above_sixteen_bipartite_144` still requires root refutations for the **nine even orders from 18 through 34**.
 
 ## Reduction by counting preimages of Hamming balls
 
@@ -66,7 +66,7 @@ For any attained $y$, fix a preimage. A word in $S_y$ with a different image wou
 
 The equality argument also gives a bound for **all** even $t$. If the order is below $4t$, it must be exactly $4t-2$, and the zero fibre has $2t$ elements. Choose any two distinct elements of this fibre. Their difference has weight exactly $t$ and syndrome zero. Suppressing its support gives a power-free cubic graph on $t$ vertices. [BinaryReduction.lean](BinaryReduction.lean) records this obstruction as the failure of `Exclusion 0 t` in `bipartite_alternative`.
 
-At $t=14$ the divisibility test gives 56. At $t=16$, divisibility holds and the order bound is 62. To exclude equality one could rule out a power-free cubic graph on 16 vertices. An exclusion through order 16 in the two-deficit class would give the stronger bound 72 directly by taking $t=18$.
+At $t=14$ the divisibility test gives 56. At $t=16$, divisibility holds and the order bound is 62. To exclude equality one could rule out a power-free cubic graph on 16 vertices. The checked exclusion through order 16 in the two-deficit class gives 72 directly by taking $t=18$, since 36 does not divide $2^{35}$.
 
 ## Independent sets without minimality
 
@@ -108,8 +108,9 @@ The default command verifies the first four even orders through 10. Choose one o
 ```sh
 MATHLIB=/absolute/path/to/mathlib4 ./check-lean.sh --through12
 MATHLIB=/absolute/path/to/mathlib4 ./check-lean.sh --through14
+MATHLIB=/absolute/path/to/mathlib4 ./check-lean.sh --through16
 ```
 
 [BinaryReduction.lean](BinaryReduction.lean) includes the original two-hypothesis route and the stronger one-hypothesis theorem `ordinary_bipartite_136`. [Connected.lean](Connected.lean) proves that the connected search covers the total-deficit hypothesis and gives the end-to-end implication `connected_bipartite_136` from `ConnectedSearch 32`. [Labelled.lean](Labelled.lean) expresses the remaining finite hypothesis on Boolean adjacency matrices with the two defects at labels 0 and 1. The two final implications are `labelled_bipartite_136` from `LabelledSearch 32` and `labelled_bipartite_144` from `LabelledSearch 34`. The formal cycle predicate is an injection of cyclically indexed vertices with all consecutive edges, including wraparound. The script treats warnings as errors and prints axiom dependencies. The checked results use only `propext`, `Classical.choice` and `Quot.sound`.
 
-See [the validation record](Validation.md) for the original runs, small SAT checks and reproducibility details. The evidence for orders 16 through 34 still relies on external computations. The Lean proof does not execute the C++ program. Its mathematical assumptions are explicit in the statements.
+See [the validation record](Validation.md) for the original runs, small SAT checks and reproducibility details. The evidence for orders 18 through 34 still relies on external computations. The Lean proof does not execute the C++ program. Its mathematical assumptions are explicit in the statements.

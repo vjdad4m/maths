@@ -52,7 +52,7 @@ At order 32 the direct encoding alone would list $32!/(24!\,16)=26{,}506{,}116{,
 
 ## Lean audit
 
-`./check-lean.sh` checks the Lean and Mathlib pins, builds in a fresh temporary directory, runs sequentially with asynchronous elaboration disabled and treats warnings as errors. [The axiom log](Axioms.log) records the result. Its 54 reports use only the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`, sometimes a subset. The finite hypotheses remain explicit in the theorem types and therefore do not appear in `#print axioms`.
+`./check-lean.sh` checks the Lean and Mathlib pins, builds in a fresh temporary directory, runs sequentially with asynchronous elaboration disabled and treats warnings as errors. [The axiom log](Axioms.log) records the result. Its 55 reports use only the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`, sometimes a subset. The finite hypotheses remain explicit in the theorem types and therefore do not appear in `#print axioms`.
 
 The first proof route uses separate exclusions for total deficits zero and two. The radius-one argument and the connected and labelled corollaries need only the latter input. The SAT checks through 10 do not establish the larger exclusions.
 
@@ -103,4 +103,25 @@ The `--through12` option also runs [split_twelve.py](split_twelve.py). This uses
 
 With `--through14`, [split_proof.py](split_proof.py) chooses a frontier vertex minimizing the number of compatible co-parents, breaking ties by the number of open slots and then by label. The score determines which vertex to consider. The kernel still checks coverage at that vertex. A cut at depth eight leaves 135 upper nodes and 153 subtrees. Their seven modules contain 943, 944, 944, 943, 944, 943 and 947 nodes. Only states through the cut are shared.
 
-[Fourteen.lean](Fourteen.lean) assembles `Erdos64.Prefix.Split.labelled_fourteen : LabelledSearch 14`. The [five additional axiom reports](Axioms14.log) include the 62-vertex theorem and its equality case. The conditional implication to 144 now requires the ten even orders from 16 through 34.
+[Fourteen.lean](Fourteen.lean) assembles `Erdos64.Prefix.Split.labelled_fourteen : LabelledSearch 14`. The [five additional axiom reports](Axioms14.log) include the 62-vertex theorem and its equality case. Stopping at this stage leaves ten even orders from 16 through 34.
+
+### Compact replay through 16
+
+The `--through16` mode uses two additional proof rules from order 8 onward.
+
+* [Conflict.lean](Conflict.lean) checks a proposed subset of the frontier. For every distinct pair in the subset, Lean checks an existing path of length two or six. No unseen vertex may be adjacent to two members, since those two edges would close a 4- or 8-cycle. Every open member needs at least one unseen neighbour, and a member with two slots needs a second. Only the unused retirement can reduce this sum by one. The inequality is `Fits.incompatible` in [Prefix.lean](Prefix.lean).
+* [Transfer.lean](Transfer.lean) reuses the theorem for a previously closed state. The generator proposes a permutation and an inverse. Lean verifies the left inverse on the whole finite type, preservation of the old set, fixation of the root and any retired defect, and equality of all old adjacency entries after the permutation. Injectivity on a finite type of the same size gives bijectivity. The proof uses `Refuted.transfer` and requires no theorem about the generator's method of finding similar states.
+
+[Controls.lean](Controls.lean) checks both rules on two seven-vertex prefixes of an order-8 problem. A verified six-edge path rules out filling both remaining slots with one new vertex. A permutation swapping vertices 4 and 5 transports that result. The tests reject missing or non-simple path witnesses, insufficient slot counts, an incorrect inverse, incorrect adjacency and a noninjective map.
+
+| Order | Node proofs | Branches | Ordinary leaves | Incompatible sets | Transfers |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 85 | 38 | 15 | 19 | 13 |
+| 10 | 201 | 99 | 7 | 68 | 27 |
+| 12 | 614 | 276 | 22 | 206 | 110 |
+| 14 | 2,101 | 1,003 | 205 | 745 | 148 |
+| 16 | 7,779 | 3,465 | 1,032 | 2,565 | 717 |
+
+For orders 12, 14 and 16, [split_dag.py](split_dag.py) checks dependencies by grouping proofs in decreasing depth. Each growth or retirement adds one to the depth. Transfers keep depth fixed, so the proof for a source and its transfers go into the same module, in that order. At order 16 there are 120 nodes above depth eight. The other 7,659 nodes include 708 transfers. The modules on each level can be checked in parallel once all deeper levels are complete. To inspect these files, create an empty directory and run `python3 split_dag.py DIRECTORY 16 7`. For smaller examples use `python3 split_proof.py 8 --compact`.
+
+[Sixteen.lean](Sixteen.lean) assembles `Erdos64.Prefix.Split.labelled_sixteen : LabelledSearch 16` and `bipartite_72` without any finite hypotheses. Only the 4- and 8-cycle filters are needed in these certificates, even at order 16. The script prints [seven more axiom reports](Axioms16.log), giving 71 in total. The theorem `above_sixteen_bipartite_144` still takes the nine even root proofs from 18 through 34 as input. The external searches do not discharge that premise in Lean.

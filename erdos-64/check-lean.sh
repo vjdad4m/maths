@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Use a built Mathlib checkout and the matching toolchain on PATH.
 set -euo pipefail
-if (( $# > 1 )) || [[ $# -eq 1 && "$1" != --through12 && "$1" != --through14 ]]; then
-    echo 'usage: ./check-lean.sh [--through12|--through14]' >&2
+mode=${1:-}
+if (( $# > 1 )) || [[ -n $mode && ! $mode =~ ^--through(12|14|16)$ ]]; then
+    echo 'usage: ./check-lean.sh [--through12|--through14|--through16]' >&2
     exit 2
 fi
 cd "$(dirname "$0")"
@@ -29,38 +30,68 @@ lean "${flags[@]}" -o "$work/Labelled.olean" Labelled.lean
 lean "${flags[@]}" -o "$work/Prefix.olean" Prefix.lean
 lean "${flags[@]}" -o "$work/Replay.olean" Replay.lean
 lean "${flags[@]}" -o "$work/Split.olean" Split.lean
-for n in 8 10; do
-    python3 split_proof.py "$n" > "$work/Order$n.lean"
-    (cd "$work" && lean "${flags[@]}" -o "Order$n.olean" "Order$n.lean")
-done
-build_order() {
-    local n=$1
-    PYTHONDONTWRITEBYTECODE=1 python3 split_twelve.py "$work" 7 "$n"
-    (
-        cd "$work"
-        lean "${flags[@]}" -o "States$n.olean" "States$n.lean"
-        pids=()
-        for i in {0..6}; do
-            lean "${flags[@]}" -o "Part${n}_$i.olean" "Part${n}_$i.lean" &
-            pids+=("$!")
-        done
-        failed=0
-        for pid in "${pids[@]}"; do
-            wait "$pid" || failed=1
-        done
-        [[ "$failed" == 0 ]] || exit 1
-        lean "${flags[@]}" -o "Order$n.olean" "Order$n.lean"
-    )
+# Compile a group of independent modules, then wait before importing them.
+parallel_modules() {
+    local prefix=$1 i pid failed=0
+    local -a pids=()
+    for i in {0..6}; do
+        lean "${flags[@]}" -o "${prefix}_$i.olean" "${prefix}_$i.lean" &
+        pids+=("$!")
+    done
+    for pid in "${pids[@]}"; do
+        wait "$pid" || failed=1
+    done
+    [[ "$failed" == 0 ]]
 }
 
-if (( $# == 0 )); then
-    lean "${flags[@]}" Orders.lean
-else
-    lean "${flags[@]}" -o "$work/Orders.olean" Orders.lean
+build_order() {
+    local n=$1 d
+    if [[ $mode == --through16 ]]; then
+        python3 split_dag.py "$work" "$n" 7
+        (
+            cd "$work"
+            lean "${flags[@]}" -o "Shared$n.olean" "Shared$n.lean"
+            parallel_modules "Batch$n"
+            lean "${flags[@]}" -o "Basis$n.olean" "Basis$n.lean"
+            for ((d=n; d>=8; d--)); do
+                if [[ -f Layer${n}_${d}_0.lean ]]; then
+                    parallel_modules "Layer${n}_$d"
+                fi
+            done
+        )
+    else
+        python3 split_twelve.py "$work" 7 "$n"
+        (
+            cd "$work"
+            lean "${flags[@]}" -o "States$n.olean" "States$n.lean"
+            parallel_modules "Part$n"
+        )
+    fi
+    (cd "$work" && lean "${flags[@]}" -o "Order$n.olean" "Order$n.lean")
+}
+
+export PYTHONDONTWRITEBYTECODE=1
+extra=()
+if [[ $mode == --through16 ]]; then
+    lean "${flags[@]}" -o "$work/Conflict.olean" Conflict.lean
+    lean "${flags[@]}" -o "$work/Transfer.olean" Transfer.lean
+    lean "${flags[@]}" Controls.lean
+    extra=(--compact)
+fi
+for n in 8 10; do
+    python3 split_proof.py "$n" "${extra[@]}" > "$work/Order$n.lean"
+    (cd "$work" && lean "${flags[@]}" -o "Order$n.olean" "Order$n.lean")
+done
+lean "${flags[@]}" -o "$work/Orders.olean" Orders.lean
+if [[ -n $mode ]]; then
     build_order 12
     lean "${flags[@]}" -o "$work/Twelve.olean" Twelve.lean
-    if [[ $1 == --through14 ]]; then
-        build_order 14
-        lean "${flags[@]}" Fourteen.lean
-    fi
+fi
+if [[ $mode == --through14 || $mode == --through16 ]]; then
+    build_order 14
+    lean "${flags[@]}" -o "$work/Fourteen.olean" Fourteen.lean
+fi
+if [[ $mode == --through16 ]]; then
+    build_order 16
+    lean "${flags[@]}" Sixteen.lean
 fi

@@ -159,6 +159,55 @@ theorem Fits.capacity (h : Fits r s G b E d) :
   rw [h.slots]
   split_ifs <;> omega
 
+/-- No unseen vertex can be adjacent to two members of C if each
+pair already has a forbidden path. All slots of C (except possibly
+one retirement) then require distinct unseen vertices. -/
+theorem Fits.incompatible (h : Fits r s G b E d) (C : Finset V)
+    (openC : C ⊆ front r s G b)
+    (pairs : ∀ x ∈ C, ∀ z ∈ C, x ≠ z → Blocked s G {x,z}) :
+    #C + #(C.filter fun x => degree s G x + 2 ≤ quota r b x) ≤
+      Fintype.card V - #s + (if b = none then 1 else 0) := by
+  let t := (univ : Finset V) \ s
+  have cut : ∑ x ∈ C, degree t E x = ∑ y ∈ t, degree C E y := by
+    simp only [degree,card_filter]
+    rw [sum_comm]
+    refine sum_congr rfl fun y _ => sum_congr rfl fun x _ => ?_
+    exact if_congr ⟨h.symm _ _,h.symm _ _⟩ rfl rfl
+  have bound : ∑ x ∈ C, degree t E x ≤ Fintype.card V - #s := by
+    rw [cut]
+    have one (y : V) (hy : y ∈ t) : degree C E y ≤ 1 := by
+      apply card_le_one.mpr
+      intro x hx z hz
+      obtain ⟨hx,ex⟩ := mem_filter.mp hx
+      obtain ⟨hz,ez⟩ := mem_filter.mp hz
+      by_contra hne
+      refine h.unblocked (mem_sdiff.mp hy).2 ?_ (pairs x hx z hz hne)
+      intro a ha
+      rcases mem_insert.mp ha with e | e
+      · exact e.symm ▸ ex
+      · exact (mem_singleton.mp e).symm ▸ ez
+    have e := sum_mono_nat (s := t) (f := degree C E) (g := fun _ => 1) one
+    rw [sum_const_nat (m := 1) (fun _ _ => rfl), Nat.mul_one] at e
+    simpa only [t,card_sdiff (subset_univ s),card_univ] using e
+  have slack : (∑ x ∈ C, if x = d ∧ b = none then 1 else 0) ≤
+      (if b = none then 1 else 0) := by
+    by_cases hb : b = none
+    · simp [hb]
+      split <;> omega
+    · simp [hb]
+  have ones : #C = ∑ _x ∈ C, (1 : ℕ) := by simp
+  rw [card_filter,ones,← sum_add_distrib]
+  apply le_trans _ (Nat.add_le_add bound slack)
+  rw [← sum_add_distrib]
+  apply sum_mono_nat
+  intro x hx
+  obtain ⟨hs,ho⟩ := mem_filter.mp (openC hx)
+  have e : degree t E x + degree s G x = degree univ E x := h.degree_split hs
+  rw [h.slots] at ho ⊢
+  rw [← e] at ho ⊢
+  generalize (if x = d ∧ b = none then 1 else 0 : ℕ) = j at ho ⊢
+  split <;> omega
+
 /-- Transport a full target through an isomorphism of the induced
 prefixes. No restrictions are imposed on edges to unseen vertices. -/
 theorem Fits.transport (h : Fits r s G b E d) {H : V → V → Prop} (e : V ≃ V)
@@ -380,6 +429,10 @@ inductive Refuted (r : V) : Finset V → (V → V → Prop) → Option V → Pro
   | overload {s G b}
       (bad : 3 * (Fintype.card V - #s) + (if b = none then 1 else 0) <
         #(front r s G b) + #(two r s G b)) : Refuted r s G b
+  | incompatible {s G b} (C : Finset V) (openC : C ⊆ front r s G b)
+      (pairs : ∀ x ∈ C, ∀ z ∈ C, x ≠ z → Blocked s G {x,z})
+      (bad : Fintype.card V - #s + (if b = none then 1 else 0) <
+        #C + #(C.filter fun x => degree s G x + 2 ≤ quota r b x)) : Refuted r s G b
   | sealed {s G b} (empty : front r s G b = ∅) (unfinished : s ≠ univ ∨ b = none) :
       Refuted r s G b
   | split {s G b} (x y : V) (active : x ∈ front r s G b) (fresh : s ≠ univ → y ∉ s)
@@ -408,6 +461,9 @@ theorem Refuted.sound (t : Refuted r s G b) : ∀ E d, ¬ Fits r s G b E d := by
   | overload bad =>
     intro E d h
     exact Nat.not_lt_of_ge h.capacity bad
+  | incompatible C openC pairs bad =>
+    intro E d h
+    exact Nat.not_lt_of_ge (h.incompatible C openC pairs) bad
   | sealed empty unfinished =>
     intro E d h
     have he := h.sealed empty
@@ -525,6 +581,7 @@ theorem certificates_bipartite_144 [Nonempty V] (proofs : Certificates 34)
 
 #print axioms Fits.unblocked
 #print axioms Fits.capacity
+#print axioms Fits.incompatible
 #print axioms Fits.cover
 #print axioms Fits.pair
 #print axioms Fits.sealed

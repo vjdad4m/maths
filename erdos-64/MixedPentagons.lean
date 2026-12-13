@@ -35,11 +35,11 @@ theorem filled (x y z t : ℕ) (hy : 2 ≤ y+z) (lo : 6 ≤ t) (ht : t ≤ 3*x+y
   obtain ⟨i,j,k,l,hh⟩ := full x (y+1) (z-1) (t-3) (by omega) (by omega)
   exact ⟨i,min j y,k+(1-(j-y)),l+(j-y),by omega⟩
 
-/-- The final turn needs only its two endpoint costs s and s+w. -/
+/-- The final turn needs only the endpoint costs s and s+w, allowing s=1, w=0 for a singleton. -/
 theorem long_hit (n a b c u s w : ℕ)
     (len : n = a+b+c+u+1) (hn : 17 ≤ n)
     (rare : 4*b ≤ n+2) (freq : a ≤ 3*(b+c+u+1))
-    (endpoints : 2 ≤ s ∧ w ≤ 4 ∧ s ≤ w+2) :
+    (endpoints : 1 ≤ s ∧ w ≤ 4 ∧ s ≤ w+2) :
     ∃ e t q : ℕ, 2 ≤ e ∧ Can (a+u) (b+u) c t ∧ (q = 0 ∨ q = w) ∧
       2*a+3*b+2*c+3*u+s+t+q = 2^e := by
   let m := 2*a+3*b+2*c+3*u+s

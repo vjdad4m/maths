@@ -21,3 +21,4 @@ for module in WalkEnergy WalkCollisions Pentagonal PentagonFactor MixedPentagons
     lean "${flags[@]}" -o "$work/$module.olean" "$module.lean"
 done
 python3 audit_pentagons.py
+python3 -B audit_singleton.py

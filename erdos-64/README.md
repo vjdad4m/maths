@@ -24,6 +24,8 @@ A [written extension](TreeWalks.md#6-many-short-cycles-a-written-consequence) fo
 
 A [written extension](MixedPentagons.md) allows the pentagons to **overlap** and permits triangles. It only requires each vertex of the cubic graph to lie on a pentagon. Lean checks the long-length calculation. A separate local audit checks the costs and short obstructions. The mixed graph argument is on paper.
 
+A [further written extension](Singleton.md) allows one exceptional vertex of **arbitrary degree at least three** if every other vertex has degree three and lies on a pentagon avoiding that vertex. A local example defeats the original forward rule. The extension changes an earlier turn and uses a separate obstruction audit.
+
 ## A single cycle at large girth
 
 [Walks.md](Walks.md) proves in Lean that a graph of minimum degree at least three has a **single simple cycle** of length $2^e$ with $6\le e\le k+5$ whenever $2|E|<2^{k(k+1)/2}$ and every cycle is longer than $6k+28$. Thus every power-free graph in the problem has girth $O(\sqrt{\log |V|})$. This result allows arbitrary degrees and disconnected graphs. It does not settle the short-cycle case.

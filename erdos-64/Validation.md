@@ -52,6 +52,26 @@ At order 32 the direct encoding alone would list $32!/(24!\,16)=26{,}506{,}116{,
 
 ## Lean audit
 
-`./check-lean.sh` checks the Lean and Mathlib pins, builds in a fresh temporary directory, runs sequentially with asynchronous elaboration disabled and treats warnings as errors. [The axiom log](Axioms.log) records the result. Its 27 reports use only the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`, sometimes a subset. The finite hypotheses remain explicit in the theorem types and therefore do not appear in `#print axioms`.
+`./check-lean.sh` checks the Lean and Mathlib pins, builds in a fresh temporary directory, runs sequentially with asynchronous elaboration disabled and treats warnings as errors. [The axiom log](Axioms.log) records the result. Its 44 reports use only the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`, sometimes a subset. The finite hypotheses remain explicit in the theorem types and therefore do not appear in `#print axioms`.
 
 The first proof route uses separate exclusions for total deficits zero and two. The radius-one argument and the connected and labelled corollaries need only the latter input. The SAT checks through 10 do not establish the larger exclusions.
+
+### Proof trees and residual assumptions
+
+The same command checks [Prefix.lean](Prefix.lean) and [Replay.lean](Replay.lean). The chain of implications is
+
+```text
+check = true  →  Refuted  →  no completion of that prefix
+singleton-root proofs at each even order through N  →  LabelledSearch N
+```
+
+The first implication is `Replay.check_sound`. The second is `Refuted.sound`, proved by induction over the tree. The last implication is `certificates_labelled`. It starts the root at label 0 and uses the other prescribed defect at label 1 for the initial completion. Later swaps can move the unresolved defect.
+
+* `Fits.capacity` bounds the number of open vertices plus the number with two slots by three times the unseen order plus the unused defect allowance.
+* `Fits.unblocked` handles ordinary paths of lengths 2, 6 and 14. Only a simple path with both ends among the proposed parents can supply this reason for rejecting a branch.
+* `Fits.pair` retains a completion in which the second child's score is at most the first child's. It removes the first child from the second parent set before scoring, so an edge between the children is allowed. For the search ordering, remove the active vertex and score the remaining set by one plus its maximum label, or zero if empty.
+* `Refuted.twins` transfers an entire child proof when swapping two old non-root vertices with equal rows and columns, provided neither has retired as the second defect. This requires a proof for the swapped state. It does not establish that the optimized iterator always kept the right representative when combining the two symmetry rules.
+
+The Boolean checker branches over all parent subsets without symmetry pruning. It tests paths of lengths 2 and 6. It omits the 14-edge test, so it can leave additional branches unresolved. It rejects on fuel exhaustion and on a saturated full state with both defects assigned. Kernel tests exercise those two failures and both path tests, including a six-edge walk with repeated vertices that must fail the simple-path test.
+
+The proofs at orders 4 and 6 use `decide +kernel`. A separate attempt to reduce the whole order-8 tree in one step exhausted a 6,500,000 KiB virtual-memory limit. No order-8 kernel refutation is claimed. The next practical step is to split larger trees into independently checked subproofs. The existing SAT checker, C++ optimizations, queue splitting and large zero counts have no proved correspondence to a complete set of these proof trees.

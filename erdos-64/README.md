@@ -2,7 +2,7 @@
 
 [Erdős–Gyárfás](https://www.erdosproblems.com/64) asks whether every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length $2^k$ for some $k\ge2$. This remains open here. A *power-free* graph avoids all those lengths. All cycles below allow chords.
 
-**Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent C++ enumeration and a widened version of the supplied path search agree through 34. The enumeration remains outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no checked UNSAT certificate here. No priority claim is made.
+**Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent C++ enumeration and a widened version of the supplied path search agree through 34. Lean checks the finite exclusions at 4 and 6. The larger enumerations remain outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no checked UNSAT certificate here. No priority claim is made.
 
 ## What the search tests
 
@@ -26,6 +26,14 @@ For a graph of maximum degree at most three define the total deficit as $\sum_v(
 6. At prefix size 12 the search saves whole states and distributes them among workers. Each worker has its own adjacency array and counters. The split has no effect on the set searched.
 
 [The Python audit](audit.py) independently enumerates all labelled edge sets with prescribed defects at vertices 0 and 1 through order 8. After expanding every emitted graph over degree-preserving relabellings it compares the **entire sets** in both modes for caps 0, 4, 8 and 16. At order 8 there are 10,080 connected labelled examples without cycle restrictions and 360 after forbidding 4-cycles. With only 4 and 8 forbidden the 24-vertex control gives 16,177 completed branches. The latter count is specific to this traversal.
+
+### What Lean verifies about the search
+
+[Prefix.lean](Prefix.lean) defines a proof tree `Refuted` for a fixed order. Its soundness theorem rules out every completion of the given induced prefix. At a split one may choose any open vertex and prescribe the fresh label. Swapping unseen vertices preserves all edges and nonedges in the prefix. This justifies taking a single fresh label and branching over sets of parents. The proof also covers the option to retire the second defect, including after the last vertex is introduced.
+
+The kernel checks the slot bound by counting edges across the cut. It checks path pruning by adding a fresh vertex to an injective path of length 2, 6 or 14. A sealed frontier rules out a completion only if the prefix is proper or the second defect remains unretired. Two further rules justify ordering siblings by any score on their old parents and reusing a proof under a prefix isomorphism. The latter includes swapping unretired non-root vertices with identical neighbourhoods.
+
+[Replay.lean](Replay.lean) implements a small checker and proves `check_sound`. Its kernel reductions at orders **4 and 6** yield the unconditional theorem `Erdos64.Prefix.Replay.labelled_six : LabelledSearch 6`. The theorem `remaining_bipartite_144` now requires refutation trees for the **14 even orders from 8 through 34**. Those trees are missing. Neither the branch counters nor the separate SAT proofs are inputs to Lean.
 
 ## Reduction by counting preimages of Hamming balls
 
@@ -79,4 +87,4 @@ MATHLIB=/absolute/path/to/mathlib4 ./check-lean.sh
 
 [BinaryReduction.lean](BinaryReduction.lean) includes the original two-hypothesis route and the stronger one-hypothesis theorem `ordinary_bipartite_136`. [Connected.lean](Connected.lean) proves that the connected search covers the total-deficit hypothesis and gives the end-to-end implication `connected_bipartite_136` from `ConnectedSearch 32`. [Labelled.lean](Labelled.lean) expresses the remaining finite hypothesis on Boolean adjacency matrices with the two defects at labels 0 and 1. The two final implications are `labelled_bipartite_136` from `LabelledSearch 32` and `labelled_bipartite_144` from `LabelledSearch 34`. The formal cycle predicate is an injection of cyclically indexed vertices with all consecutive edges, including wraparound. The script treats warnings as errors and prints axiom dependencies. The checked results use only `propext`, `Classical.choice` and `Quot.sound`.
 
-See [the validation record](Validation.md) for the original runs, small SAT checks and reproducibility details. The finite exclusion still relies on the implementation, compiler and execution. The Lean proof does not execute the C++ program. Its mathematical assumptions are explicit in the statements.
+See [the validation record](Validation.md) for the original runs, small SAT checks and reproducibility details. The evidence for orders 8 through 34 still relies on external computations. The Lean proof does not execute the C++ program. Its mathematical assumptions are explicit in the statements.

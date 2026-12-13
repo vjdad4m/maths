@@ -21,4 +21,6 @@ lean "${flags[@]}" -o "$work/BinaryReduction.olean" BinaryReduction.lean
 lean "${flags[@]}" -o "$work/Connected.olean" Connected.lean
 lean "${flags[@]}" -o "$work/Rectangular.olean" Rectangular.lean
 lean "${flags[@]}" Boundary.lean
-lean "${flags[@]}" Labelled.lean
+lean "${flags[@]}" -o "$work/Labelled.olean" Labelled.lean
+lean "${flags[@]}" -o "$work/Prefix.olean" Prefix.lean
+lean "${flags[@]}" Replay.lean

@@ -4,6 +4,10 @@
 
 **Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent C++ enumeration and a widened version of the supplied path search agree through 34. Lean checks the finite exclusions at every even order from 4 through 14. They give an unconditional lower bound of **62 vertices** for the cubic bipartite case in Lean. This is below the published computational bounds. The larger enumerations remain outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no separate checked SAT refutation here. No priority claim is made.
 
+## A bound for claw-free cubic graphs
+
+[A written proof](ClawFree.md) gives at least **1,020 vertices** for a power-free claw-free cubic graph. It contracts triangles and counts layers from a vertex or a carefully chosen pentagon. [Lean](ClawFree.lean) checks the length restrictions, a binary branching argument and the conditional layer inequalities. The graph reduction and incidence counts remain on paper. The proof builds on [the 2014 bound of 114](https://doi.org/10.7151/dmgt.1732). A [December 2026 preprint](https://isitsolved.com/journal/2612.00779) reports a computational bound of 612. No priority claim is made.
+
 ## A power of two as a sum of cycle lengths
 
 [An independent argument](Packing.md) gives edge-disjoint cycles whose **total** length is a power of two in every nonempty finite simple graph of minimum degree at least three. In cubic graphs the cycles are vertex-disjoint. The connected cubic case has a [Lean proof](CubicPacking.lean) producing an edge set of power-of-two size with all degrees zero or two. The reduction for arbitrary minimum degree is written out on paper. This leaves the single-cycle requirement open.

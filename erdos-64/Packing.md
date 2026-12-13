@@ -67,6 +67,18 @@ If $S$ is empty, every singleton costs at least $r+1$, so $B$ has minimum degree
 
 In a putative counterexample, every resulting family has at least two cycles. Their lengths have no common odd prime factor, since any such factor would divide their sum. In particular at least two cycle lengths differ. These conclusions concern edge-disjoint cycles in general and vertex-disjoint cycles in the cubic case.
 
+## Why a single cycle needs more information
+
+Consider a triangle $(3,6,7)$, a disjoint pentagon $(2,4,8,9,5)$ and three linking paths $(2,0,1,3)$, $(4,6)$ and $(5,7)$. This graph $H$ has 10 vertices, 13 edges and $U(H)=10$. It satisfies (1) with $p=4$, and the two rims have total length eight.
+
+Every other cycle uses exactly two linking paths. If one is the long path then the lengths are in
+$$
+4+\{1,2\}+\{1,4\}=\{6,7,9,10\}.
+$$
+With the two short paths they are in $2+\{1,2\}+\{2,3\}=\{5,6,7\}$. Thus $H$ has no power-of-two cycle, even though (1) holds.
+
+Such an $H$ really can occur in the connected cubic construction. Add adjacent vertices $x,y$ and join $x$ to 0 and 1 and $y$ to 8 and 9. This gives a connected simple cubic graph with $s=6$, $p=4$, and deleting the connected set $\{x,y\}$ recovers $H$. The original cubic graph has the 8-cycle $(0,1,3,6,4,8,y,x)$. The example rules out deriving a single cycle in the remaining graph from (1) alone. It leaves open arguments using the deleted vertices or a different choice of them.
+
 ## Verification
 
 With the matching Lean and Mathlib v4.19.0 toolchain, run

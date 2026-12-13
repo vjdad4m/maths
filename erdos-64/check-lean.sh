@@ -23,4 +23,10 @@ lean "${flags[@]}" -o "$work/Rectangular.olean" Rectangular.lean
 lean "${flags[@]}" Boundary.lean
 lean "${flags[@]}" -o "$work/Labelled.olean" Labelled.lean
 lean "${flags[@]}" -o "$work/Prefix.olean" Prefix.lean
-lean "${flags[@]}" Replay.lean
+lean "${flags[@]}" -o "$work/Replay.olean" Replay.lean
+lean "${flags[@]}" -o "$work/Split.olean" Split.lean
+for n in 8 10; do
+    python3 split_proof.py "$n" > "$work/Order$n.lean"
+    (cd "$work" && lean "${flags[@]}" -o "Order$n.olean" "Order$n.lean")
+done
+lean "${flags[@]}" Orders.lean

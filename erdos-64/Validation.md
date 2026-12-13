@@ -52,7 +52,7 @@ At order 32 the direct encoding alone would list $32!/(24!\,16)=26{,}506{,}116{,
 
 ## Lean audit
 
-`./check-lean.sh` checks the Lean and Mathlib pins, builds in a fresh temporary directory, runs sequentially with asynchronous elaboration disabled and treats warnings as errors. [The axiom log](Axioms.log) records the result. Its 44 reports use only the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`, sometimes a subset. The finite hypotheses remain explicit in the theorem types and therefore do not appear in `#print axioms`.
+`./check-lean.sh` checks the Lean and Mathlib pins, builds in a fresh temporary directory, runs sequentially with asynchronous elaboration disabled and treats warnings as errors. [The axiom log](Axioms.log) records the result. Its 52 reports use only the standard Lean principles `propext`, `Classical.choice` and `Quot.sound`, sometimes a subset. The finite hypotheses remain explicit in the theorem types and therefore do not appear in `#print axioms`.
 
 The first proof route uses separate exclusions for total deficits zero and two. The radius-one argument and the connected and labelled corollaries need only the latter input. The SAT checks through 10 do not establish the larger exclusions.
 
@@ -74,4 +74,19 @@ The first implication is `Replay.check_sound`. The second is `Refuted.sound`, pr
 
 The Boolean checker branches over all parent subsets without symmetry pruning. It tests paths of lengths 2 and 6. It omits the 14-edge test, so it can leave additional branches unresolved. It rejects on fuel exhaustion and on a saturated full state with both defects assigned. Kernel tests exercise those two failures and both path tests, including a six-edge walk with repeated vertices that must fail the simple-path test.
 
-The proofs at orders 4 and 6 use `decide +kernel`. A separate attempt to reduce the whole order-8 tree in one step exhausted a 6,500,000 KiB virtual-memory limit. No order-8 kernel refutation is claimed. The next practical step is to split larger trees into independently checked subproofs. The existing SAT checker, C++ optimizations, queue splitting and large zero counts have no proved correspondence to a complete set of these proof trees.
+At orders 4 and 6, Lean normalizes the entire Boolean search with `decide +kernel`. A monolithic reduction of the order-8 tree exceeded a 6,500,000 KiB virtual memory limit. The following replay uses separate proofs of the individual nodes.
+
+### Split replay
+
+[The generator](split_proof.py) emits a Lean state definition and a theorem for every visited node. A leaf checks the capacity or sealed-frontier rule. A branch checks its candidate frontier against the actual open vertices, the active and fresh labels, all compulsory child proofs and the separate retirement obligation. Each verification refers to its immediate children. No theorem reduces an entire large subtree.
+
+The central coverage step in [Split.lean](Split.lean) is `State.branch`. For any eligible parent set, remove duplicate entries in the supplied frontier list and filter the resulting list by membership in the set. Lean proves this produces a sublist of length at most three whose associated set is exactly the required parent set. The checker visits every such sublist containing the active vertex. Each one needs either a child proof, a common neighbour or a verified six-edge path. The path checker tests endpoints, old-vertex membership, adjacency and distinctness. It does not need to trust the Python generator's search for witnesses.
+
+| Order | Node proofs | Branches | Leaves | New-vertex steps | Retirements |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 212 | 106 | 106 | 179 | 32 |
+| 10 | 923 | 502 | 421 | 808 | 114 |
+
+[Orders.lean](Orders.lean) checks that the root certificate rejects a missing child, an incorrect frontier and a reused fresh label. It also tests simple paths, including rejection of a repeated vertex or a nonexistent edge. As a separate negative control, changing the last vertex of a generated path from 6 to 3 in the order-8 certificate caused Lean to reject the branch at node 15.
+
+To inspect the generated terms, run `python3 split_proof.py 8` or `python3 split_proof.py 10`. The entry point compiles the emitted modules in a temporary directory, imports their root theorems, and checks the combined result. The Lean kernel checks the resulting proof terms. Their conclusions do not rely on the generator's correctness, the branch counts or the external SAT certificates. The C++ symmetry rules, parallel job queue and large zero counts still have no proved correspondence to a complete family of refutations.

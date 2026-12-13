@@ -67,7 +67,7 @@ def test (n : ℕ) (hn : 4 ≤ n) :=
   let r : Fin n := ⟨0,by omega⟩
   check r (n+1) {r} (fun _ _ => false) none
 
-private theorem deg_eq (s : Finset (Fin n)) (M : Matrix n) (x : Fin n) :
+theorem deg_eq (s : Finset (Fin n)) (M : Matrix n) (x : Fin n) :
     deg s M x = degree s (matrixEdge M) x := by
   unfold deg degree
   apply congrArg Finset.card
@@ -79,17 +79,17 @@ private theorem slots_eq (r : Fin n) (b : Option (Fin n)) (x : Fin n) :
   unfold slots quota
   split <;> rfl
 
-private theorem active_eq (r : Fin n) (s : Finset (Fin n)) (M : Matrix n) (b : Option (Fin n)) :
+theorem active_eq (r : Fin n) (s : Finset (Fin n)) (M : Matrix n) (b : Option (Fin n)) :
     active r s M b = front r s (matrixEdge M) b := by
   ext
   simp [active,front,deg_eq,slots_eq]
 
-private theorem double_eq (r : Fin n) (s : Finset (Fin n)) (M : Matrix n) (b : Option (Fin n)) :
+theorem double_eq (r : Fin n) (s : Finset (Fin n)) (M : Matrix n) (b : Option (Fin n)) :
     double r s M b = two r s (matrixEdge M) b := by
   ext
   simp [double,two,deg_eq,slots_eq]
 
-private theorem add_eq (M : Matrix n) (y : Fin n) (P : Finset (Fin n)) :
+theorem add_eq (M : Matrix n) (y : Fin n) (P : Finset (Fin n)) :
     matrixEdge (add M y P) = extend (matrixEdge M) y P := by
   funext a c
   apply propext

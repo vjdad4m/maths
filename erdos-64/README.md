@@ -4,6 +4,10 @@
 
 **Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent C++ enumeration and a widened version of the supplied path search agree through 34. Lean checks the finite exclusions at every even order from 4 through 14. They give an unconditional lower bound of **62 vertices** for the cubic bipartite case in Lean. This is below the published computational bounds. The larger enumerations remain outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no separate checked SAT refutation here. No priority claim is made.
 
+## A power of two as a sum of cycle lengths
+
+[An independent argument](Packing.md) gives edge-disjoint cycles whose **total** length is a power of two in every nonempty finite simple graph of minimum degree at least three. In cubic graphs the cycles are vertex-disjoint. The connected cubic case has a [Lean proof](CubicPacking.lean) producing an edge set of power-of-two size with all degrees zero or two. The reduction for arbitrary minimum degree is written out on paper. This leaves the single-cycle requirement open.
+
 ## What the search tests
 
 For every even $n$ from 4 through 34, take **connected** simple graphs on $n$ vertices having **exactly two degree-two vertices**, with every other vertex of degree three. There are $3n/2-1$ edges. The auxiliary graphs need not be bipartite or biconnected. The degree sum forces even order, and no smaller simple graph has these degrees.

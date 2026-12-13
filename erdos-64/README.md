@@ -4,7 +4,9 @@
 
 ## A single cycle at large girth
 
-[Walks.md](Walks.md) proves in Lean that a graph of minimum degree at least three has a **single simple cycle** of length $2^e$ with $6\le e\le k+5$ whenever $2|E|<2^{k(k+1)/2}$ and every cycle is longer than $6k+28$. Thus every power-free graph in the problem has girth $O(\sqrt{\log |V|})$. This result allows arbitrary degrees and disconnected graphs. It does not settle the short-cycle case. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-walks.sh` here to check all four modules and their axiom reports.
+[Walks.md](Walks.md) proves in Lean that a graph of minimum degree at least three has a **single simple cycle** of length $2^e$ with $6\le e\le k+5$ whenever $2|E|<2^{k(k+1)/2}$ and every cycle is longer than $6k+28$. Thus every power-free graph in the problem has girth $O(\sqrt{\log |V|})$. This result allows arbitrary degrees and disconnected graphs. It does not settle the short-cycle case.
+
+The [edge-deletion extension](Walks.md#robustness-under-deletion) also forces a single power-of-two cycle when deleting a small set of edges removes all the short cycles. In particular any counterexample with $d=2|E|$ would have at least $1+\lfloor d/(8(6k+28)(2^{k+4}-1))\rfloor$ pairwise edge-disjoint cycles of length at most $6k+28$ whenever $4d<2^{k(k+1)/2}$. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-walks.sh` here to check all six modules and their axiom reports.
 
 ## Cubic bipartite bounds
 

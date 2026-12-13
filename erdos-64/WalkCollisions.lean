@@ -38,7 +38,7 @@ theorem visit_add (P : Kernel D) (f g : V → ℕ) (n : ℕ) :
       Matrix.mul_add]
     exact add_add_add_comm _ _ _ _
 
-theorem visit_pos (h : Balanced P) (f : V → ℕ) (n : ℕ) (a b : D) :
+theorem visit_pos (h : Flow P) (f : V → ℕ) (n : ℕ) (a b : D) :
     0 ≤ visit P lab f n a b := by
   induction n generalizing a with
   | zero => simp [visit]
@@ -48,9 +48,9 @@ theorem visit_pos (h : Balanced P) (f : V → ℕ) (n : ℕ) (a b : D) :
     intro i _
     rw [add_apply,diagonal_mul]
     exact mul_nonneg (h.pos a i) (add_nonneg
-      (mul_nonneg (Nat.cast_nonneg _) ((h.power n).pos i b)) (ih i))
+      (mul_nonneg (Nat.cast_nonneg _) (h.power_pos n i b)) (ih i))
 
-theorem risk_pos (h : Balanced P) (n : ℕ) (a b : D) :
+theorem risk_pos (h : Flow P) (n : ℕ) (a b : D) :
     0 ≤ risk P lab n a b := by
   induction n generalizing a with
   | zero => simp [risk]
@@ -61,7 +61,7 @@ theorem risk_pos (h : Balanced P) (n : ℕ) (a b : D) :
 
 variable {G : SimpleGraph V}
 
-theorem witness (h : Balanced P) (step : ∀ a b, 0 < P a b → G.Adj (lab a) (lab b))
+theorem witness (h : Flow P) (step : ∀ a b, 0 < P a b → G.Adj (lab a) (lab b))
     (n : ℕ) (a b : D) (f : V → ℕ)
     (over : risk P lab n a b + visit P lab f n a b < (P^n) a b) :
     ∃ p : G.Walk (lab a) (lab b), p.length = n ∧ p.support.tail.Nodup ∧
@@ -88,7 +88,7 @@ theorem witness (h : Balanced P) (step : ∀ a b, 0 < P a b → G.Adj (lab a) (l
     have hz : f (lab i) = 0 := by
       by_contra hn
       have hh : (1:ℝ) ≤ f (lab i) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
-      linarith [le_mul_of_one_le_left ((h.power n).pos i b) hh]
+      linarith [le_mul_of_one_le_left (h.power_pos n i b) hh]
     have hn : risk P lab n i b + visit P lab (f + mark (lab i)) n i b < (P^n) i b := by
       rw [visit_add,add_apply]
       change _ + (_ + prior P lab n i b) < _
@@ -132,7 +132,7 @@ theorem close {x : V} (p : G.Walk x x) (len : 3 ≤ p.length) (hn : p.support.ta
           simp [hem.eq_nil] at len))
       · exact hn.1 (q.snd_mem_support_of_mem_edges he)
 
-theorem no_cycle (h : Balanced P) (step : ∀ a b, 0 < P a b → G.Adj (lab a) (lab b))
+theorem no_cycle (h : Flow P) (step : ∀ a b, 0 < P a b → G.Adj (lab a) (lab b))
     {n : ℕ} (len : 3 ≤ n)
     (forbid : ∀ x (p : G.Walk x x), p.IsCycle → p.length ≠ n) :
     (P^n).trace ≤ (risk P lab n).trace := by
@@ -194,7 +194,7 @@ theorem rotate_mask (X Y : Kernel D) :
 
 variable {Q : Kernel D} {c : ℝ}
 
-theorem collision_gap (h : Balanced P) (q : Balanced Q) (hc : 0 ≤ c)
+theorem collision_gap (h : Flow P) (q : Balanced Q) (hc : 0 ≤ c)
     {t a : ℕ} (ht : a+a ≤ t)
     (bound : ∀ i, 0 < i → i ≤ t → ∀ x y, mask lab (P^i) x y ≤ c * Q x y)
     {i j : ℕ} (hi : 0 < i) (hj : 0 < j) (sum : i+j = t+t) :
@@ -204,13 +204,13 @@ theorem collision_gap (h : Balanced P) (q : Balanced Q) (hc : 0 ≤ c)
     refine le_trans ?_ (mul_le_mul_of_nonneg_left (h.mixed_trace q (ht.trans hs)) hc)
     simp only [trace,diag_apply,Matrix.mul_apply,mul_sum,← mul_assoc]
     exact sum_le_sum fun x _ => sum_le_sum fun y _ =>
-      mul_le_mul_of_nonneg_right (bound r hr hr' x y) ((h.power s).pos y x)
+      mul_le_mul_of_nonneg_right (bound r hr hr' x y) (h.power_pos s y x)
   by_cases ii : i ≤ t
   · exact small i j hi ii (by omega)
   · rw [rotate_mask]
     exact small j i hj (by omega) (by omega)
 
-theorem risk_bound (h : Balanced P) (q : Balanced Q) (hc : 0 ≤ c)
+theorem risk_bound (h : Flow P) (q : Balanced Q) (hc : 0 ≤ c)
     {t a : ℕ} (ht : a+a ≤ t)
     (bound : ∀ i, 0 < i → i ≤ t → ∀ x y, mask lab (P^i) x y ≤ c * Q x y) :
     (risk P lab (t+t)).trace ≤ (t+t : ℝ)^2 * c * energy (P^a) := by

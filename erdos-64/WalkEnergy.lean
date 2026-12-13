@@ -174,18 +174,25 @@ theorem variation (h : Balanced P) (X : Kernel D) :
   rw [f1,f2,cross]
   ring
 
-omit [DecidableEq D] in
-theorem drop_contract (h : Balanced P) (X : Kernel D) :
-    energy (X*P) - energy (P*(X*P)) ≤ energy X - energy (P*X) := by
-  apply le_of_mul_le_mul_left _ (by norm_num : (0:ℝ) < 2)
-  rw [← variation h,← variation h]
-  apply sum_le_sum
-  intro i _
-  apply sum_le_sum
-  intro j _
-  apply mul_le_mul_of_nonneg_left _ ((h.flip.comp h).pos i j)
-  simpa only [sub_mul,sum_sub_distrib,Matrix.mul_apply] using
-    contract_vec h (fun k => X i k-X j k)
+
+structure Flow (P : Kernel D) where
+  rev : D ≃ D
+  inv : ∀ i, rev (rev i) = i
+  back : ∀ i j, P (rev i) (rev j) = P j i
+  pos : ∀ i j, 0 ≤ P i j
+  contract : ∀ X : Kernel D, energy (X*P) ≤ energy X
+  drop : ∀ X : Kernel D, energy (X*P) - energy (P*(X*P)) ≤ energy X - energy (P*X)
+  near : ∀ X : Kernel D, energy (Matrix.of (fun i j => X (rev i) j) - P*X) ≤
+    3 * (energy X - energy (P*X))
+
+theorem Flow.power_pos (h : Flow P) (n : ℕ) (i j : D) : 0 ≤ (P^n) i j := by
+  induction n generalizing j with
+  | zero =>
+    rw [pow_zero,Matrix.one_apply]
+    split <;> simp
+  | succ n ih =>
+    rw [pow_succ,Matrix.mul_apply]
+    exact sum_nonneg fun k _ => mul_nonneg (ih k) (h.pos k j)
 
 
 structure Turn (P : Kernel D) where
@@ -218,7 +225,7 @@ theorem Turn.complement (h : Turn P) :
     rw [h.rev.sum_comp (fun i => P i j),h.stoch.cols]
     norm_num
 
-theorem Turn.reverse_power (h : Turn P) (n : ℕ) (i j : D) :
+theorem Flow.reverse_power (h : Flow P) (n : ℕ) (i j : D) :
     (P^n) (h.rev i) (h.rev j) = (P^n) j i := by
   induction n generalizing i j with
   | zero => simp [Matrix.one_apply,eq_comm]
@@ -269,30 +276,30 @@ theorem Turn.distance (h : Turn P) (X : Kernel D) :
   rw [← energy_rev h.rev (flipRows h.rev X - P*X),h5,diff_energy,h6]
   linarith
 
-theorem Turn.trace_lower (h : Turn P) (n : ℕ) :
+theorem Flow.trace_lower (h : Flow P) (n : ℕ) :
     energy (P^n) - 7 * (energy (P^n) - energy (P^(n+1))) ≤
       (P^((n+1)+(n+1))).trace := by
   have sym : (flipRows h.rev (P^n))ᵀ = flipRows h.rev (P^n) := by
     ext i j
     simpa only [transpose_apply,flipRows,of_apply,h.inv] using h.reverse_power n j (h.rev i)
   rw [pow_add P (n+1) (n+1),pow_succ' P n]
-  linarith [symmetry_bound (P * P^n) _ sym,h.distance (P^n)]
+  linarith [symmetry_bound (P * P^n) _ sym,show energy (flipRows h.rev (P^n) - P*P^n) ≤ 3 * (energy (P^n) - energy (P * P^n)) from h.near (P^n)]
 
 
-theorem Balanced.decay (h : Balanced P) : Antitone (fun n : ℕ => energy (P^n)) := by
+theorem Flow.decay (h : Flow P) : Antitone (fun n : ℕ => energy (P^n)) := by
   apply antitone_nat_of_succ_le
   intro n
-  simpa only [pow_succ] using contract_right h (P^n)
+  simpa only [pow_succ] using h.contract (P^n)
 
-theorem Balanced.loss (h : Balanced P) :
+theorem Flow.loss (h : Flow P) :
     Antitone (fun n : ℕ => energy (P^n) - energy (P^(n+1))) := by
   apply antitone_nat_of_succ_le
   intro n
-  have hh := drop_contract h (P^n)
+  have hh := h.drop (P^n)
   rw [← pow_succ,← pow_succ',← pow_succ'] at hh
   exact hh
 
-theorem Balanced.telescope (h : Balanced P) (a b : ℕ) :
+theorem Flow.telescope (h : Flow P) (a b : ℕ) :
     b * (energy (P^(a+b)) - energy (P^(a+b+1))) ≤ energy (P^a) := by
   have hh := sum_le_sum (s := range b)
     (f := fun _ => energy (P^(a+b)) - energy (P^(a+b+1)))
@@ -305,7 +312,7 @@ theorem Balanced.telescope (h : Balanced P) (a b : ℕ) :
   simp only [Nat.add_zero] at hh
   linarith [energy_pos (P^(a+b))]
 
-theorem Balanced.mixed_trace (h : Balanced P) (q : Balanced Q) {a n : ℕ}
+theorem Flow.mixed_trace (h : Flow P) (q : Balanced Q) {a n : ℕ}
     (hn : a+a ≤ n) : (Q * P^n).trace ≤ energy (P^a) := by
   rw [show n = a + (n-a) by omega,pow_add,← Matrix.mul_assoc]
   have hh : energy (P^(n-a)) ≤ energy (P^a) := h.decay (by omega)

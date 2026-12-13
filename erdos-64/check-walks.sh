@@ -17,6 +17,6 @@ for dep in "$MATHLIB"/.lake/packages/*/.lake/build/lib/lean; do
     LEAN_PATH="$LEAN_PATH:$dep"
 done
 flags=(-j1 -DElab.async=false -DwarningAsError=true)
-for module in WalkEnergy WalkCollisions WalkDarts WalkScales; do
+for module in WalkEnergy WalkCollisions WalkSurvival WalkDarts WalkScales WalkShort; do
     lean "${flags[@]}" -o "$work/$module.olean" "$module.lean"
 done

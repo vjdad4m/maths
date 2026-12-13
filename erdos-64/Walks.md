@@ -60,6 +60,42 @@ $$m T_{2m-1}\le 8T_{m-1},\qquad 2^j T_{2^{j+4}-1}\le T_{2^{j+3}-1}.$$
 
 If every listed length is absent, multiplication yields $2^{k(k+1)/2}\le T_{15}\le d$, contradicting the size condition.
 
+## Robustness under deletion
+
+There is a stronger version with no girth condition on the original graph. Let $F$ be obtained by deleting edges of $G$. Continue to use the **original** dart count $d$, and let $f$ be the number of deleted darts, twice the number of deleted edges. If
+
+$4d<2^{k(k+1)/2},\qquad 4f(2^{k+4}-1)\le d,$
+
+then $F$ contains either a cycle of length at most $6k+28$ or a simple cycle of length $2^e$ with $6\le e\le k+5$. No minimum-degree condition is imposed on $F$. For instance, deleting a matching from a cubic graph may produce many degree-two vertices. The girth version of this implication is `Erdos64.Walks.robust`.
+
+### Proof of the extension
+
+Let $K$ be diagonal projection onto undeleted darts. Replace $P$ by $R=KPK$. A walk that touches a deleted dart contributes zero. The surviving walks retain their original weights. In particular transition probabilities along good edges have the same upper bounds, so (2) and (3) still hold when $F$ has no short cycles. In (2) the averaging matrix $A$ still uses the degrees of $G$. Row sums of $R^j$ are at most one.
+
+To check (1), first note that $K$ commutes with $J$, so $R^\top=JRJ$. Second, decompose the loss $E(X)-E(RX)$ across the three steps $X,KX,PKX,KPKX$. Each of the two projection losses has the form $E((I-K)Z)$ and the middle loss is the sum of squared row differences from the first proof. Each decreases when we replace $X$ by $XR$, since right multiplication by $R$ contracts every row. The losses are therefore nonincreasing along the powers of $R$. Finally,
+
+$
+\begin{aligned}
+E(JX-RX)&\le E(X)-E(KX)+E(JKX-PKX)\\
+&\le E(X)-E(KX)+3(E(KX)-E(PKX))\\
+&\le 3(E(X)-E(RX)).
+\end{aligned}
+$
+
+The first line separates the rows deleted by $K$ from the others. The rest of (1) is unchanged.
+
+It remains to lower-bound energy despite the deleted mass. Left multiplication by $P$ preserves the total sum of entries. For a nonnegative matrix with row sums at most one, left multiplication by $K$ loses at most $f$. Thus the total mass of $R^n$ is at least $d-2fn$. At $n=2^{k+4}-1$ this is at least $d/2$, so Cauchy–Schwarz gives $E(R^n)\ge1/4$. The same iteration would give $2^{k(k+1)/2}\le4d$ if all listed lengths were absent.
+
+### Consequence for every counterexample
+
+Fix $k$ with $4d<2^{k(k+1)/2}$. If $G$ is power-free, every set of at most $\lfloor d/(8(2^{k+4}-1))\rfloor$ edges misses at least one cycle of length at most $6k+28$. Repeatedly delete all edges of one such cycle. We obtain at least
+
+$1+\left\lfloor\frac{d}{8(6k+28)(2^{k+4}-1)}\right\rfloor$
+
+pairwise edge-disjoint cycles of length at most $6k+28$. In cubic graphs these cycles must also be vertex-disjoint, since two edge-disjoint cycles through one vertex require four incident edges. With $k$ chosen minimally, the bound is $d^{1-o(1)}$ as $d$ grows. It does not show how to combine their lengths into a **single** power-of-two cycle.
+
+The deletion count, avoidance and greedy selection are kernel checked in [WalkShort](WalkShort.lean) as `missing_darts`, `short_avoiding` and `many_short`. The floor formula restates the integer parameter of the last theorem. The cubic observation and asymptotic restatement are written consequences.
+
 ## Checking the result
 
 Run the following command here with the repository Lean pin and a built Mathlib v4.19.0 checkout.
@@ -68,6 +104,6 @@ Run the following command here with the repository Lean pin and a built Mathlib 
 MATHLIB=/absolute/path/to/mathlib4 ./check-walks.sh
 ```
 
-The entry point builds [WalkEnergy](WalkEnergy.lean), [WalkCollisions](WalkCollisions.lean), [WalkDarts](WalkDarts.lean) and [WalkScales](WalkScales.lean) in a fresh temporary directory. The final theorems are `Erdos64.Walks.single` and `Erdos64.Walks.single_of_order`. The [axiom reports](Walks.log) list only Lean's standard propositional extensionality, classical choice and quotient soundness. There is no finite enumeration assumption, external solver certificate or native evaluation in the proof.
+The entry point builds [WalkEnergy](WalkEnergy.lean), [WalkCollisions](WalkCollisions.lean), [WalkSurvival](WalkSurvival.lean), [WalkDarts](WalkDarts.lean), [WalkScales](WalkScales.lean) and [WalkShort](WalkShort.lean) in a fresh temporary directory. The original high-girth theorems are `Erdos64.Walks.single` and `Erdos64.Walks.single_of_order`. The [axiom reports](Walks.log) list only Lean's standard propositional extensionality, classical choice and quotient soundness. There is no finite enumeration assumption, external solver certificate or native evaluation in the proof.
 
 The [Erdős problem page](https://www.erdosproblems.com/64) gives the general question. For related nonbacktracking counts see [§8 of the MathLab manuscript](https://hexagonmath.org/pdf/2612.01080v1). No claim of priority is made for this result or its ingredients.

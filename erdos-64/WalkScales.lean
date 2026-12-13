@@ -13,17 +13,17 @@ noncomputable section
 variable {V D : Type*} [Fintype D] [DecidableEq D]
 variable {P Q : Kernel D} {G : SimpleGraph V}
 
-theorem one_scale (lab : D → V) (h : Turn P) (q : Balanced Q)
+theorem one_scale (lab : D → V) (h : Flow P) (q : Balanced Q)
     (step : ∀ a b, 0 < P a b → G.Adj (lab a) (lab b))
     {m : ℕ} (hm : 0 < m) {c : ℝ} (hc : 0 ≤ c)
     (small : m * ((m+m : ℝ) + (m+m : ℝ))^2 * c ≤ 1)
     (bound : ∀ i, 0 < i → i ≤ m+m → ∀ x y, mask lab (P^i) x y ≤ c * Q x y)
     (forbid : ∀ x (p : G.Walk x x), p.IsCycle → p.length ≠ m+m+(m+m)) :
     m * energy (P^(m+m-1)) ≤ 8 * energy (P^(m-1)) := by
-  have coll := risk_bound lab h.stoch q hc (by omega : m-1+(m-1) ≤ m+m) bound
-  have walk := no_cycle lab h.stoch step (by omega : 3 ≤ m+m+(m+m)) forbid
+  have coll := risk_bound lab h q hc (by omega : m-1+(m-1) ≤ m+m) bound
+  have walk := no_cycle lab h step (by omega : 3 ≤ m+m+(m+m)) forbid
   have low := h.trace_lower (m+m-1)
-  have loss := h.stoch.telescope (m-1) m
+  have loss := h.telescope (m-1) m
   rw [show m-1+m = m+m-1 by omega] at loss
   rw [show m+m-1+1 = m+m by omega] at low loss
   rw [Nat.cast_add] at coll
@@ -41,7 +41,7 @@ theorem cost {r j : ℕ} (hr : 3*j+14 ≤ r) :
       ring
     _ ≤ _ := pow_le_pow_right₀ (by norm_num) hr
 
-theorem upper_zero (h : Balanced P) (a : ℕ) : energy (P^a) ≤ Fintype.card D := by
+theorem upper_zero (h : Flow P) (a : ℕ) : energy (P^a) ≤ Fintype.card D := by
   have hh : energy (P^a) ≤ energy (P^0) := h.decay (Nat.zero_le a)
   rw [pow_zero,← inner_self (1 : Kernel D),transpose_one,Matrix.one_mul,trace_one] at hh
   simpa only [nsmul_eq_mul,mul_one] using hh
@@ -57,32 +57,34 @@ theorem darts_nonempty (h : 3 ≤ G.minDegree) : Nonempty G.Dart := by
     obtain ⟨y,hy⟩ := (G.degree_pos_iff_exists_adj x).mp (by have := large h x; omega)
     exact ⟨⟨(x,y),hy⟩⟩
 
-theorem scale (h : 3 ≤ G.minDegree) {r j : ℕ} (g : Long G r) (hr : 3*j+14 ≤ r)
-    (forbid : ∀ x (p : G.Walk x x), p.IsCycle → p.length ≠ 2^(j+5)) :
-    (2:ℝ)^j * energy (transition G^(2^(j+4)-1)) ≤ energy (transition G^(2^(j+3)-1)) := by
+variable {F : SimpleGraph V} [DecidableRel F.Adj]
+
+theorem scale (h : 3 ≤ G.minDegree) {r j : ℕ} (g : Long F r) (hr : 3*j+14 ≤ r)
+    (forbid : ∀ x (p : F.Walk x x), p.IsCycle → p.length ≠ 2^(j+5)) :
+    (2:ℝ)^j * energy (live G F^(2^(j+4)-1)) ≤ energy (live G F^(2^(j+3)-1)) := by
   let m := 2^(j+3)
   have hm : 0 < m := by unfold m; positivity
   have hm' : m+m = 2^(j+4) := by unfold m; rw [pow_succ _ (j+3)]; omega
   have hl : m+m+(m+m) = 2^(j+5) := by rw [hm',pow_succ _ (j+4)]; omega
-  have step (a b : G.Dart) (hab : 0 < transition G a b) : G.Adj a.fst b.fst := by
+  have step (a b : G.Dart) (hab : 0 < live G F a b) : F.Adj a.fst b.fst := by
     rw [(supported hab).1]
-    exact a.adj
+    exact (both_edges hab).1
   have small : m * ((m+m : ℝ)+(m+m : ℝ))^2 * (2/2^r) ≤ 1 := by
     simpa only [m,Nat.cast_pow,Nat.cast_ofNat] using cost hr
-  have hh := one_scale (fun d : G.Dart => d.fst) (dart_turn h) (same_balanced h)
+  have hh := one_scale (fun d : G.Dart => d.fst) (live_flow h F) (same_balanced h)
     step hm (by positivity) small (fun i hi _ => returns h g i hi) (by rwa [hl])
   rw [hm'] at hh
   unfold m at hh
   rw [Nat.cast_pow,Nat.cast_ofNat,pow_add (2:ℝ) j 3] at hh
   linarith
 
-theorem iteration (h : 3 ≤ G.minDegree) {r k : ℕ} (g : Long G r) (hr : 3*k+14 ≤ r)
-    (forbid : ∀ j, 1 ≤ j → j ≤ k → ∀ x (p : G.Walk x x), p.IsCycle → p.length ≠ 2^(j+5)) :
-    (2:ℝ)^(k*(k+1)/2) * energy (transition G^(2^(k+4)-1)) ≤ Fintype.card G.Dart := by
+theorem iteration (h : 3 ≤ G.minDegree) {r k : ℕ} (g : Long F r) (hr : 3*k+14 ≤ r)
+    (forbid : ∀ j, 1 ≤ j → j ≤ k → ∀ x (p : F.Walk x x), p.IsCycle → p.length ≠ 2^(j+5)) :
+    (2:ℝ)^(k*(k+1)/2) * energy (live G F^(2^(k+4)-1)) ≤ Fintype.card G.Dart := by
   induction k with
   | zero =>
     rw [zero_mul,Nat.zero_div,pow_zero,one_mul]
-    exact upper_zero (trans_balanced h) _
+    exact upper_zero (live_flow h F) _
   | succ k ih =>
     have step := scale h g hr (forbid (k+1) (by omega) le_rfl)
     have eq : (k+1)*(k+1+1)/2 = k*(k+1)/2+(k+1) := by
@@ -104,12 +106,46 @@ theorem single (h : 3 ≤ G.minDegree) (k : ℕ)
     fun j hj hj' x p hc hl => hn ⟨j+5,x,p,by omega,by omega,hc,hl⟩
   letI := darts_nonempty h
   have hh := iteration h g le_rfl forbid
+  have same_walk : live G G = transition G := by
+    ext a b
+    exact if_pos ⟨a.adj,b.adj⟩
+  rw [same_walk] at hh
   have ll := ((trans_balanced h).power (2^(k+4)-1)).lower
   have gt : (Fintype.card G.Dart : ℝ) < 2^(k*(k+1)/2) := by exact_mod_cast size
   exact (not_le_of_gt gt) ((le_mul_of_one_le_right (by positivity) ll).trans hh)
 
 end
 end Erdos64.Walks
+
+namespace Erdos64.Walks
+open Finset SimpleGraph
+
+/-- Deleting few darts in reverse pairs. There is no lower bound on
+the degrees in F. We can replace F by any subgraph of G. -/
+theorem robust {V : Type*} (G F : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
+    [DecidableRel F.Adj] (h : 3 ≤ G.minDegree) (k : ℕ)
+    (size : 4 * Fintype.card G.Dart < 2^(k*(k+1)/2))
+    (few : 4 * (univ.filter (fun a : G.Dart => ¬ F.Adj a.fst a.snd)).card *
+      (2^(k+4)-1) ≤ Fintype.card G.Dart)
+    (g : Long F (3*k+14)) :
+    ∃ (e : ℕ) (v : V) (p : F.Walk v v), 6 ≤ e ∧ e ≤ k+5 ∧ p.IsCycle ∧ p.length = 2^e := by
+  classical
+  by_contra hn
+  have forbid : ∀ j, 1 ≤ j → j ≤ k → ∀ x (p : F.Walk x x), p.IsCycle → p.length ≠ 2^(j+5) :=
+    fun j hj hj' x p hc hl => hn ⟨j+5,x,p,by omega,by omega,hc,hl⟩
+  letI := darts_nonempty h
+  have hh := iteration h g le_rfl forbid
+  have ll : 1 ≤ 4 * energy (live G F^(2^(k+4)-1)) :=
+    survive_energy (fun a : G.Dart => F.Adj a.fst a.snd) (trans_balanced h) _ few
+  have gt : 4 * (Fintype.card G.Dart : ℝ) < 2^(k*(k+1)/2) := by exact_mod_cast size
+  linarith [mul_le_mul_of_nonneg_left ll (by positivity : (0:ℝ) ≤ 2^(k*(k+1)/2))]
+
+end Erdos64.Walks
+
+#print axioms Erdos64.Walks.cut_flow
+#print axioms Erdos64.Walks.survive_energy
+#print axioms Erdos64.Walks.robust
+
 
 namespace Erdos64.Walks
 open SimpleGraph
@@ -133,7 +169,7 @@ theorem single_of_order {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableRe
 
 end Erdos64.Walks
 
-#print axioms Erdos64.Walks.Turn.trace_lower
+#print axioms Erdos64.Walks.Flow.trace_lower
 #print axioms Erdos64.Walks.witness
 #print axioms Erdos64.Walks.risk_bound
 #print axioms Erdos64.Walks.returns

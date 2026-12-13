@@ -1,7 +1,12 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-'Erdos64.Walks.Turn.trace_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Walks.cut_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Walks.survive_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Walks.robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Walks.Flow.trace_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Walks.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Walks.risk_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Walks.returns' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Walks.single' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Walks.single_of_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Walks.short_avoiding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Walks.many_short' depends on axioms: [propext, Classical.choice, Quot.sound]

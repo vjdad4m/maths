@@ -1,4 +1,5 @@
 import WalkCollisions
+import WalkSurvival
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
@@ -138,30 +139,50 @@ def dart_turn (h : 3 ≤ G.minDegree) : Turn (transition G) where
     rw [Dart.symm_symm]
     exact intersect h a b
 
+variable (G) (F : SimpleGraph V) [DecidableRel F.Adj]
 
-theorem supported {a b : G.Dart} (hp : 0 < transition G a b) :
-    b.fst = a.snd ∧ b.snd ≠ a.fst ∧ transition G a b = weight G b.fst := by
+def live : Kernel G.Dart :=
+  cut (fun a : G.Dart => F.Adj a.fst a.snd) (transition G)
+
+variable {G F}
+
+def live_flow (h : 3 ≤ G.minDegree) (F : SimpleGraph V) [DecidableRel F.Adj] :
+    Flow (live G F) :=
+  cut_flow (fun a : G.Dart => F.Adj a.fst a.snd) (dart_turn h)
+    (fun _ => ⟨Adj.symm,Adj.symm⟩)
+
+theorem both_edges {a b : G.Dart} (hp : 0 < live G F a b) :
+    F.Adj a.fst a.snd ∧ F.Adj b.fst b.snd := by
+  by_contra hn
+  have hz : live G F a b = 0 := if_neg hn
+  exact (ne_of_gt hp) hz
+
+theorem supported {a b : G.Dart} (hp : 0 < live G F a b) :
+    b.fst = a.snd ∧ b.snd ≠ a.fst ∧ live G F a b = weight G b.fst := by
+  have he : live G F a b = transition G a b := if_pos (both_edges hp)
+  rw [he] at hp ⊢
   have hh : b ≠ a.symm ∧ b.fst = a.symm.fst := by
     by_contra hn
     have hz : transition G a b = 0 := if_neg hn
     exact (ne_of_gt hp) hz
-  refine ⟨hh.2,fun he => hh.1 (Dart.ext _ _ (Prod.ext hh.2 he)),?_⟩
+  refine ⟨hh.2,fun hx => hh.1 (Dart.ext _ _ (Prod.ext hh.2 hx)),?_⟩
   change block G a.symm b = _
   rw [show block G a.symm b = weight G a.symm.fst from if_pos hh,hh.2]
 
+
 theorem split_step (h : 3 ≤ G.minDegree) {a b : G.Dart} {n : ℕ}
-    (hp : 0 < (transition G^(n+1)) a b) :
-    ∃ c, 0 < transition G a c ∧ 0 < (transition G^n) c b := by
+    (hp : 0 < (live G F^(n+1)) a b) :
+    ∃ c, 0 < live G F a c ∧ 0 < (live G F^n) c b := by
   rw [pow_succ',Matrix.mul_apply] at hp
   by_contra hn
   apply (not_le_of_gt hp)
   apply sum_nonpos
   intro c _
-  have g := trans_balanced h
-  by_cases hc : 0 < transition G a c
-  · have hb : (transition G^n) c b ≤ 0 := le_of_not_gt (fun he => hn ⟨c,hc,he⟩)
+  have g := live_flow h F
+  by_cases hc : 0 < live G F a c
+  · have hb : (live G F^n) c b ≤ 0 := le_of_not_gt (fun he => hn ⟨c,hc,he⟩)
     exact mul_nonpos_of_nonneg_of_nonpos hc.le hb
-  · exact mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt hc) ((g.power n).pos c b)
+  · exact mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt hc) (g.power_pos n c b)
 
 def Long (H : SimpleGraph V) (r : ℕ) : Prop :=
   ∀ x (p : H.Walk x x), p.IsCycle → 2*r < p.length
@@ -196,9 +217,9 @@ theorem extend (g : Long G r) {x y z u : V} (h : G.Adj x y) (k : G.Adj y z)
   have hq : q.length ≤ p.length := p.length_takeUntil_le he
   omega
 
-theorem short_path (h : 3 ≤ G.minDegree) (g : Long G r) {n : ℕ}
-    (len : n+1 ≤ 2*r) {a b : G.Dart} (hp : 0 < (transition G^(n+1)) a b) :
-    ∃ p : G.Walk a.snd b.fst, p.length = n ∧ a.fst ∉ p.support := by
+theorem short_path (h : 3 ≤ G.minDegree) (g : Long F r) {n : ℕ}
+    (len : n+1 ≤ 2*r) {a b : G.Dart} (hp : 0 < (live G F^(n+1)) a b) :
+    ∃ p : F.Walk a.snd b.fst, p.length = n ∧ a.fst ∉ p.support := by
   induction n generalizing a with
   | zero =>
     rw [zero_add,pow_one] at hp
@@ -208,9 +229,9 @@ theorem short_path (h : 3 ≤ G.minDegree) (g : Long G r) {n : ℕ}
     obtain ⟨c,hc,hb⟩ := split_step h hp
     obtain ⟨he,hx,_⟩ := supported hc
     obtain ⟨p,hl,hm⟩ := ih (by omega) hb
-    have k : G.Adj a.snd c.snd := he ▸ c.adj
+    have k : F.Adj a.snd c.snd := he ▸ (both_edges hc).2
     rw [he] at hm
-    exact ⟨.cons k p,by simp [hl],extend g a.adj k hx p hm (by omega)⟩
+    exact ⟨.cons k p,by simp [hl],extend g (both_edges hc).1 k hx p hm (by omega)⟩
 
 omit [Fintype V] [DecidableRel G.Adj] in
 theorem fork (g : Long G r) {x y z u : V} (h : G.Adj x y) (k : G.Adj x z)
@@ -230,64 +251,67 @@ theorem fork (g : Long G r) {x y z u : V} (h : G.Adj x y) (k : G.Adj x z)
   rw [Walk.length_append,Walk.length_reverse,Walk.length_cons] at hl
   omega
 
-theorem unique_step (h : 3 ≤ G.minDegree) (g : Long G r) {a b c d : G.Dart}
+theorem unique_step (h : 3 ≤ G.minDegree) (g : Long F r) {a b c d : G.Dart}
     {n : ℕ} (len : n+1 ≤ r)
-    (hc : 0 < transition G a c) (hb : 0 < (transition G^(n+1)) c b)
-    (hd : 0 < transition G a d) (he : 0 < (transition G^(n+1)) d b) : c = d := by
+    (hc : 0 < live G F a c) (hb : 0 < (live G F^(n+1)) c b)
+    (hd : 0 < live G F a d) (he : 0 < (live G F^(n+1)) d b) : c = d := by
   have eq := (supported hc).1.trans (supported hd).1.symm
   obtain ⟨p,hl,hm⟩ := short_path h g (by omega : n+1 ≤ 2*r) hb
   obtain ⟨q,hk,hn⟩ := short_path h g (by omega : n+1 ≤ 2*r) he
   rw [eq] at hm
-  have adj : G.Adj d.fst c.snd := eq ▸ c.adj
-  exact Dart.ext _ _ (Prod.ext eq (fork g adj d.adj p q hm hn (by omega)))
+  have adj : F.Adj d.fst c.snd := eq ▸ (both_edges hc).2
+  exact Dart.ext _ _ (Prod.ext eq (fork g adj (both_edges hd).2 p q hm hn (by omega)))
 
 
-theorem spread (h : 3 ≤ G.minDegree) (g : Long G r) {n : ℕ} (len : n ≤ r)
-    (a b : G.Dart) : 2^n * (transition G^(n+1)) a b ≤ weight G b.fst := by
+theorem spread (h : 3 ≤ G.minDegree) (g : Long F r) {n : ℕ} (len : n ≤ r)
+    (a b : G.Dart) : 2^n * (live G F^(n+1)) a b ≤ weight G b.fst := by
   induction n generalizing a with
   | zero =>
     rw [zero_add,pow_one,pow_zero,one_mul]
-    by_cases hp : 0 < transition G a b
+    by_cases hp : 0 < live G F a b
     · exact (supported hp).2.2.le
     · exact (le_of_not_gt hp).trans (weight_pos G _)
   | succ n ih =>
-    by_cases hp : 0 < (transition G^(n+1+1)) a b
+    by_cases hp : 0 < (live G F^(n+1+1)) a b
     · obtain ⟨c,hc,hb⟩ := split_step h hp
-      rw [pow_succ' (transition G),Matrix.mul_apply,sum_eq_single_of_mem c (mem_univ c)]
-      · have hh : 2 * transition G a c ≤ 1 := by
+      rw [pow_succ' (live G F),Matrix.mul_apply,sum_eq_single_of_mem c (mem_univ c)]
+      · have hh : 2 * live G F a c ≤ 1 := by
           rw [(supported hc).2.2]
           exact (weight_bounds h c.fst).1
         rw [pow_succ]
         calc
-          _ = 2*transition G a c * (2^n * (transition G^(n+1)) c b) := by ring
-          _ ≤ 2^n * (transition G^(n+1)) c b :=
+          _ = 2*live G F a c * (2^n * (live G F^(n+1)) c b) := by ring
+          _ ≤ 2^n * (live G F^(n+1)) c b :=
             mul_le_of_le_one_left (by positivity) hh
           _ ≤ _ := ih (by omega) c
       · intro d _ hd
-        have s := trans_balanced h
-        by_cases hp' : transition G a d = 0
+        have s := live_flow h F
+        by_cases hp' : live G F a d = 0
         · rw [hp',zero_mul]
-        by_cases hq : (transition G^(n+1)) d b = 0
+        by_cases hq : (live G F^(n+1)) d b = 0
         · rw [hq,mul_zero]
         exact (hd (unique_step h g len ((s.pos a d).lt_of_ne (Ne.symm hp'))
-          (((s.power _).pos d b).lt_of_ne (Ne.symm hq)) hc hb)).elim
+          ((s.power_pos _ d b).lt_of_ne (Ne.symm hq)) hc hb)).elim
     · exact (mul_nonpos_of_nonneg_of_nonpos (by positivity) (le_of_not_gt hp)).trans
         (weight_pos G _)
 
-theorem spread_longer (h : 3 ≤ G.minDegree) (g : Long G r) {i : ℕ} (hi : r < i)
-    (a b : G.Dart) : 2^r * (transition G^i) a b ≤ weight G b.fst := by
-  let s := (trans_balanced h).power (i-(r+1))
+theorem spread_longer (h : 3 ≤ G.minDegree) (g : Long F r) {i : ℕ} (hi : r < i)
+    (a b : G.Dart) : 2^r * (live G F^i) a b ≤ weight G b.fst := by
+  let s := live_flow h F
   rw [show i = i-(r+1)+(r+1) by omega,pow_add,Matrix.mul_apply,mul_sum]
   calc
-    _ ≤ ∑ j, (transition G^(i-(r+1))) a j * weight G b.fst := by
+    _ ≤ ∑ j, (live G F^(i-(r+1))) a j * weight G b.fst := by
       apply sum_le_sum
       intro j _
       rw [mul_left_comm]
-      exact mul_le_mul_of_nonneg_left (spread h g le_rfl j b) (s.pos a j)
-    _ = _ := by rw [← sum_mul,s.rows,one_mul]
+      exact mul_le_mul_of_nonneg_left (spread h g le_rfl j b) (s.power_pos _ a j)
+    _ ≤ _ := by
+      rw [← sum_mul]
+      exact mul_le_of_le_one_left (weight_pos G _) (rows_power
+        (fun a : G.Dart => F.Adj a.fst a.snd) (trans_balanced h) (i-(r+1)) a)
 
-theorem returns (h : 3 ≤ G.minDegree) (g : Long G r) (i : ℕ) (hi : 0 < i)
-    (a b : G.Dart) : mask (fun d : G.Dart => d.fst) (transition G^i) a b ≤
+theorem returns (h : 3 ≤ G.minDegree) (g : Long F r) (i : ℕ) (hi : 0 < i)
+    (a b : G.Dart) : mask (fun d : G.Dart => d.fst) (live G F^i) a b ≤
       (2 / 2^r) * same G a b := by
   by_cases hh : a.fst = b.fst
   · have eq : same G a b = (G.degree b.fst : ℝ)⁻¹ := by
@@ -297,7 +321,7 @@ theorem returns (h : 3 ≤ G.minDegree) (g : Long G r) (i : ℕ) (hi : 0 < i)
     by_cases hri : r < i
     · rw [div_mul_eq_mul_div,le_div_iff₀ (by positivity),mul_comm]
       exact (spread_longer h g hri a b).trans (weight_bounds h b.fst).2
-    · have hp : (transition G^i) a b ≤ 0 := by
+    · have hp : (live G F^i) a b ≤ 0 := by
         apply le_of_not_gt
         intro he
         cases i with

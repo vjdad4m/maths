@@ -6,7 +6,7 @@
 
 ## A bound for claw-free cubic graphs
 
-[A written proof](ClawFree.md) gives at least **1,020 vertices** for a power-free claw-free cubic graph. It contracts triangles and counts layers from a vertex or a carefully chosen pentagon. [Lean](ClawFree.lean) checks the length restrictions, a binary branching argument and the conditional layer inequalities. The graph reduction and incidence counts remain on paper. The proof builds on [the 2014 bound of 114](https://doi.org/10.7151/dmgt.1732). A [December 2026 preprint](https://isitsolved.com/journal/2612.00779) reports a computational bound of 612. No priority claim is made.
+[A written proof](ClawFree.md) gives at least **1,206 vertices** for a power-free claw-free cubic graph. It contracts triangles and counts layers from a vertex or a carefully chosen pentagon. [Lean](ClawFree.lean) checks the length restrictions, a binary branching argument and the conditional layer inequalities. The graph reduction and incidence counts remain on paper. The proof builds on [the 2014 bound of 114](https://doi.org/10.7151/dmgt.1732). A [December 2026 preprint](https://isitsolved.com/journal/2612.00779) reports a computational bound of 612. No priority claim is made.
 
 ## A power of two as a sum of cycle lengths
 

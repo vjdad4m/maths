@@ -112,13 +112,39 @@ theorem mixed (a b t x : ℕ) (ha : short (19 - 2*a)) (hb : short (19 - 2*b))
 theorem branch (q t : ℕ) (hq : q ≤ 2) (ht : t ≤ 2) (hm : q = 2 → t = 0) :
     2*q + t ≤ 4 ∧ 6*q + 4*t ≤ 14 := by omega
 
-/-- With no pentagon, levels zero through four have sizes 1,3,6,12,24.
-The bound uses at most two horizontal and six vertical extra edges at
-the root, then the combined bounds at levels one through three. -/
-theorem plain_levels (n5 n6 n7 n8 : ℕ)
-    (h5 : 38 ≤ n5) (h6 : 2*n5 ≤ n6 + 6 + 4*3)
-    (h7 : 2*n6 ≤ n7 + 2*3 + 4*6) (h8 : 2*n7 ≤ n8 + 2*6 + 4*12) :
-    340 ≤ 46 + n5 + n6 + n7 + n8 := by omega
+/-- A pentagon, a nine and a ten cannot have the same two branches.
+The triple intersection consists of their two first edges. -/
+theorem pentagon_mixed (i j a x : ℕ) (hi : 2 ≤ i) (hj : 2 ≤ j) (hju : j < 5)
+    (h1 : short (14-2*i)) (h2 : short (15-2*j)) (h3 : short (19-2*a))
+    (hx : x + 2*(i+j+a) = 24 + 4*2) (hp : packed x) : False := by
+  unfold short at h1 h2 h3
+  apply no_four_multiple hp <;> omega
+
+/-- At a layer-one vertex, p indicates a pentagon at the vertex,
+u counts its children on link arms, and v its children topping pentagons. -/
+theorem first_charge (p u v q t : ℕ) (hc : 2*p + u + v ≤ 2)
+    (hq : q ≤ 2) (ht : t ≤ 2) (hm : q = 2 → t = 0)
+    (hp : 0 < p → 0 < q → t = 0) (hu : 0 < u → q = 0)
+    (hv : 0 < v → q = 0 ∧ t = 0) (hd : u = 2 → t = 0) :
+    6*q + 4*t + 2*p + 6*u + 7*v + (if u = 2 then 2 else 0) ≤ 14 := by
+  split <;> omega
+
+/-- At a layer-two vertex, p indicates a child of a first-layer
+pentagon top, u counts link-arm children and v counts pentagon tops below. -/
+theorem second_charge (p u v q t : ℕ) (hc : p + u + v ≤ 2) (hu' : u ≤ 1)
+    (hq : q ≤ 2) (ht : t ≤ 2) (hm : q = 2 → t = 0)
+    (hu : 0 < u → q = 0) (hv : 0 < p + v → q = 0 ∧ t = 0) :
+    2*q + t + 2*p + 2*u + 2*v ≤ 4 := by omega
+
+/-- Through layer four the sizes are 1,3,6,12,24. Each of the a
+branches used by a root nine saves at least two at each later step.
+With no nines anywhere, take a = 3. -/
+theorem plain_levels (a n5 n6 n7 n8 : ℕ)
+    (h5 : (42 ≤ n5 ∧ 3 ≤ a) ∨ (2 ≤ a ∧ 40 ≤ n5) ∨ (3 ≤ a ∧ 38 ≤ n5))
+    (h6 : 2*n5 + 2*a ≤ n6 + 6 + 4*3)
+    (h7 : 2*n6 + 2*a ≤ n7 + 2*3 + 4*6)
+    (h8 : 2*n7 + 2*a ≤ n8 + 2*6 + 4*12) :
+    406 ≤ 46 + n5 + n6 + n7 + n8 := by omega
 
 /-- For distinct pentagon branches, l = the length outside the
 pentagon. The two internal arcs have lengths a and 5-a. -/
@@ -131,13 +157,15 @@ theorem crossing (l a : ℕ) (hl : 2 ≤ l) (hu : l ≤ 14) (ha : a = 1 ∨ a = 
 /-- p_i counts pentagons rooted in layer i. The e links have
 distinct endpoints in layer three and disjoint ancestors in layer two. -/
 theorem pentagon_levels (p1 p2 p3 p4 e q1 q2 t1 t2 n4 n5 n6 n7 : ℕ)
-    (leaf : p1 ≤ 1) (b2 : 2*(p1+e)+p2 ≤ 10)
-    (b3 : 2*(p1+e)+2*p2+p3 ≤ 20) (b4 : 2*p2+2*p3+p4 ≤ n4)
-    (s1 : 6*q1 + 4*t1 + 6*e ≤ 70) (s2 : 2*q2 + t2 + 4*e ≤ 40)
+    (leaf : p1 ≤ 1) (links : e ≤ 2) (b2 : 2*(p1+e)+p2 ≤ 10)
+    (b4 : 2*p2+2*p3+p4 ≤ n4)
+    (s1 : 6*q1 + 4*t1 + 12*e + 2*p1 + 7*p2 + (if e = 2 then 4 else 0) ≤ 70)
+    (s2 : 2*q2 + t2 + 4*e + 4*p1 + 2*p3 ≤ 40)
     (l4 : n4 + 2*(p1+e) = 40) (l5 : n5 + 2*p2 = 2*n4)
     (l6 : n6 + 2*p3 + 2*q1 + t1 = 2*n5)
     (l7 : n7 + t1 + 2*p4 + 2*q2 + t2 = 2*n6) :
-    340 ≤ 40 + n4 + n5 + n6 + n7 := by omega
+    402 ≤ 40 + n4 + n5 + n6 + n7 := by
+  split at s1 <;> omega
 
 #print axioms short_of_permitted
 #print axioms ring
@@ -147,6 +175,9 @@ theorem pentagon_levels (p1 p2 p3 p4 e q1 q2 t1 t2 n4 n5 n6 n7 : ℕ)
 #print axioms equal_tens
 #print axioms mixed
 #print axioms branch
+#print axioms pentagon_mixed
+#print axioms first_charge
+#print axioms second_charge
 #print axioms plain_levels
 #print axioms crossing
 #print axioms pentagon_levels

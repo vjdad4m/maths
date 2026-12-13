@@ -7,9 +7,13 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Erdos64.ClawFree.equal_tens' depends on axioms: [propext, Quot.sound]
 'Erdos64.ClawFree.mixed' depends on axioms: [propext, Quot.sound]
 'Erdos64.ClawFree.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.pentagon_mixed' depends on axioms: [propext, Quot.sound]
+'Erdos64.ClawFree.first_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.second_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.ClawFree.plain_levels' depends on axioms: [propext, Quot.sound]
 'Erdos64.ClawFree.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.ClawFree.pentagon_levels' depends on axioms: [propext, Quot.sound]
-2 branches, 320 chords, 9600 pairs, 11264 triples before the final weight test, {(9, 10, 10): 4096} after
+2 branches, 324 chords, 10176 pairs, 15488 triples before the final weight test, {(5, 9, 9): 128, (5, 10, 10): 2048, (9, 10, 10): 4096} after
 3 branches, 192 chords, 2688 pairs, 512 triples before the final weight test, {} after
+All five disjoint diagonal pairs and four double-link cases agree.
 Allowed lengths through 16 and all short crossings agree.

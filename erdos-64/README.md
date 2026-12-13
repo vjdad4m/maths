@@ -2,6 +2,10 @@
 
 [Erdős–Gyárfás](https://www.erdosproblems.com/64) asks whether every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length $2^k$ for some $k\ge2$. This remains open here. A *power-free* graph avoids all those lengths. All cycles below allow chords.
 
+## Minimal counterexamples and higher degrees
+
+[CoreProfile.md](CoreProfile.md) gives a Lean-checked dichotomy under the proper subgraph condition of a minimal counterexample. For every $k$, at least a fraction $4k/(5k+2)$ of the vertices are cubic or there is a simple cycle of length at most $k$ with exactly one higher-degree vertex. Thus at least two thirds are cubic. Without such a triangle, at least $8/11$ are cubic. Lean also checks the cubic-pair and distance-two obstructions. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-core.sh` here.
+
 ## A fixed girth cutoff for bounded degree ratios
 
 [Repeatedly joining simple paths](PathBlocks.md) gives a written proof that **girth greater than 256 suffices** for a single power-of-two cycle when the maximum degree is at most four times the minimum degree, including cubic graphs. For arbitrary degrees the cutoff grows logarithmically in the ratio of maximum to minimum degree. Lean checks the scale arithmetic and conditional numerical induction. The graph argument remains on paper. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-blocks.sh` here.

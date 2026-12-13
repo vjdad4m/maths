@@ -1,0 +1,8 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'Erdos64.Core.star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.local_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.two_thirds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Core.four' depends on axioms: [propext, Classical.choice, Quot.sound]

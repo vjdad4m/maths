@@ -6,6 +6,8 @@
 
 [Pentagonal.md](Pentagonal.md) proves in Lean that a finite nonempty cubic graph with a spanning collection of vertex-disjoint pentagons has a **single power-of-two cycle**. The proof permits arbitrary rotations and has no girth or order threshold. Combined with Corollary 9.5 of the MathLab manuscript this settles the vertex-transitive cubic case of girth five. The external corollary is used only for that written consequence. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-pentagons.sh` here.
 
+A [written extension](MixedPentagons.md) allows the pentagons to **overlap** and permits triangles. It only requires each vertex of the cubic graph to lie on a pentagon. Lean checks the long-length calculation. A separate local audit checks the costs and short obstructions. The mixed graph argument is on paper.
+
 ## A single cycle at large girth
 
 [Walks.md](Walks.md) proves in Lean that a graph of minimum degree at least three has a **single simple cycle** of length $2^e$ with $6\le e\le k+5$ whenever $2|E|<2^{k(k+1)/2}$ and every cycle is longer than $6k+28$. Thus every power-free graph in the problem has girth $O(\sqrt{\log |V|})$. This result allows arbitrary degrees and disconnected graphs. It does not settle the short-cycle case.

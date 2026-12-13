@@ -17,6 +17,7 @@ for dep in "$MATHLIB"/.lake/packages/*/.lake/build/lib/lean; do
     LEAN_PATH="$LEAN_PATH:$dep"
 done
 flags=(-j1 -DElab.async=false -DwarningAsError=true)
-for module in WalkEnergy WalkCollisions Pentagonal PentagonFactor; do
+for module in WalkEnergy WalkCollisions Pentagonal PentagonFactor MixedPentagons; do
     lean "${flags[@]}" -o "$work/$module.olean" "$module.lean"
 done
+python3 audit_pentagons.py

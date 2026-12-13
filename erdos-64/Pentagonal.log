@@ -6,3 +6,18 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Erdos64.Pentagonal.Factor.parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Pentagonal.Factor.single' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.Pentagonal.cubic_pentagons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Mixed.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Mixed.filled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Mixed.long_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+P ports (0, 1, 2, 3, 4) pair types AAAAABBBBB
+T ports (2, 3, 4, 5, 6) pair types CCDDEEUUUU
+X ports (1, 2, 3) pair types XXX
+possible exceptions 2 ['A|E', 'C|E']
+possible exceptions 3 ['AA|A', 'BU|B']
+possible exceptions 4 ['AAA|D']
+possible exceptions 5 ['AAAB|A', 'AAAU|A']
+All constrained lengths 6 through 16 pass
+unrestricted 2 misses ['AE', 'CE']
+unrestricted 3 misses ['AAA', 'BBB', 'BBD', 'BBE', 'BBU', 'BBX']
+unrestricted 4 misses ['AAAD']
+local histories 3110 simultaneous closures eliminated 68

@@ -2,7 +2,7 @@
 
 [Erdős–Gyárfás](https://www.erdosproblems.com/64) asks whether every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length $2^k$ for some $k\ge2$. This remains open here. A *power-free* graph avoids all those lengths. All cycles below allow chords.
 
-**Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent C++ enumeration and a widened version of the supplied path search agree through 34. Lean checks the finite exclusions at every even order from 4 through 10. The larger enumerations remain outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no checked UNSAT certificate here. No priority claim is made.
+**Result and limits.** A conditional Lean proof gives at least **144 vertices** for any power-free **cubic bipartite** graph, assuming a finite exclusion through 34. The weaker input through 32 gives **136 vertices**. There is no connectivity assumption on the cubic bipartite graph. An independent C++ enumeration and a widened version of the supplied path search agree through 34. Lean checks the finite exclusions at every even order from 4 through 12. The larger enumerations remain outside the Lean kernel. [Separate checked SAT refutations](Validation.md) cover orders 4, 6, 8 and 10. Larger orders have no separate checked SAT refutation here. No priority claim is made.
 
 ## What the search tests
 
@@ -35,7 +35,7 @@ The kernel checks the slot bound by counting edges across the cut. It checks pat
 
 [Replay.lean](Replay.lean) verifies the first two orders by normalizing the complete Boolean checker. [Split.lean](Split.lean) checks larger proofs one node at a time. At each split Lean verifies the frontier, the option to retire a defect, and all required children. A missing child must be ruled out by a verified path. [Orders.lean](Orders.lean) combines the kernel proofs to give the unconditional theorem `Erdos64.Prefix.Split.labelled_ten : LabelledSearch 10`. The external generator supplies proposed proof terms. Neither zero counts nor SAT solver outputs are hypotheses of this theorem.
 
-The theorem `Erdos64.Prefix.Split.remaining_bipartite_144` still requires root refutations for the **12 even orders from 12 through 34**.
+The extended replay in [Twelve.lean](Twelve.lean) proves `Erdos64.Prefix.Split.labelled_twelve : LabelledSearch 12`. Its conditional corollary `above_twelve_bipartite_144` still requires root refutations for the **11 even orders from 14 through 34**.
 
 ## Reduction by counting preimages of Hamming balls
 
@@ -87,6 +87,12 @@ The formal part uses Lean and Mathlib **v4.19.0**. With a built checkout of this
 MATHLIB=/absolute/path/to/mathlib4 ./check-lean.sh
 ```
 
+The default command verifies the first four even orders through 10. For order 12 as well, use the following command. The additional replay checks seven Lean modules in parallel.
+
+```sh
+MATHLIB=/absolute/path/to/mathlib4 ./check-lean.sh --through12
+```
+
 [BinaryReduction.lean](BinaryReduction.lean) includes the original two-hypothesis route and the stronger one-hypothesis theorem `ordinary_bipartite_136`. [Connected.lean](Connected.lean) proves that the connected search covers the total-deficit hypothesis and gives the end-to-end implication `connected_bipartite_136` from `ConnectedSearch 32`. [Labelled.lean](Labelled.lean) expresses the remaining finite hypothesis on Boolean adjacency matrices with the two defects at labels 0 and 1. The two final implications are `labelled_bipartite_136` from `LabelledSearch 32` and `labelled_bipartite_144` from `LabelledSearch 34`. The formal cycle predicate is an injection of cyclically indexed vertices with all consecutive edges, including wraparound. The script treats warnings as errors and prints axiom dependencies. The checked results use only `propext`, `Classical.choice` and `Quot.sound`.
 
-See [the validation record](Validation.md) for the original runs, small SAT checks and reproducibility details. The evidence for orders 12 through 34 still relies on external computations. The Lean proof does not execute the C++ program. Its mathematical assumptions are explicit in the statements.
+See [the validation record](Validation.md) for the original runs, small SAT checks and reproducibility details. The evidence for orders 14 through 34 still relies on external computations. The Lean proof does not execute the C++ program. Its mathematical assumptions are explicit in the statements.

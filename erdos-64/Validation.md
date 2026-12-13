@@ -86,7 +86,14 @@ The central coverage step in [Split.lean](Split.lean) is `State.branch`. For any
 |---:|---:|---:|---:|---:|---:|
 | 8 | 212 | 106 | 106 | 179 | 32 |
 | 10 | 923 | 502 | 421 | 808 | 114 |
+| 12 | 3,649 | 1,975 | 1,674 | 3,294 | 354 |
 
 [Orders.lean](Orders.lean) checks that the root certificate rejects a missing child, an incorrect frontier and a reused fresh label. It also tests simple paths, including rejection of a repeated vertex or a nonexistent edge. As a separate negative control, changing the last vertex of a generated path from 6 to 3 in the order-8 certificate caused Lean to reject the branch at node 15.
 
 To inspect the generated terms, run `python3 split_proof.py 8` or `python3 split_proof.py 10`. The entry point compiles the emitted modules in a temporary directory, imports their root theorems, and checks the combined result. The Lean kernel checks the resulting proof terms. Their conclusions do not rely on the generator's correctness, the branch counts or the external SAT certificates. The C++ symmetry rules, parallel job queue and large zero counts still have no proved correspondence to a complete family of refutations.
+
+### Extended replay through 12
+
+The `--through12` option also runs [split_twelve.py](split_twelve.py). This uses the same generator, shares the 3,649 state definitions, and cuts the proof after six transitions. The 50 resulting subtrees are grouped into seven modules with 521, 516, 521, 513, 520, 514 and 519 nodes. The upper 25 nodes use the checked subtree theorems to close the root. The grouping does not affect the mathematical coverage argument.
+
+[Twelve.lean](Twelve.lean) assembles the unconditional theorem `Erdos64.Prefix.Split.labelled_twelve : LabelledSearch 12`. The [three additional axiom reports](Axioms12.log) cover the order-12 root, the combined finite statement and its conditional 144-vertex corollary. This proof extends beyond the separate SAT controls. A full proof on this route still requires root certificates for the eleven even orders from 14 through 34.

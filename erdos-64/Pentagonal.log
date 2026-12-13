@@ -28,3 +28,8 @@ Forced B control, all simple cycle lengths [3, 5, 6, 14, 15, 17, 18, 19, 20, 21,
 Possible returns to S before checking order [(2, ['A', 'C']), (3, ['AU', 'CU']), (6, ['AAAAC', 'AAACC', 'AACCC', 'ACCCC', 'CCCCC']), (7, ['AAAAAB', 'AAAABC']), (8, ['AAAAAAC'])]
 Dead ends before changing an earlier turn [((7, 'AAABA', 'P', 'A', (0, 2)), 8), ((7, 'AACAA', 'P', 'B', (0, 0)), 12), ((7, 'CAABA', 'P', 'A', (0, 2)), 8)]
 Earlier U and alternate A continuation checks passed
+Possible returns to S before checking order [(2, ['A', 'C']), (3, ['AU', 'CU']), (5, ['AAAA']), (6, ['AAAAC', 'AAACC', 'AACCC', 'ACCCC', 'CCCCC']), (7, ['AAAAAB', 'AAAABC']), (8, ['AAAAAAC']), (9, ['AAAAAAAB', 'AAAAAAAU'])]
+Possible returns to Q before checking order [(3, ['AA', 'AC', 'CC']), (5, ['AAAB', 'AAAU']), (9, ['AAAAAAAC'])]
+Root edge obstructions, repair False [((5, 'AAA', 'P', 'B', (0, 0), (2, 3)), 2), ((7, 'AAABA', 'P', 'A', (0, 2), (1,)), 2)]
+Root edge obstructions, repair True [((7, 'AAAAB', 'P', 'A', (0, 2), (1,)), 2)]
+Direct checks of earlier exits 65 final cycle length 16

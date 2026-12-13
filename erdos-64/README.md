@@ -30,6 +30,8 @@ A [written extension](MixedPentagons.md) allows the pentagons to **overlap** and
 
 A [further written extension](Singleton.md) allows one exceptional vertex of **arbitrary degree at least three** if every other vertex has degree three and lies on a pentagon avoiding that vertex. A local example defeats the original forward rule. The extension changes an earlier turn and uses a separate obstruction audit.
 
+The [exceptional-edge argument](ExceptionalEdge.md) allows **two adjacent vertices on no pentagon** in a cubic graph, provided every other vertex lies on a pentagon. Lean checks the long-return arithmetic. A finite Python audit and a written argument handle rerouting at the exceptional edge.
+
 ## A single cycle at large girth
 
 [Walks.md](Walks.md) proves in Lean that a graph of minimum degree at least three has a **single simple cycle** of length $2^e$ with $6\le e\le k+5$ whenever $2|E|<2^{k(k+1)/2}$ and every cycle is longer than $6k+28$. Thus every power-free graph in the problem has girth $O(\sqrt{\log |V|})$. This result allows arbitrary degrees and disconnected graphs. It does not settle the short-cycle case.

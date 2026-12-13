@@ -1,0 +1,8 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'Erdos64.Pentagonal.build' depends on axioms: [propext, Quot.sound]
+'Erdos64.Pentagonal.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Pentagonal.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Pentagonal.Factor.internal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Pentagonal.Factor.parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Pentagonal.Factor.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.Pentagonal.cubic_pentagons' depends on axioms: [propext, Classical.choice, Quot.sound]

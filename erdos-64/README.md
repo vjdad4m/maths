@@ -2,6 +2,10 @@
 
 [Erdős–Gyárfás](https://www.erdosproblems.com/64) asks whether every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length $2^k$ for some $k\ge2$. This remains open here. A *power-free* graph avoids all those lengths. All cycles below allow chords.
 
+## A single cycle from a pentagon factor
+
+[Pentagonal.md](Pentagonal.md) proves in Lean that a finite nonempty cubic graph with a spanning collection of vertex-disjoint pentagons has a **single power-of-two cycle**. The proof permits arbitrary rotations and has no girth or order threshold. Combined with Corollary 9.5 of the MathLab manuscript this settles the vertex-transitive cubic case of girth five. The external corollary is used only for that written consequence. Run `MATHLIB=/absolute/path/to/mathlib4 ./check-pentagons.sh` here.
+
 ## A single cycle at large girth
 
 [Walks.md](Walks.md) proves in Lean that a graph of minimum degree at least three has a **single simple cycle** of length $2^e$ with $6\le e\le k+5$ whenever $2|E|<2^{k(k+1)/2}$ and every cycle is longer than $6k+28$. Thus every power-free graph in the problem has girth $O(\sqrt{\log |V|})$. This result allows arbitrary degrees and disconnected graphs. It does not settle the short-cycle case.

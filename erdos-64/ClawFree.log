@@ -13,7 +13,24 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Erdos64.ClawFree.plain_levels' depends on axioms: [propext, Quot.sound]
 'Erdos64.ClawFree.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos64.ClawFree.pentagon_levels' depends on axioms: [propext, Quot.sound]
+'Erdos64.ClawFree.turn_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.ring_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.two_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.paired_turns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.shortcut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.imbalance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.alternate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.near_transitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos64.ClawFree.at_most_two' depends on axioms: [propext, Quot.sound]
+'Erdos64.ClawFree.exposed' depends on axioms: [propext, Quot.sound]
+'Erdos64.ClawFree.circumference' depends on axioms: [propext, Quot.sound]
 2 branches, 324 chords, 10176 pairs, 15488 triples before the final weight test, {(5, 9, 9): 128, (5, 10, 10): 2048, (9, 10, 10): 4096} after
 3 branches, 192 chords, 2688 pairs, 512 triples before the final weight test, {} after
 All five disjoint diagonal pairs and four double-link cases agree.
 Allowed lengths through 16 and all short crossings agree.
+Individually admissible chords by length {5: 0, 9: 0, 10: 0, 17: 17, 18: 9, 19: 0, 20: 20, 21: 21}
+456 two-block cases ruled out
+Ordinary pairs agree with the length restriction.
+81 permitted lengths through 170, 243890 balanced pairs after fixing the first chord, 26022 admissible separated pairs

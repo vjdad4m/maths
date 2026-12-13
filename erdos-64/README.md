@@ -8,6 +8,8 @@
 
 [A written proof](ClawFree.md) gives at least **1,206 vertices** for a power-free claw-free cubic graph. It contracts triangles and counts layers from a vertex or a carefully chosen pentagon. [Lean](ClawFree.lean) checks the length restrictions, a binary branching argument and the conditional layer inequalities. The graph reduction and incidence counts remain on paper. The proof builds on [the 2014 bound of 114](https://doi.org/10.7151/dmgt.1732). A [December 2026 preprint](https://isitsolved.com/journal/2612.00779) reports a computational bound of 612. No priority claim is made.
 
+[The ring argument](Rings.md) excludes every order when the contracted cubic graph has a spanning collection of vertex-disjoint cycles of length at most 32. The number of cycles in this collection is unrestricted. A [separate argument using chord positions](Chords.md) excludes every order when the contracted graph has a cycle covering at least $36/37$ of its vertices. Both graph arguments are written proofs with conditional numerical lemmas checked in Lean.
+
 ## A power of two as a sum of cycle lengths
 
 [An independent argument](Packing.md) gives edge-disjoint cycles whose **total** length is a power of two in every nonempty finite simple graph of minimum degree at least three. In cubic graphs the cycles are vertex-disjoint. The connected cubic case has a [Lean proof](CubicPacking.lean) producing an edge set of power-of-two size with all degrees zero or two. The reduction for arbitrary minimum degree is written out on paper. This leaves the single-cycle requirement open.

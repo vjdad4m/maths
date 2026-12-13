@@ -17,5 +17,10 @@ for dep in "$MATHLIB"/.lake/packages/*/.lake/build/lib/lean; do
     LEAN_PATH="$LEAN_PATH:$dep"
 done
 flags=(-j1 -DElab.async=false -DwarningAsError=true)
-lean "${flags[@]}" ClawFree.lean
+lean "${flags[@]}" -o "$work/ClawFree.olean" ClawFree.lean
+lean "${flags[@]}" Rings.lean
+lean "${flags[@]}" Chords.lean
+export PYTHONDONTWRITEBYTECODE=1
 python3 audit_claw.py
+python3 audit_rings.py
+python3 audit_chords.py
